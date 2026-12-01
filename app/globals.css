@@ -6309,3 +6309,5 @@ textarea.auto__campo {
 .hubwin__av:has(img) { background: none !important; border-radius: 12px; }
 .hubwin__avimg { width: 100%; height: 100%; }
 .gr__ico img { border-radius: 0; }
+/* avatar já vem arredondado na imagem: sem recorte por cima */
+.chat__avatar--nicho, .hubwin__av:has(img) { border-radius: 0 !important; overflow: visible !important; }
