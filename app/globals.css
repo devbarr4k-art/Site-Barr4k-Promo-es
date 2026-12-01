@@ -6178,11 +6178,7 @@ textarea.auto__campo {
    ===================================================================== */
 .hubsec__glow,
 .landsec__glow,
-.feat__aura,
-.feat__media,
-.feat__emoji,
-.land__emoji,
-.landcat__ico { display: none !important; }
+.feat__aura { display: none !important; }
 
 /* etiquetas: texto simples em vez de pílula */
 .hub__tag,
@@ -6226,10 +6222,16 @@ textarea.auto__campo {
 .feat__frase { color: var(--g1); }
 .feat__cta--div { border-top: 1px solid var(--line) !important; }
 
-/* categorias da landing: número grande à esquerda, sem ícone */
-.landcat { grid-template-columns: 1fr; grid-template-areas: "nome" "ex"; padding: 24px 26px; }
-.landcat__num { position: static; grid-row: 1; font-size: 15px; color: var(--cor); margin-bottom: 6px; }
-.landcat h3 { padding-right: 0; }
+/* categorias da landing: com ícone 3D quando existe; sem ele, só texto */
+.landcat { padding: 24px 26px; }
+.landcat:not(:has(.landcat__ico)) { grid-template-columns: 1fr; grid-template-areas: "nome" "ex"; }
+.landcat__num { font-size: 15px; color: var(--cor); }
+.landcat__ico { background: none !important; border: 0 !important; }
+.landcat__ico img { width: 100%; height: 100%; object-fit: contain; }
+
+/* "Seus grupos": foto de perfil = ícone 3D do grupo */
+.hubwin__av:has(img) { background: color-mix(in srgb, var(--cor) 16%, #151515) !important; overflow: hidden; }
+.hubwin__avimg { width: 82%; height: 82%; object-fit: contain; }
 
 /* CTA final e brilhos de fundo das seções da home usadas na landing */
 .land .stats::before,

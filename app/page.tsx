@@ -5,7 +5,6 @@ import { PhoneFeed } from "@/components/PhoneFeed";
 import { GateLink, LeadModal } from "@/components/LeadGate";
 import { BtnTxt } from "@/components/GruposUI";
 import { Rastreio } from "@/components/Rastreio";
-import { Particles } from "@/components/Particles";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
 import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
@@ -233,6 +232,22 @@ function NichoCard({ n }: { n: (typeof NICHOS)[number] }) {
       style={{ "--cor": n.cor } as React.CSSProperties}
       {...(externo ? { target: "_blank", rel: "noopener" } : {})}
     >
+      {n.img ? (
+        <span className="nicho__media" aria-hidden="true">
+          <Image
+            src={n.img}
+            alt=""
+            width={n.w ?? 512}
+            height={n.h ?? 512}
+            sizes="120px"
+            className="nicho__img"
+          />
+        </span>
+      ) : (
+        <span className="nicho__emoji" aria-hidden="true">
+          {n.emoji}
+        </span>
+      )}
       <span className="nicho__nome">{n.nome}</span>
       <span className="nicho__desc">{n.desc}</span>
       <span className="nicho__cta">{externo ? "Entrar no grupo →" : "Ver a página →"}</span>
@@ -295,7 +310,6 @@ export default function Home() {
       <main id="topo">
         {/* HERO */}
         <section className="hero">
-          <Particles />
           <div className="hero__grid">
             <div className="hero__copy">
               <h1 className="hero__title">
@@ -326,6 +340,8 @@ export default function Home() {
         <Ticker />
 
         <Tempestade />
+
+        <Nichos />
 
         {/* A HISTÓRIA DE UMA OFERTA */}
         <section className="drop" id="como-funciona" data-from={console8.de} data-to={console8.por}>
@@ -417,8 +433,6 @@ export default function Home() {
           </div>
           <p className="compare__foot">O mesmo produto. A diferença é quem filtrou.</p>
         </section>
-
-        <Nichos />
 
         {/* Depoimentos fora do ar até chegarem nomes, falas e fotos corretos */}
         {MOSTRAR_DEPOIMENTOS && (

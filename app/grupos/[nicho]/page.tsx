@@ -30,7 +30,8 @@ export default async function Landing({ params }: Props) {
   const h = n.hero;
   const seg = n.nome.replace("ACHOU ", "");
   const destaque = h.vitrine[0];
-  const outros = NICHOS_LANDING.filter((x) => x.id !== n.id);
+  const i = NICHOS_LANDING.findIndex((x) => x.id === n.id);
+  const outros = [1, 2, 3, 4].map((k) => NICHOS_LANDING[(i + k) % NICHOS_LANDING.length]);
 
   // o grupo bagunçado: o mesmo produto mais caro, link quebrado e spam no meio
   const spam = [
@@ -72,6 +73,20 @@ export default async function Landing({ params }: Props) {
                 ← Todos os grupos
               </Link>
               <span className="land__eyebrow">
+                {n.img ? (
+                  <Image
+                    src={n.img}
+                    alt=""
+                    width={n.w ?? 512}
+                    height={n.h ?? 512}
+                    sizes="28px"
+                    className="land__eyebrowimg"
+                  />
+                ) : (
+                  <span className="land__emoji" aria-hidden="true">
+                    {n.emoji}
+                  </span>
+                )}
                 {n.nome}
               </span>
               <h1 className="land__titulo">{h.frase}</h1>
@@ -214,6 +229,11 @@ export default async function Landing({ params }: Props) {
               {h.cats.map((c, i) => (
                 <article key={c.nome} className="landcat">
                   <span className="landcat__num">{String(i + 1).padStart(2, "0")}</span>
+                  {c.img && (
+                    <span className="landcat__ico" aria-hidden="true">
+                      <Image src={c.img} alt="" width={c.w ?? 512} height={c.h ?? 512} sizes="74px" />
+                    </span>
+                  )}
                   <h3>{c.nome}</h3>
                   <p>{c.ex}</p>
                 </article>
@@ -244,7 +264,7 @@ export default async function Landing({ params }: Props) {
         <Depoimentos
           titulo={
             <>
-              Quem entrou na ACHOU, <span className="land__cor">comprou.</span>
+              Quem entrou, <span className="land__cor">comprou.</span>
             </>
           }
         />
@@ -267,6 +287,22 @@ export default async function Landing({ params }: Props) {
         {/* CTA FINAL + outros grupos */}
         <section className="landsec landsec--final">
           <div className="landsec__in landsec__in--center">
+            {n.img ? (
+              <span className="land__media--grande" aria-hidden="true">
+                <Image
+                  src={n.img}
+                  alt=""
+                  width={n.w ?? 512}
+                  height={n.h ?? 512}
+                  sizes="180px"
+                  className="land__img--grande"
+                />
+              </span>
+            ) : (
+              <span className="land__emoji land__emoji--grande" aria-hidden="true">
+                {n.emoji}
+              </span>
+            )}
             <h2 className="mega land__finaltitulo">{h.frase}</h2>
             <p>É de graça e você sai quando quiser.</p>
             <BotaoEntrarNicho nicho={n} />
@@ -278,6 +314,22 @@ export default async function Landing({ params }: Props) {
                 const segO = o.nome.replace(/^ACHOU\s+/i, "");
                 return (
                   <Link key={o.id} href={`/grupos/${o.id}`} className="feat" style={{ "--cor": o.cor } as React.CSSProperties}>
+                    {o.img ? (
+                      <span className="feat__media" aria-hidden="true">
+                        <Image
+                          src={o.img}
+                          alt=""
+                          width={o.w ?? 512}
+                          height={o.h ?? 512}
+                          sizes="160px"
+                          className="feat__img"
+                        />
+                      </span>
+                    ) : (
+                      <span className="feat__emoji" aria-hidden="true">
+                        {o.emoji}
+                      </span>
+                    )}
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{segO}</span>
                     <span className="feat__frase">{o.hero?.frase}</span>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { NICHOS, NICHOS_LANDING, brl, desconto } from "@/lib/config";
@@ -12,6 +13,28 @@ export const metadata: Metadata = {
 const cor = (c: string, extra?: Record<string, string | number>) => ({ "--cor": c, ...extra }) as React.CSSProperties;
 const HORARIOS = ["10:47", "10:38", "10:29", "10:20", "10:11"];
 const CONTAGENS = [3, 1, 5, 2, 4];
+
+function NichoMedia({ n }: { n: (typeof NICHOS)[number] }) {
+  if (!n.img) {
+    return (
+      <span className="feat__emoji" aria-hidden="true">
+        {n.emoji}
+      </span>
+    );
+  }
+  return (
+    <span className="feat__media" aria-hidden="true">
+      <Image
+        src={n.img}
+        alt=""
+        width={n.w ?? 512}
+        height={n.h ?? 512}
+        sizes="160px"
+        className="feat__img"
+      />
+    </span>
+  );
+}
 
 export default function Grupos() {
   return (
@@ -54,13 +77,17 @@ export default function Grupos() {
                   <span>organizados por assunto</span>
                 </div>
                 <div className="hubwin__list">
-                  {NICHOS_LANDING.map((n, i) => {
+                  {NICHOS_LANDING.slice(0, 5).map((n, i) => {
                     const v = n.hero!.vitrine[0];
                     const seg = n.nome.replace(/^ACHOU\s+/i, "");
                     return (
                       <Link key={n.id} href={`/grupos/${n.id}`} className="hubwin__row" style={cor(n.cor)}>
                         <span className="hubwin__av" aria-hidden="true">
-                          {seg[0]}
+                          {n.img ? (
+                            <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="46px" className="hubwin__avimg" />
+                          ) : (
+                            seg[0]
+                          )}
                         </span>
                         <span className="hubwin__mid">
                           <b>{n.nome}</b>
@@ -88,6 +115,20 @@ export default function Grupos() {
               <div key={c} className="ticker__set">
                 {NICHOS.map((n) => (
                   <span key={`${n.id}-${c}`} className="ticker__item">
+                    <i>
+                      {n.img ? (
+                        <Image
+                          src={n.img}
+                          alt=""
+                          width={n.w ?? 512}
+                          height={n.h ?? 512}
+                          sizes="28px"
+                          className="ticker__img"
+                        />
+                      ) : (
+                        n.emoji
+                      )}
+                    </i>
                     <span>{n.nome}</span>
                   </span>
                 ))}
@@ -108,6 +149,7 @@ export default function Grupos() {
                 const seg = n.nome.replace(/^ACHOU\s+/i, "");
                 const conteudo = (
                   <>
+                    <NichoMedia n={n} />
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{seg}</span>
                     <span className="feat__frase">{n.hero?.frase ?? n.desc}</span>
