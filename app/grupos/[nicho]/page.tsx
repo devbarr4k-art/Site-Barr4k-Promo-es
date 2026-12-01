@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bolt } from "@/components/Logo";
 import { Check, Cross } from "@/components/Icons";
-import { Particles } from "@/components/Particles";
 import { Vitrine3D } from "@/components/Vitrine3D";
 import { Depoimentos } from "@/components/Depoimentos";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
@@ -67,28 +66,12 @@ export default async function Landing({ params }: Props) {
       <main>
         {/* HERO */}
         <section className="landsec landsec--hero">
-          <Particles count={260} />
-          <div className="landsec__glow" aria-hidden="true" />
           <div className="land__hero">
             <div className="land__copy">
               <Link href="/grupos" className="land__voltar">
                 ← Todos os grupos
               </Link>
               <span className="land__eyebrow">
-                {n.img ? (
-                  <Image
-                    src={n.img}
-                    alt=""
-                    width={n.w ?? 512}
-                    height={n.h ?? 512}
-                    sizes="28px"
-                    className="land__eyebrowimg"
-                  />
-                ) : (
-                  <span className="land__emoji" aria-hidden="true">
-                    {n.emoji}
-                  </span>
-                )}
                 {n.nome}
               </span>
               <h1 className="land__titulo">{h.frase}</h1>
@@ -223,19 +206,14 @@ export default async function Landing({ params }: Props) {
         {/* O QUE ROLA NO GRUPO */}
         <section className="landsec landsec--oque" aria-labelledby="land-oque">
           <div className="landsec__in">
-            <span className="land__tag">O que rola no grupo</span>
+            <span className="land__tag">O que cai no grupo</span>
             <h2 id="land-oque" className="mega">
-              Só {seg.toLowerCase()}.
-              <br />
-              <span className="land__cor">Nada de bagunça.</span>
+              Só <span className="land__cor">{seg.toLowerCase()}</span>.
             </h2>
             <div className="landcats">
               {h.cats.map((c, i) => (
                 <article key={c.nome} className="landcat">
                   <span className="landcat__num">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="landcat__ico" aria-hidden="true">
-                    {c.img ? <Image src={c.img} alt="" width={c.w ?? 512} height={c.h ?? 512} sizes="74px" /> : c.ico}
-                  </span>
                   <h3>{c.nome}</h3>
                   <p>{c.ex}</p>
                 </article>
@@ -248,23 +226,22 @@ export default async function Landing({ params }: Props) {
         <section className="stats landstats" aria-label="Como funciona">
           <div className="stat">
             <p className="stat__num">01</p>
-            <h3>A gente garimpa</h3>
-            <p>O robô acompanha as lojas o dia todo e separa só o que é de {seg.toLowerCase()}.</p>
+            <h3>O robô acha</h3>
+            <p>Ele olha as lojas o dia inteiro e separa o que é de {seg.toLowerCase()}.</p>
           </div>
           <div className="stat">
             <p className="stat__num">02</p>
             <h3>A gente confere</h3>
-            <p>Histórico de preço, frete, vendedor e cupom, um por um. Desconto de mentira não passa.</p>
+            <p>Antes de postar, a gente vê se o preço caiu mesmo e se o cupom funciona.</p>
           </div>
           <div className="stat">
             <p className="stat__num">03</p>
-            <h3>Chega pra você</h3>
-            <p>Só o que vale a pena cai no {n.nome}, no horário em que as lojas mais baixam preço.</p>
+            <h3>Cai no grupo</h3>
+            <p>Sai no {n.nome} com o link certo. Viu, gostou, comprou.</p>
           </div>
         </section>
 
         <Depoimentos
-          itens={h.provas}
           titulo={
             <>
               Quem entrou na ACHOU, <span className="land__cor">comprou.</span>
@@ -289,26 +266,9 @@ export default async function Landing({ params }: Props) {
 
         {/* CTA FINAL + outros grupos */}
         <section className="landsec landsec--final">
-          <div className="landsec__glow landsec__glow--forte" aria-hidden="true" />
           <div className="landsec__in landsec__in--center">
-            {n.img ? (
-              <span className="land__media--grande" aria-hidden="true">
-                <Image
-                  src={n.img}
-                  alt=""
-                  width={n.w ?? 512}
-                  height={n.h ?? 512}
-                  sizes="180px"
-                  className="land__img--grande"
-                />
-              </span>
-            ) : (
-              <span className="land__emoji land__emoji--grande" aria-hidden="true">
-                {n.emoji}
-              </span>
-            )}
             <h2 className="mega land__finaltitulo">{h.frase}</h2>
-            <p>Entre no {n.nome} e receba só as ofertas de {seg.toLowerCase()}, direto no Telegram.</p>
+            <p>É de graça e você sai quando quiser.</p>
             <BotaoEntrarNicho nicho={n} />
           </div>
           <div className="landsec__in land__outros">
@@ -318,23 +278,6 @@ export default async function Landing({ params }: Props) {
                 const segO = o.nome.replace(/^ACHOU\s+/i, "");
                 return (
                   <Link key={o.id} href={`/grupos/${o.id}`} className="feat" style={{ "--cor": o.cor } as React.CSSProperties}>
-                    <span className="feat__aura" aria-hidden="true" />
-                    {o.img ? (
-                      <span className="feat__media" aria-hidden="true">
-                        <Image
-                          src={o.img}
-                          alt=""
-                          width={o.w ?? 512}
-                          height={o.h ?? 512}
-                          sizes="160px"
-                          className="feat__img"
-                        />
-                      </span>
-                    ) : (
-                      <span className="feat__emoji" aria-hidden="true">
-                        {o.emoji}
-                      </span>
-                    )}
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{segO}</span>
                     <span className="feat__frase">{o.hero?.frase}</span>

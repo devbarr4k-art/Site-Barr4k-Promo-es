@@ -6170,3 +6170,72 @@ textarea.auto__campo {
 .hubsec__glow--lime {
   background: radial-gradient(closest-side, rgba(150, 210, 20, 0.26), rgba(40, 70, 20, 0.1) 55%, transparent);
 }
+
+/* =====================================================================
+   Menos "cara de IA" (pedido do cliente): sem brilho, aura, sombra colorida
+   e pílula. Cards chapados, a cor do nicho só como detalhe.
+   As ofertas (vitrine 3D, faixa e card da comparação) ficam como estão.
+   ===================================================================== */
+.hubsec__glow,
+.landsec__glow,
+.feat__aura,
+.feat__media,
+.feat__emoji,
+.land__emoji,
+.landcat__ico { display: none !important; }
+
+/* etiquetas: texto simples em vez de pílula */
+.hub__tag,
+.land__tag,
+.hub__eyebrow,
+.land__eyebrow {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.land__eyebrow { color: var(--cor); font-weight: 700; }
+
+/* cards de grupo/categoria: fundo chapado, borda fina, cor só na faixa da esquerda */
+.feat,
+.nicho,
+.landcat,
+.land__passo,
+.mais__item {
+  background: #0f0f0f !important;
+  box-shadow: none !important;
+  border: 1px solid var(--line) !important;
+  border-left: 3px solid var(--cor) !important;
+  border-radius: 14px !important;
+}
+.feat:hover,
+.nicho:hover,
+.landcat:hover,
+.mais__item:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  background: #141414 !important;
+}
+.nicho::before { display: none; }
+.feat { min-height: 0 !important; }
+.feat__nome { font-size: clamp(22px, 2vw, 28px); }
+.feat__frase { color: var(--g1); }
+.feat__cta--div { border-top: 1px solid var(--line) !important; }
+
+/* categorias da landing: número grande à esquerda, sem ícone */
+.landcat { grid-template-columns: 1fr; grid-template-areas: "nome" "ex"; padding: 24px 26px; }
+.landcat__num { position: static; grid-row: 1; font-size: 15px; color: var(--cor); margin-bottom: 6px; }
+.landcat h3 { padding-right: 0; }
+
+/* CTA final e brilhos de fundo das seções da home usadas na landing */
+.land .stats::before,
+.land .faq::before,
+.land .deps::before { display: none; }
+.land__btn-ico,
+.btn--nicho { box-shadow: none; }
+.hubchats,
+.hubwin__card { box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9) !important; }

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { Particles } from "@/components/Particles";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { NICHOS, NICHOS_LANDING, brl, desconto } from "@/lib/config";
 
@@ -15,28 +13,6 @@ const cor = (c: string, extra?: Record<string, string | number>) => ({ "--cor": 
 const HORARIOS = ["10:47", "10:38", "10:29", "10:20", "10:11"];
 const CONTAGENS = [3, 1, 5, 2, 4];
 
-function NichoMedia({ n }: { n: (typeof NICHOS)[number] }) {
-  if (!n.img) {
-    return (
-      <span className="feat__emoji" aria-hidden="true">
-        {n.emoji}
-      </span>
-    );
-  }
-  return (
-    <span className="feat__media" aria-hidden="true">
-      <Image
-        src={n.img}
-        alt=""
-        width={n.w ?? 512}
-        height={n.h ?? 512}
-        sizes="160px"
-        className="feat__img"
-      />
-    </span>
-  );
-}
-
 export default function Grupos() {
   return (
     <>
@@ -46,16 +22,14 @@ export default function Grupos() {
       <main className="hub">
         {/* HERO: texto + mosaico 3D dos grupos */}
         <section className="hubsec hubsec--hero">
-          <Particles />
-          <div className="hubsec__glow" aria-hidden="true" />
           <div className="hubsec__in hub__heroin">
             <div>
               <h1 className="mega">
                 Cada coisa <span className="lime">no seu grupo.</span>
               </h1>
               <p className="hub__sub">
-                Grupo de oferta que manda de tudo vira bagunça: você rola 200 mensagens pra achar o que interessa. Na
-                ACHOU cada segmento tem o seu canal, com a mesma curadoria — preço conferido, cupom testado e link certo.
+                Grupo que manda de tudo vira bagunça. Aqui cada assunto tem o seu: entrou no de tech, só recebe tech. E
+                toda oferta é conferida antes de sair.
               </p>
               <div className="hub__stats">
                 <div>
@@ -91,7 +65,7 @@ export default function Grupos() {
                         <span className="hubwin__mid">
                           <b>{n.nome}</b>
                           <small>
-                            🔥 {v.nome} · <em>{brl(v.por)}</em> (-{desconto(v)}%)
+                            {v.nome} · <em>{brl(v.por)}</em> (-{desconto(v)}%)
                           </small>
                         </span>
                         <span className="hubwin__meta">
@@ -114,20 +88,6 @@ export default function Grupos() {
               <div key={c} className="ticker__set">
                 {NICHOS.map((n) => (
                   <span key={`${n.id}-${c}`} className="ticker__item">
-                    <i>
-                      {n.img ? (
-                        <Image
-                          src={n.img}
-                          alt=""
-                          width={n.w ?? 512}
-                          height={n.h ?? 512}
-                          sizes="28px"
-                          className="ticker__img"
-                        />
-                      ) : (
-                        n.emoji
-                      )}
-                    </i>
                     <span>{n.nome}</span>
                   </span>
                 ))}
@@ -141,15 +101,13 @@ export default function Grupos() {
           <div className="hubsec__in">
             <div className="hub__blockhead">
               <h2>Os {NICHOS.length} grupos da ACHOU</h2>
-              <p>Entre em quantos quiser. Cada um recebe só ofertas do seu segmento, com a mesma curadoria.</p>
+              <p>Entra em quantos quiser. Cada um só posta do próprio assunto.</p>
             </div>
             <div className="mais">
               {NICHOS.map((n) => {
                 const seg = n.nome.replace(/^ACHOU\s+/i, "");
                 const conteudo = (
                   <>
-                    <span className="feat__aura" aria-hidden="true" />
-                    <NichoMedia n={n} />
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{seg}</span>
                     <span className="feat__frase">{n.hero?.frase ?? n.desc}</span>
@@ -172,12 +130,11 @@ export default function Grupos() {
 
         {/* CTA FINAL */}
         <section className="hubsec hubsec--final">
-          <div className="hubsec__glow hubsec__glow--lime" aria-hidden="true" />
           <div className="hubsec__in hubsec__in--center">
             <h2 className="mega">
               Achou o seu <span className="lime">ACHOU?</span> Entra!
             </h2>
-            <p>De graça, sem spam, e você sai quando quiser. Escolha o segmento que te interessa e receba só o que importa.</p>
+            <p>É de graça e você sai quando quiser.</p>
             <BtnTxt href="#hub-todos">Escolher meu grupo</BtnTxt>
           </div>
         </section>
