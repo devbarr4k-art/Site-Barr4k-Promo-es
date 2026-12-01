@@ -50,9 +50,7 @@ export function PostTelegram({ o, grupo, cabecalho = false }: { o: PostOferta; g
           🛒 Compre aqui <b>Mercado Livre</b> 👇
         </p>
         <p className="tgpost__link">{o.link}</p>
-        <p>
-          {o.fechamento} <span className="tgpost__tag">#Publi</span>
-        </p>
+        <p>{o.fechamento}</p>
         <time>{o.hora}</time>
       </div>
     </article>
