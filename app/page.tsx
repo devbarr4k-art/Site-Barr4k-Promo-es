@@ -234,9 +234,22 @@ function NichoCard({ n }: { n: (typeof NICHOS)[number] }) {
       {...(externo ? { target: "_blank", rel: "noopener" } : {})}
     >
       {n.hero && <span className="nicho__flag">Landing page</span>}
-      <span className="nicho__emoji" aria-hidden="true">
-        {n.emoji}
-      </span>
+      {n.img ? (
+        <span className="nicho__media" aria-hidden="true">
+          <Image
+            src={n.img}
+            alt=""
+            width={n.w ?? 512}
+            height={n.h ?? 512}
+            sizes="120px"
+            className="nicho__img"
+          />
+        </span>
+      ) : (
+        <span className="nicho__emoji" aria-hidden="true">
+          {n.emoji}
+        </span>
+      )}
       <span className="nicho__nome">{n.nome}</span>
       <span className="nicho__desc">{n.desc}</span>
       <span className="nicho__cta">{externo ? "Entrar no grupo →" : "Ver a página →"}</span>

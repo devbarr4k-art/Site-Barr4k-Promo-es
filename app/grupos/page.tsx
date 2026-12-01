@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Particles } from "@/components/Particles";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { NICHOS, NICHOS_LANDING, brl, desconto, destinoDoNicho } from "@/lib/config";
+import { NICHOS, NICHOS_LANDING, brl, desconto } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -12,6 +13,30 @@ export const metadata: Metadata = {
 
 const cor = (c: string, extra?: Record<string, string | number>) => ({ "--cor": c, ...extra }) as React.CSSProperties;
 const MAIS = NICHOS.filter((n) => !n.hero);
+const HORARIOS = ["10:47", "10:38", "10:29", "10:20", "10:11"];
+const CONTAGENS = [3, 1, 5, 2, 4];
+
+function NichoMedia({ n }: { n: (typeof NICHOS)[number] }) {
+  if (!n.img) {
+    return (
+      <span className="feat__emoji" aria-hidden="true">
+        {n.emoji}
+      </span>
+    );
+  }
+  return (
+    <span className="feat__media" aria-hidden="true">
+      <Image
+        src={n.img}
+        alt=""
+        width={n.w ?? 512}
+        height={n.h ?? 512}
+        sizes="160px"
+        className="feat__img"
+      />
+    </span>
+  );
+}
 
 export default function Grupos() {
   return (
@@ -26,7 +51,6 @@ export default function Grupos() {
           <div className="hubsec__glow" aria-hidden="true" />
           <div className="hubsec__in hub__heroin">
             <div>
-              <span className="hub__eyebrow">{NICHOS.length} grupos · 1 curadoria</span>
               <h1 className="mega">
                 Cada coisa <span className="lime">no seu grupo.</span>
               </h1>
@@ -50,23 +74,37 @@ export default function Grupos() {
               </div>
             </div>
 
-            <nav className="hubmos" aria-label="Todos os grupos">
-              <div className="hubmos__grid">
-                {NICHOS.map((n, i) => (
-                  <a
-                    key={n.id}
-                    href={destinoDoNicho(n)}
-                    className="hubmos__tile"
-                    style={cor(n.cor, { "--i": i })}
-                    aria-label={n.nome}
-                    title={n.nome}
-                    {...(n.hero ? {} : { target: "_blank", rel: "noopener" })}
-                  >
-                    {n.emoji}
-                  </a>
-                ))}
+            <div className="hubwin" aria-label="Canais por segmento">
+              <div className="hubwin__card">
+                <div className="hubwin__head">
+                  <b>Seus grupos</b>
+                  <span>organizados por assunto</span>
+                </div>
+                <div className="hubwin__list">
+                  {NICHOS_LANDING.map((n, i) => {
+                    const v = n.hero!.vitrine[0];
+                    const seg = n.nome.replace(/^ACHOU\s+/i, "");
+                    return (
+                      <Link key={n.id} href={`/grupos/${n.id}`} className="hubwin__row" style={cor(n.cor)}>
+                        <span className="hubwin__av" aria-hidden="true">
+                          {seg[0]}
+                        </span>
+                        <span className="hubwin__mid">
+                          <b>{n.nome}</b>
+                          <small>
+                            🔥 {v.nome} · <em>{brl(v.por)}</em> (-{desconto(v)}%)
+                          </small>
+                        </span>
+                        <span className="hubwin__meta">
+                          <time>{HORARIOS[i] ?? "10:00"}</time>
+                          <i>{CONTAGENS[i] ?? 1}</i>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </nav>
+            </div>
           </div>
         </section>
 
@@ -77,7 +115,20 @@ export default function Grupos() {
               <div key={c} className="ticker__set">
                 {NICHOS.map((n) => (
                   <span key={`${n.id}-${c}`} className="ticker__item">
-                    <i>{n.emoji}</i>
+                    <i>
+                      {n.img ? (
+                        <Image
+                          src={n.img}
+                          alt=""
+                          width={n.w ?? 512}
+                          height={n.h ?? 512}
+                          sizes="28px"
+                          className="ticker__img"
+                        />
+                      ) : (
+                        n.emoji
+                      )}
+                    </i>
                     <span>{n.nome}</span>
                   </span>
                 ))}
@@ -86,36 +137,24 @@ export default function Grupos() {
           </div>
         </div>
 
-        {/* DESTAQUE: os que têm landing page, com uma oferta de exemplo */}
+        {/* DESTAQUE: os que têm landing page */}
         <section className="hubsec hubsec--feat" aria-labelledby="hub-destaque">
           <div className="hubsec__in">
             <div className="hub__blockhead">
-              <span className="hub__tag">Com página própria</span>
               <h2 id="hub-destaque">Em destaque</h2>
               <p>Esses grupos têm página própria — dá pra ver tudo que rola em cada um antes de entrar.</p>
             </div>
             <div className="hub__feat hub__feat--5">
               {NICHOS_LANDING.map((n) => {
-                const v = n.hero!.vitrine[0];
+                const seg = n.nome.replace(/^ACHOU\s+/i, "");
                 return (
                   <Link key={n.id} href={`/grupos/${n.id}`} className="feat" style={cor(n.cor)}>
                     <span className="feat__aura" aria-hidden="true" />
-                    <span className="feat__emoji" aria-hidden="true">
-                      {n.emoji}
-                    </span>
-                    <span className="feat__nome">{n.nome}</span>
+                    <NichoMedia n={n} />
+                    <span className="feat__marca">ACHOU</span>
+                    <span className="feat__nome">{seg}</span>
                     <span className="feat__frase">{n.hero?.frase}</span>
-                    <span className="feat__oferta">
-                      <small>
-                        {v.ico} {v.nome}
-                      </small>
-                      <span>
-                        <s>{brl(v.de)}</s>
-                        <b>{brl(v.por)}</b>
-                        <em>-{desconto(v)}%</em>
-                      </span>
-                    </span>
-                    <span className="feat__cta">Ver a página →</span>
+                    <span className="feat__cta feat__cta--div">Ver a página →</span>
                   </Link>
                 );
               })}
@@ -127,25 +166,23 @@ export default function Grupos() {
         <section className="hubsec hubsec--todos" aria-labelledby="hub-todos" id="hub-todos">
           <div className="hubsec__in">
             <div className="hub__blockhead">
-              <span className="hub__tag">Entre direto</span>
               <h2>Mais {MAIS.length} grupos no Telegram</h2>
               <p>Entre em quantos quiser. Cada um recebe só ofertas do seu segmento, com a mesma curadoria.</p>
             </div>
             <div className="mais">
-              {MAIS.map((n) => (
-                <a key={n.id} href={n.href} target="_blank" rel="noopener" className="mais__item" style={cor(n.cor)}>
-                  <span className="mais__ico" aria-hidden="true">
-                    {n.emoji}
-                  </span>
-                  <span className="mais__txt">
-                    <b>{n.nome}</b>
-                    <small>{n.desc}</small>
-                  </span>
-                  <span className="mais__seta" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
-              ))}
+              {MAIS.map((n) => {
+                const seg = n.nome.replace(/^ACHOU\s+/i, "");
+                return (
+                  <a key={n.id} href={n.href} target="_blank" rel="noopener" className="feat feat--grupo" style={cor(n.cor)}>
+                    <span className="feat__aura" aria-hidden="true" />
+                    <NichoMedia n={n} />
+                    <span className="feat__marca">ACHOU</span>
+                    <span className="feat__nome">{seg}</span>
+                    <span className="feat__frase">{n.desc}</span>
+                    <span className="feat__cta feat__cta--div">Entrar no grupo ↗</span>
+                  </a>
+                );
+              })}
             </div>
           </div>
         </section>

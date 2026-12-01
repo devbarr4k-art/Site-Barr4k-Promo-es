@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bolt } from "@/components/Logo";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { nicho } = await params;
   const n = nichoPorId(nicho);
   if (!n?.hero) return { title: "Grupo não encontrado · ACHOU" };
-  return { title: `${n.nome} · ${n.hero.frase}`, description: n.hero.sub };
+  return { title: `${n.nome} · Ofertas`, description: n.hero.sub };
 }
 
 export default async function Landing({ params }: Props) {
@@ -74,9 +75,20 @@ export default async function Landing({ params }: Props) {
                 ← Todos os grupos
               </Link>
               <span className="land__eyebrow">
-                <span className="land__emoji" aria-hidden="true">
-                  {n.emoji}
-                </span>
+                {n.img ? (
+                  <Image
+                    src={n.img}
+                    alt=""
+                    width={n.w ?? 512}
+                    height={n.h ?? 512}
+                    sizes="28px"
+                    className="land__eyebrowimg"
+                  />
+                ) : (
+                  <span className="land__emoji" aria-hidden="true">
+                    {n.emoji}
+                  </span>
+                )}
                 {n.nome}
               </span>
               <h1 className="land__titulo">{h.frase}</h1>
@@ -172,9 +184,13 @@ export default async function Landing({ params }: Props) {
               <div className="chat__window chat__window--calm">
                 <article className="chat__deal">
                   <div className="chat__dealimg">
-                    <span className="landcmp__ico" aria-hidden="true">
-                      {destaque.ico}
-                    </span>
+                    {destaque.img ? (
+                      <Image src={destaque.img} alt={destaque.nome} width={destaque.w ?? 512} height={destaque.h ?? 512} sizes="200px" />
+                    ) : (
+                      <span className="landcmp__ico" aria-hidden="true">
+                        {destaque.ico}
+                      </span>
+                    )}
                     <span className="chat__badge">-{desconto(destaque)}%</span>
                   </div>
                   <p className="chat__dealname">{destaque.nome}</p>
@@ -218,7 +234,7 @@ export default async function Landing({ params }: Props) {
                 <article key={c.nome} className="landcat">
                   <span className="landcat__num">{String(i + 1).padStart(2, "0")}</span>
                   <span className="landcat__ico" aria-hidden="true">
-                    {c.ico}
+                    {c.img ? <Image src={c.img} alt="" width={c.w ?? 512} height={c.h ?? 512} sizes="74px" /> : c.ico}
                   </span>
                   <h3>{c.nome}</h3>
                   <p>{c.ex}</p>
@@ -248,6 +264,7 @@ export default async function Landing({ params }: Props) {
         </section>
 
         <Depoimentos
+          itens={h.provas}
           titulo={
             <>
               Quem entrou na ACHOU, <span className="land__cor">comprou.</span>
@@ -274,9 +291,22 @@ export default async function Landing({ params }: Props) {
         <section className="landsec landsec--final">
           <div className="landsec__glow landsec__glow--forte" aria-hidden="true" />
           <div className="landsec__in landsec__in--center">
-            <span className="land__emoji land__emoji--grande" aria-hidden="true">
-              {n.emoji}
-            </span>
+            {n.img ? (
+              <span className="land__media--grande" aria-hidden="true">
+                <Image
+                  src={n.img}
+                  alt=""
+                  width={n.w ?? 512}
+                  height={n.h ?? 512}
+                  sizes="180px"
+                  className="land__img--grande"
+                />
+              </span>
+            ) : (
+              <span className="land__emoji land__emoji--grande" aria-hidden="true">
+                {n.emoji}
+              </span>
+            )}
             <h2 className="mega land__finaltitulo">{h.frase}</h2>
             <p>Entre no {n.nome} e receba só as ofertas de {seg.toLowerCase()}, direto no Telegram.</p>
             <BotaoEntrarNicho nicho={n} />
@@ -284,17 +314,34 @@ export default async function Landing({ params }: Props) {
           <div className="landsec__in land__outros">
             <span className="land__tag">Conheça também</span>
             <div className="hub__feat">
-              {outros.map((o) => (
-                <Link key={o.id} href={`/grupos/${o.id}`} className="feat" style={{ "--cor": o.cor } as React.CSSProperties}>
-                  <span className="feat__aura" aria-hidden="true" />
-                  <span className="feat__emoji" aria-hidden="true">
-                    {o.emoji}
-                  </span>
-                  <span className="feat__nome">{o.nome}</span>
-                  <span className="feat__frase">{o.hero?.frase}</span>
-                  <span className="feat__cta">Ver a página →</span>
-                </Link>
-              ))}
+              {outros.map((o) => {
+                const segO = o.nome.replace(/^ACHOU\s+/i, "");
+                return (
+                  <Link key={o.id} href={`/grupos/${o.id}`} className="feat" style={{ "--cor": o.cor } as React.CSSProperties}>
+                    <span className="feat__aura" aria-hidden="true" />
+                    {o.img ? (
+                      <span className="feat__media" aria-hidden="true">
+                        <Image
+                          src={o.img}
+                          alt=""
+                          width={o.w ?? 512}
+                          height={o.h ?? 512}
+                          sizes="160px"
+                          className="feat__img"
+                        />
+                      </span>
+                    ) : (
+                      <span className="feat__emoji" aria-hidden="true">
+                        {o.emoji}
+                      </span>
+                    )}
+                    <span className="feat__marca">ACHOU</span>
+                    <span className="feat__nome">{segO}</span>
+                    <span className="feat__frase">{o.hero?.frase}</span>
+                    <span className="feat__cta feat__cta--div">Ver a página →</span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>

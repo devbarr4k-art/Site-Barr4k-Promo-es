@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import { brl, desconto, type Nicho } from "@/lib/config";
 
@@ -38,7 +39,20 @@ export function Vitrine3D({ nicho }: { nicho: Nicho }) {
           <div key={it.nome} className={`v3d__slot v3d__slot--${i}`}>
             <article className="v3d__card" style={{ "--d": `${i * -1.7}s` } as React.CSSProperties}>
               <div className="v3d__top">
-                <span className="v3d__ico">{it.ico}</span>
+                <span className="v3d__ico">
+                  {it.img ? (
+                    <Image
+                      src={it.img}
+                      alt=""
+                      width={it.w ?? 512}
+                      height={it.h ?? 512}
+                      sizes="48px"
+                      className="v3d__img"
+                    />
+                  ) : (
+                    it.ico
+                  )}
+                </span>
                 <span className="v3d__loja">
                   Mercado Livre
                   <small>✓ conferido pela ACHOU</small>

@@ -2,6 +2,12 @@ import Image from "next/image";
 import { DEPOIMENTOS, brl, type Depoimento } from "@/lib/config";
 
 function CardDepoimento({ d }: { d: Depoimento }) {
+  const iniciais = d.nome
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+
   return (
     <figure className="dep dep--membro">
       {d.foto && (
@@ -10,7 +16,13 @@ function CardDepoimento({ d }: { d: Depoimento }) {
         </div>
       )}
       <div className="dep__head">
-        <Image className="dep__av-foto" src={d.avatar} alt="" width={104} height={104} sizes="52px" />
+        {d.avatar ? (
+          <Image className="dep__av-foto" src={d.avatar} alt="" width={104} height={104} sizes="52px" />
+        ) : (
+          <span className="dep__ini" aria-hidden="true">
+            {iniciais}
+          </span>
+        )}
         <span className="dep__quem2">
           <b>{d.nome}</b>
           {d.cidade && <span className="dep__comprou">{d.cidade}</span>}
@@ -30,8 +42,8 @@ function CardDepoimento({ d }: { d: Depoimento }) {
   );
 }
 
-/** Esteira de depoimentos dos membros da ACHOU (a mesma da home). */
-export function Depoimentos({ titulo }: { titulo: React.ReactNode }) {
+/** Esteira de depoimentos dos membros da ACHOU (ou do nicho, quando informado). */
+export function Depoimentos({ titulo, itens = DEPOIMENTOS }: { titulo: React.ReactNode; itens?: Depoimento[] }) {
   return (
     <section className="deps" aria-labelledby="deps-titulo">
       <div className="deps__head">
@@ -43,7 +55,7 @@ export function Depoimentos({ titulo }: { titulo: React.ReactNode }) {
         <div className="deps__track">
           {[0, 1].map((c) => (
             <div key={c} className="deps__set" aria-hidden={c === 1 ? true : undefined}>
-              {DEPOIMENTOS.map((d) => (
+              {itens.map((d) => (
                 <CardDepoimento key={d.nome} d={d} />
               ))}
             </div>
