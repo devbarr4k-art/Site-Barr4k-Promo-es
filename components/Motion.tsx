@@ -160,7 +160,7 @@ export function Motion() {
 
         // ── Um grupo pra cada coisa: as três conversas rolam sem parar (a bagunça mais rápido)
         gsap.utils.toArray<HTMLElement>(".nchats .chat__scroll").forEach((el, i) => {
-          gsap.to(el, { yPercent: -50, ease: "none", duration: i === 0 ? 16 : 30 + i * 4, repeat: -1 });
+          gsap.to(el, { yPercent: -50, ease: "none", duration: [16, 70, 90][i] ?? 60, repeat: -1 });
         });
 
         // ── Títulos gigantes entram de baixo

@@ -7,7 +7,7 @@ import { Check, Cross } from "@/components/Icons";
 import { Vitrine3D } from "@/components/Vitrine3D";
 import { Depoimentos } from "@/components/Depoimentos";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
-import { NICHOS_LANDING, brl, desconto, nichoPorId } from "@/lib/config";
+import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
 
 type Props = { params: Promise<{ nicho: string }> };
 
@@ -18,16 +18,16 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { nicho } = await params;
   const n = nichoPorId(nicho);
-  if (!n?.hero) return { title: "Grupo não encontrado · ACHOU" };
-  return { title: `${n.nome} · Ofertas`, description: n.hero.sub };
+  if (!n || !temLanding(n)) return { title: "Grupo não encontrado · ACHOU" };
+  return { title: `${n.nome} · Ofertas`, description: n.hero!.sub };
 }
 
 export default async function Landing({ params }: Props) {
   const { nicho } = await params;
   const n = nichoPorId(nicho);
-  if (!n?.hero) notFound();
+  if (!n || !temLanding(n)) notFound();
 
-  const h = n.hero;
+  const h = n.hero!;
   const seg = n.nome.replace("ACHOU ", "");
   const destaque = h.vitrine[0];
   const i = NICHOS_LANDING.findIndex((x) => x.id === n.id);

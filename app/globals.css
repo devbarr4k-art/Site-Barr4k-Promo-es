@@ -6311,3 +6311,46 @@ textarea.auto__campo {
 .gr__ico img { border-radius: 0; }
 /* avatar já vem arredondado na imagem: sem recorte por cima */
 .chat__avatar--nicho, .hubwin__av:has(img) { border-radius: 0 !important; overflow: visible !important; }
+
+/* post de oferta igual ao do Telegram: foto + legenda no formato do painel */
+.tgpost {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1b1f17;
+  border: 1px solid rgba(198, 255, 0, 0.14);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--off);
+}
+.tgpost__head { display: flex; align-items: center; gap: 9px; padding: 9px 11px; }
+.tgpost__head img { width: 34px; height: 34px; }
+.tgpost__head b { display: block; font-size: 13.5px; }
+.tgpost__head small { font-size: 11px; color: var(--g1); }
+.tgpost__foto { display: grid; place-items: center; height: 150px; padding: 12px; background: #fff; }
+.tgpost__foto img { max-height: 126px; width: auto; object-fit: contain; }
+.tgpost__cap { position: relative; padding: 10px 12px 22px; }
+.tgpost__cap p { margin: 0; }
+.tgpost__cap .tgpost__gap { margin-top: 8px; }
+.tgpost__cap b { font-weight: 700; }
+.tgpost__cap s { color: var(--g2); }
+.tgpost__link { color: #6ab3f3; }
+.tgpost__tag { color: #6ab3f3; }
+.tgpost__cap time { position: absolute; right: 10px; bottom: 5px; font-size: 10.5px; color: var(--g2); }
+.nchat .chat__scroll { gap: 10px; }
+.nchats .chat__window { height: 420px; }
+
+/* /grupos: no lugar do card "Seus grupos", dois posts de verdade empilhados */
+.hubposts { position: relative; display: grid; place-items: center; min-height: 560px; }
+.hubposts .tgpost { width: 300px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9); }
+.hubposts__tras { position: absolute; top: 0; left: 4%; rotate: -5deg; opacity: 0.55; }
+.hubposts__frente { position: relative; z-index: 1; margin-top: 70px; margin-left: 22%; rotate: 2deg; }
+@media (max-width: 900px) {
+  .hubposts { min-height: 0; }
+  .hubposts__tras { display: none; }
+  .hubposts__frente { margin: 0; rotate: 0deg; }
+}
+.hubposts { min-height: 520px; align-items: start; padding-top: 10px; }
+.hubposts .tgpost { width: 270px; font-size: 11.5px; }
+.hubposts .tgpost__foto { height: 118px; }
+.hubposts .tgpost__foto img { max-height: 98px; }
+.hubposts__frente { margin-top: 46px; }

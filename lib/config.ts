@@ -464,12 +464,16 @@ export const NICHOS: Nicho[] = [
   },
 ];
 
-export const NICHOS_LANDING = NICHOS.filter((n) => n.hero);
+// Só esses 5 têm página própria. Os outros vão direto pro Telegram
+// (o texto de landing deles fica guardado no "hero", desligado).
+export const COM_LANDING = ["auto", "esportes", "tech", "casa", "mercado"];
+export const temLanding = (n: Pick<Nicho, "id" | "hero">) => !!n.hero && COM_LANDING.includes(n.id);
+export const NICHOS_LANDING = NICHOS.filter(temLanding);
 // Foto de perfil oficial do grupo no Telegram (quadrado lima com a seta).
 export const perfilDoNicho = (n: Pick<Nicho, "id">) => `/grupos/perfil/${n.id}.webp`;
 export const nichoPorId = (id: string) => NICHOS.find((n) => n.id === id);
-// Clicou no grupo, vai pra página dele (lá dentro tem o botão de entrar no Telegram).
-export const destinoDoNicho = (n: Nicho) => `/grupos/${n.id}`;
+// Grupo com landing: vai pra página dele. Sem landing: direto pro Telegram.
+export const destinoDoNicho = (n: Nicho) => (temLanding(n) ? `/grupos/${n.id}` : n.href);
 
 // Recortes vindos do canvas de marca (ACHOU — Brand Guidelines). Trocar pelas fotos das ofertas reais.
 export const OFERTAS: Oferta[] = [

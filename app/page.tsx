@@ -4,16 +4,16 @@ import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
 import { GateLink, LeadModal } from "@/components/LeadGate";
 import { BtnTxt } from "@/components/GruposUI";
+import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Rastreio } from "@/components/Rastreio";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
-import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho } from "@/lib/config";
+import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho, temLanding } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
 
 const console8 = DESTAQUE;
 
 // "Um grupo pra cada coisa": o grupo bagunçado ao lado de dois grupos da ACHOU, cada um no seu assunto
 type Msg = { t: string; h: string; user?: string; price?: boolean };
-type Oferta3 = { nome: string; de: number; por: number; h: string };
 
 const BAGUNCA: Msg[] = [
   { t: "🚨 PLACA DE VÍDEO RTX 4060 R$ 2.299 👉 bit.ly/3xK9q…", h: "10:02", price: true },
@@ -28,15 +28,14 @@ const BAGUNCA: Msg[] = [
   { t: "cupom não funciona 😭", h: "10:11", user: "Carla" },
 ];
 
-const SO_TECH: Oferta3[] = [
-  { nome: "Placa de vídeo RTX 4060 8GB", de: 2399, por: 1899, h: "10:02" },
-  { nome: "SSD NVMe 1TB", de: 499, por: 349, h: "10:41" },
-  { nome: "Fone com cancelamento de ruído", de: 899, por: 529, h: "11:15" },
-  { nome: "Monitor 27\" 180Hz", de: 1599, por: 1149, h: "12:03" },
-  { nome: "Notebook i5 16GB", de: 4299, por: 3199, h: "13:20" },
-  { nome: "Teclado mecânico", de: 549, por: 389, h: "14:08" },
+const POSTS_TECH: PostOferta[] = [
+  { chamada: "⌨️ TECLADO MECÂNICO NO MENOR PREÇO", titulo: "Teclado mecânico 75% RGB", img: "/produtos/teclado-v3.webp", w: 330, h: 203, de: 549, por: 389, link: "achou.io/o/k3x9q", fechamento: "⚡ Corre que é por tempo limitado!", hora: "10:02" },
+  { chamada: "🎧 CAIU O PREÇO DO FONE", titulo: "Fone Bluetooth com cancelamento de ruído", img: "/produtos/fone-bt-v1.webp", w: 347, h: 470, de: 899, por: 529, oficial: true, link: "achou.io/o/f7m2a", fechamento: "⏳ O preço pode subir a qualquer momento.", hora: "10:41" },
+  { chamada: "🎮 PS5 COM DESCONTO DE VERDADE", titulo: "PlayStation 5 Digital", img: "/produtos/ps5-v1.webp", w: 474, h: 660, de: 3999, por: 3199, oficial: true, link: "achou.io/o/p5d8w", fechamento: "🏃 Estoque voando, garanta o seu!", hora: "11:15" },
+  { chamada: "💻 OLHA ESSE PREÇO NO NOTEBOOK", titulo: "Notebook i5 16GB SSD 512GB", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, de: 4299, por: 3199, link: "achou.io/o/n8b4c", fechamento: "👀 Achou? Então aproveita!", hora: "12:03" },
+  { chamada: "⌚ SMARTWATCH QUASE PELA METADE", titulo: "Smartwatch com GPS", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, de: 699, por: 399, link: "achou.io/o/s4w1t", fechamento: "🔔 Ofertas assim acabam rápido.", hora: "13:20" },
+  { chamada: "🎧 FONE SEM FIO BARATINHO", titulo: "Fone sem fio TWS", img: "/produtos/earbuds-v3.webp", w: 352, h: 559, de: 199, por: 123, link: "achou.io/o/e2t9z", fechamento: "⚡ Corre que é por tempo limitado!", hora: "14:08" },
 ];
-
 function ChatBagunca() {
   return (
     <div className="chat chat--spam nchat">
@@ -87,6 +86,7 @@ function ChatGrupos() {
             <a
               key={`${n.id}-${i}`}
               href={destinoDoNicho(n)}
+              {...(temLanding(n) ? {} : { target: "_blank", rel: "noopener" })}
               className="chat__bubble is-grupo"
               style={{ "--cor": n.cor } as React.CSSProperties}
               tabIndex={i >= NICHOS.length ? -1 : undefined}
@@ -113,7 +113,7 @@ function ChatGrupos() {
   );
 }
 
-function ChatNicho({ id, sub, ofertas, so }: { id: string; sub: string; ofertas: Oferta3[]; so: string }) {
+function ChatNicho({ id, sub, posts, so }: { id: string; sub: string; posts: PostOferta[]; so: string }) {
   const n = NICHOS.find((x) => x.id === id)!;
   return (
     <div className="chat chat--achou nchat">
@@ -128,21 +128,15 @@ function ChatNicho({ id, sub, ofertas, so }: { id: string; sub: string; ofertas:
       </header>
       <div className="chat__window">
         <div className="chat__scroll">
-          {[...ofertas, ...ofertas].map((o, i) => (
-            <p key={i} className="chat__bubble is-oferta">
-              <span className="of__nome">🔥 {o.nome}</span>
-              <span className="of__preco">
-                <s>{brl(o.de)}</s> <b>{brl(o.por)}</b> <em>-{desconto(o)}%</em>
-              </span>
-              <time>{o.h}</time>
-            </p>
+          {[...posts, ...posts].map((o, i) => (
+            <PostTelegram key={i} o={o} />
           ))}
         </div>
       </div>
       <ul className="chat__verdict chat__verdict--good">
         <li><Check /> só {so}</li>
         <li><Check /> preço conferido</li>
-        <li><Check /> {ofertas.length + 3} ofertas hoje</li>
+        <li><Check /> {posts.length + 3} ofertas hoje</li>
       </ul>
     </div>
   );
@@ -309,7 +303,7 @@ function Tempestade() {
 const MOSTRAR_DEPOIMENTOS = true;
 
 function NichoCard({ n }: { n: (typeof NICHOS)[number] }) {
-  const externo = !n.hero;
+  const externo = !temLanding(n);
   return (
     <a
       href={destinoDoNicho(n)}
@@ -354,7 +348,7 @@ function Nichos() {
       </div>
       <div className="nchats">
         <ChatBagunca />
-        <ChatNicho id="tech" sub="canal · só tecnologia" so="tecnologia" ofertas={SO_TECH} />
+        <ChatNicho id="tech" sub="canal · só tecnologia" so="tecnologia" posts={POSTS_TECH} />
         <ChatGrupos />
       </div>
       {/* carrossel: os grupos passam sozinhos; pausa quando o mouse encosta pra dar pra clicar */}

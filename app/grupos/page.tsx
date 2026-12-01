@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { NICHOS, NICHOS_LANDING, brl, desconto, perfilDoNicho } from "@/lib/config";
+import { NICHOS, nichoPorId, temLanding } from "@/lib/config";
+import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 const cor = (c: string, extra?: Record<string, string | number>) => ({ "--cor": c, ...extra }) as React.CSSProperties;
-const HORARIOS = ["10:47", "10:38", "10:29", "10:20", "10:11"];
-const CONTAGENS = [3, 1, 5, 2, 4];
+const POST_TECH: PostOferta = { chamada: "🎮 PS5 COM DESCONTO DE VERDADE", titulo: "PlayStation 5 Digital", img: "/produtos/ps5-v1.webp", w: 474, h: 660, de: 3999, por: 3199, oficial: true, link: "achou.io/o/p5d8w", fechamento: "🏃 Estoque voando, garanta o seu!", hora: "10:47" };
+const POST_CASA: PostOferta = { chamada: "🍟 AIR FRYER NO MENOR PREÇO", titulo: "Air fryer 4L", img: "/produtos/casa-airfryer-v1.webp", w: 247, h: 280, de: 499, por: 299, link: "achou.io/o/a4f9r", fechamento: "⏳ O preço pode subir a qualquer momento.", hora: "10:31" };
 
 function NichoMedia({ n }: { n: (typeof NICHOS)[number] }) {
   if (!n.img) {
@@ -70,39 +71,13 @@ export default function Grupos() {
               </div>
             </div>
 
-            <div className="hubwin" aria-label="Canais por segmento">
-              <div className="hubwin__card">
-                <div className="hubwin__head">
-                  <b>Seus grupos</b>
-                  <span>organizados por assunto</span>
-                </div>
-                <div className="hubwin__list">
-                  {NICHOS_LANDING.slice(0, 5).map((n, i) => {
-                    const v = n.hero!.vitrine[0];
-                    const seg = n.nome.replace(/^ACHOU\s+/i, "");
-                    return (
-                      <Link key={n.id} href={`/grupos/${n.id}`} className="hubwin__row" style={cor(n.cor)}>
-                        <span className="hubwin__av" aria-hidden="true">
-                          {n.img ? (
-                            <Image src={perfilDoNicho(n)} alt="" width={256} height={256} sizes="46px" className="hubwin__avimg" />
-                          ) : (
-                            seg[0]
-                          )}
-                        </span>
-                        <span className="hubwin__mid">
-                          <b>{n.nome}</b>
-                          <small>
-                            {v.nome} · <em>{brl(v.por)}</em> (-{desconto(v)}%)
-                          </small>
-                        </span>
-                        <span className="hubwin__meta">
-                          <time>{HORARIOS[i] ?? "10:00"}</time>
-                          <i>{CONTAGENS[i] ?? 1}</i>
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
+            {/* como a oferta chega no grupo: dois posts de verdade, um de cada grupo */}
+            <div className="hubposts" aria-label="Exemplos de posts nos grupos">
+              <div className="hubposts__tras">
+                <PostTelegram cabecalho grupo={nichoPorId("casa")} o={POST_CASA} />
+              </div>
+              <div className="hubposts__frente">
+                <PostTelegram cabecalho grupo={nichoPorId("tech")} o={POST_TECH} />
               </div>
             </div>
           </div>
@@ -152,11 +127,11 @@ export default function Grupos() {
                     <NichoMedia n={n} />
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{seg}</span>
-                    <span className="feat__frase">{n.hero?.frase ?? n.desc}</span>
-                    <span className="feat__cta feat__cta--div">{n.hero ? "Ver a página →" : "Entrar no grupo ↗"}</span>
+                    <span className="feat__frase">{temLanding(n) ? n.hero?.frase : n.desc}</span>
+                    <span className="feat__cta feat__cta--div">{temLanding(n) ? "Ver a página →" : "Entrar no grupo ↗"}</span>
                   </>
                 );
-                return n.hero ? (
+                return temLanding(n) ? (
                   <Link key={n.id} href={`/grupos/${n.id}`} className="feat feat--grupo" style={cor(n.cor)}>
                     {conteudo}
                   </Link>
