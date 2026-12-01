@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeadModal } from "@/components/LeadGate";
 import { Check } from "@/components/Icons";
-import { GrupoTopo, GrupoRodape, Cena3D, Sketchfab3D, BotaoEntrarNicho } from "@/components/GruposUI";
+import { Particles } from "@/components/Particles";
+import { Vitrine3D } from "@/components/Vitrine3D";
+import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, nichoPorId } from "@/lib/config";
 
 type Props = { params: Promise<{ nicho: string }> };
@@ -33,11 +35,12 @@ export default async function Landing({ params }: Props) {
     <div className="land" style={{ "--cor": n.cor } as React.CSSProperties}>
       <LeadModal />
       <div className="grain" aria-hidden="true" />
-      <GrupoTopo />
+      <GrupoTopo nicho={n} />
 
       <main>
         {/* HERO */}
         <section className="landsec landsec--hero">
+          <Particles count={260} />
           <div className="landsec__glow" aria-hidden="true" />
           <div className="land__hero">
             <div className="land__copy">
@@ -60,13 +63,13 @@ export default async function Landing({ params }: Props) {
                 ))}
               </ul>
               <div className="land__ctas">
-                <BotaoEntrarNicho nicho={n} origem={`landing-${n.id}-topo`} />
+                <BotaoEntrarNicho nicho={n} />
                 <span className="land__free">Grátis, sem spam, e você sai quando quiser.</span>
               </div>
             </div>
 
             <div className="land__arte">
-              {n.sk ? <Sketchfab3D uid={n.sk} nome={n.nome} cor={n.cor} /> : <Cena3D nicho={n} />}
+              <Vitrine3D nicho={n} />
             </div>
           </div>
         </section>
@@ -123,7 +126,7 @@ export default async function Landing({ params }: Props) {
             </span>
             <h2 className="land__h2 land__h2--grande">{h.frase}</h2>
             <p>Entre no {n.nome} e receba as ofertas desse segmento direto no Telegram.</p>
-            <BotaoEntrarNicho nicho={n} origem={`landing-${n.id}-final`} />
+            <BotaoEntrarNicho nicho={n} />
           </div>
         </section>
       </main>

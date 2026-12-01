@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadModal } from "@/components/LeadGate";
 import { Particles } from "@/components/Particles";
-import { GrupoTopo, GrupoRodape } from "@/components/GruposUI";
+import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { NICHOS, NICHOS_LANDING, destinoDoNicho } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -119,12 +119,7 @@ export default function Grupos() {
               Achou o seu? <span className="lime">Entra.</span>
             </h2>
             <p>De graça, sem spam, e você sai quando quiser. Escolha o segmento que te interessa e receba só o que importa.</p>
-            <a className="btn btn--lime btn--lg" href="#hub-todos">
-              <span className="btn__label">
-                <span>Escolher meu grupo</span>
-                <span aria-hidden="true">Escolher meu grupo</span>
-              </span>
-            </a>
+            <BtnTxt href="#hub-todos">Escolher meu grupo</BtnTxt>
           </div>
         </section>
       </main>

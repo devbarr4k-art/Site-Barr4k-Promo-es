@@ -1,11 +1,33 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { TelegramIcon } from "@/components/Icons";
-import { GateLink } from "@/components/LeadGate";
 import { LINKS, type Nicho } from "@/lib/config";
 
-/** Cabeçalho das páginas de grupo (sem as âncoras da home). */
-export function GrupoTopo() {
+/** Botão pílula só com texto: centralizado, e no hover enche de preto com o texto em lima (igual à home). */
+export function BtnTxt({
+  href,
+  children,
+  size = "lg",
+  externo = false,
+}: {
+  href: string;
+  children: string;
+  size?: "lg" | "sm";
+  externo?: boolean;
+}) {
+  return (
+    <a className={`btn btn--lime btn--${size} btn--txt`} href={href} {...(externo ? { target: "_blank", rel: "noopener" } : {})}>
+      <span className="btn__fill" aria-hidden="true" />
+      <span className="btn__label">
+        <span>{children}</span>
+        <span aria-hidden="true">{children}</span>
+      </span>
+    </a>
+  );
+}
+
+/** Cabeçalho das páginas de grupo. Sem grupo geral: na landing o botão leva pro grupo do nicho. */
+export function GrupoTopo({ nicho }: { nicho?: Nicho }) {
   return (
     <header className="nav nav--sub">
       <Link className="nav__brand" href="/" aria-label="ACHOU, voltar para a home">
@@ -16,39 +38,21 @@ export function GrupoTopo() {
         <Link href="/#como-funciona">Como funciona</Link>
         <Link href="/#duvidas">Dúvidas</Link>
       </nav>
-      <GateLink canal="telegram" origem="grupos-topo" className="btn btn--lime btn--sm">
-        <span className="btn__label">
-          <span>Entrar</span>
-          <span aria-hidden="true">Entrar</span>
-        </span>
-      </GateLink>
+      {nicho ? (
+        <BtnTxt href={nicho.href} size="sm" externo>
+          Entrar no grupo
+        </BtnTxt>
+      ) : (
+        <BtnTxt href="/grupos#hub-todos" size="sm">
+          Escolher grupo
+        </BtnTxt>
+      )}
     </header>
   );
 }
 
-/** Botão (gate) pro grupo principal no Telegram — mesma pegada da home. */
-export function Btn({ origem, children = "Entrar no grupo do Telegram" }: { origem: string; children?: string }) {
-  return (
-    <GateLink canal="telegram" origem={origem} className="btn btn--lime btn--lg">
-      <span className="btn__fill" aria-hidden="true" />
-      <span className="btn__ico" aria-hidden="true">
-        <span className="btn__ico-a">
-          <TelegramIcon size={18} />
-        </span>
-        <span className="btn__ico-b">
-          <TelegramIcon size={18} />
-        </span>
-      </span>
-      <span className="btn__label">
-        <span>{children}</span>
-        <span aria-hidden="true">{children}</span>
-      </span>
-    </GateLink>
-  );
-}
-
 /** Botão que leva direto pro grupo do nicho no Telegram. */
-export function BotaoEntrarNicho({ nicho, origem }: { nicho: Nicho; origem: string }) {
+export function BotaoEntrarNicho({ nicho }: { nicho: Nicho }) {
   return (
     <a
       className="btn btn--lime btn--lg btn--nicho"
@@ -71,52 +75,6 @@ export function BotaoEntrarNicho({ nicho, origem }: { nicho: Nicho; origem: stri
         <span aria-hidden="true">Entrar no {nicho.nome}</span>
       </span>
     </a>
-  );
-}
-
-/** Modelo 3D real (embed do Sketchfab) dentro de um frame na cor do nicho. */
-export function Sketchfab3D({ uid, nome, cor }: { uid: string; nome: string; cor: string }) {
-  const src =
-    `https://sketchfab.com/models/${uid}/embed` +
-    "?autospin=0.2&autostart=1&preload=1&dnt=1&ui_theme=dark" +
-    "&ui_infos=0&ui_hint=0&ui_stop=0&ui_ar=0&ui_help=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0";
-  return (
-    <div className="sk" style={{ "--cor": cor } as React.CSSProperties}>
-      <span className="sk__ring" aria-hidden="true" />
-      <iframe
-        title={`Modelo 3D — ${nome}`}
-        src={src}
-        allow="autoplay; fullscreen; xr-spatial-tracking"
-        allowFullScreen
-      />
-    </div>
-  );
-}
-
-/** Cena "3D" em CSS (fallback quando o nicho não tem modelo no Sketchfab). */
-export function Cena3D({ nicho }: { nicho: Nicho }) {
-  const chips = nicho.hero?.itens ?? [];
-  return (
-    <div className="cena" style={{ "--cor": nicho.cor } as React.CSSProperties} aria-hidden="true">
-      <div className="cena__aura" />
-      <div className="cena__anel" />
-      <div className="cena__palco">
-        <div className="cena__orbe">
-          <span className="cena__brilho" />
-          <span className="cena__emoji">{nicho.emoji}</span>
-        </div>
-        <div className="cena__piso" />
-      </div>
-      {chips.length > 0 && (
-        <ul className="cena__chips">
-          {chips.map((c, i) => (
-            <li key={c} className="cena__chip" style={{ "--i": i } as React.CSSProperties}>
-              {c}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
 

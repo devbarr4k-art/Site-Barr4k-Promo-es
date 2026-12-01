@@ -3,6 +3,7 @@ import { Bolt, Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
 import { GateLink, LeadModal } from "@/components/LeadGate";
+import { BtnTxt } from "@/components/GruposUI";
 import { Rastreio } from "@/components/Rastreio";
 import { Particles } from "@/components/Particles";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
@@ -296,12 +297,7 @@ function Nichos() {
         </div>
       </div>
       <div className="nichos__foot">
-        <a className="btn btn--lime btn--lg" href="/grupos">
-          <span className="btn__label">
-            <span>Conhecer todos os grupos</span>
-            <span aria-hidden="true">Conhecer todos os grupos</span>
-          </span>
-        </a>
+        <BtnTxt href="/grupos">Conhecer todos os grupos</BtnTxt>
       </div>
     </section>
   );

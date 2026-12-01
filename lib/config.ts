@@ -32,9 +32,8 @@ export type Nicho = {
   emoji: string;
   desc: string;
   href: string;
-  // UID do modelo 3D no Sketchfab (embed na landing); só nos grupos com página.
-  sk?: string;
-  hero?: { frase: string; sub: string; itens: string[] };
+  // vitrine: os cards de oferta (ilustrativos) da cena 3D da landing
+  hero?: { frase: string; sub: string; itens: string[]; vitrine: { ico: string; nome: string; de: number; por: number }[] };
 };
 
 export const NICHOS: Nicho[] = [
@@ -45,11 +44,15 @@ export const NICHOS: Nicho[] = [
     emoji: "🚗",
     desc: "Pneu, som, acessório e peça automotiva no menor preço.",
     href: "https://t.me/achou_auto",
-    sk: "885d9f60b3a9429bb4077cfac5653cf9",
     hero: {
       frase: "As melhores ofertas pro seu carro.",
       sub: "Pneu, som, acessório, ferramenta e peça — a gente confere o preço e só manda o que vale.",
       itens: ["Pneus, rodas e suspensão", "Som e multimídia", "Acessórios e peças", "Limpeza automotiva"],
+      vitrine: [
+        { ico: "🛞", nome: "Jogo 4 pneus aro 15", de: 1899, por: 1349 },
+        { ico: "📻", nome: "Central multimídia 7”", de: 899, por: 549 },
+        { ico: "🧽", nome: "Kit lavagem automotiva", de: 189, por: 109 },
+      ],
     },
   },
   {
@@ -59,11 +62,15 @@ export const NICHOS: Nicho[] = [
     emoji: "⚽",
     desc: "Tênis, suplemento, equipamento e roupa fitness.",
     href: "https://t.me/achou_esportes",
-    sk: "fd462c530d974f33a523d88a7562f1cf",
     hero: {
       frase: "Equipe-se gastando menos.",
       sub: "Tênis, roupa, suplemento e equipamento. Do treino em casa ao campo, pelo menor preço de verdade.",
       itens: ["Tênis e roupa esportiva", "Suplementos e whey", "Musculação e crossfit", "Bikes e acessórios"],
+      vitrine: [
+        { ico: "👟", nome: "Tênis de corrida", de: 599, por: 349 },
+        { ico: "🥤", nome: "Whey protein 900g", de: 189, por: 119 },
+        { ico: "🏋️", nome: "Kit halteres 20kg", de: 349, por: 229 },
+      ],
     },
   },
   {
@@ -73,11 +80,15 @@ export const NICHOS: Nicho[] = [
     emoji: "💻",
     desc: "Celular, notebook, fone e gadget conferidos.",
     href: "https://t.me/achou_tech",
-    sk: "db92168ca39541939d0110e64a37f92e",
     hero: {
       frase: "Tecnologia pelo menor preço real.",
       sub: "Celular, notebook, fone, monitor e gadget. A gente compara com o histórico e corta o 'desconto' de mentira.",
       itens: ["Celulares e tablets", "Notebooks e PCs", "Fones e áudio", "Smart home e gadgets"],
+      vitrine: [
+        { ico: "🎧", nome: "Fone com cancelamento de ruído", de: 899, por: 529 },
+        { ico: "💻", nome: "Notebook i5 16GB", de: 4299, por: 3199 },
+        { ico: "⌚", nome: "Smartwatch", de: 699, por: 399 },
+      ],
     },
   },
   {
@@ -87,11 +98,15 @@ export const NICHOS: Nicho[] = [
     emoji: "🏠",
     desc: "Eletro, móvel, cozinha e decoração.",
     href: "https://t.me/achou_casa",
-    sk: "c7b7999b5c3d425bae23e74b669e97d6",
     hero: {
       frase: "Sua casa mais barata.",
       sub: "Eletrodoméstico, móvel, cozinha e decoração. Tudo pra casa, conferido um por um antes de chegar pra você.",
       itens: ["Eletrodomésticos", "Móveis e organização", "Cozinha e utensílios", "Cama, mesa e banho"],
+      vitrine: [
+        { ico: "🍳", nome: "Air fryer 4L", de: 499, por: 299 },
+        { ico: "☕", nome: "Cafeteira expresso", de: 799, por: 549 },
+        { ico: "🛋️", nome: "Sofá retrátil 3 lugares", de: 2499, por: 1699 },
+      ],
     },
   },
   {
@@ -101,11 +116,15 @@ export const NICHOS: Nicho[] = [
     emoji: "🛒",
     desc: "Bebida, limpeza, higiene e item de mercado.",
     href: "https://t.me/achou_mercado",
-    sk: "96534b56f0d9487db08f00f1f9301fa1",
     hero: {
       frase: "O mercado do mês com desconto.",
       sub: "Bebida, limpeza, higiene e despensa. As promoções de mercado que realmente valem, sem encher seu dia de spam.",
       itens: ["Bebidas e adega", "Limpeza e higiene", "Despensa e mercearia", "Kits e atacado"],
+      vitrine: [
+        { ico: "🍺", nome: "Cerveja lata 12 unidades", de: 59, por: 39 },
+        { ico: "☕", nome: "Café torrado 1kg", de: 49, por: 32 },
+        { ico: "🧴", nome: "Kit limpeza da casa", de: 89, por: 54 },
+      ],
     },
   },
   { id: "pets", nome: "ACHOU Pets", cor: "#ffb02e", emoji: "🐾", desc: "Ração, petisco e acessório pro seu bicho.", href: "https://t.me/achou_pets" },
