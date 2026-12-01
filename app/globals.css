@@ -3486,53 +3486,78 @@ textarea.auto__campo {
   align-items: center;
   gap: clamp(30px, 5vw, 70px);
 }
-.hubmos { display: grid; place-items: center; perspective: 1200px; }
-.hubmos__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(10px, 1.2vw, 16px);
-  transform: rotateX(20deg) rotateY(-24deg) rotateZ(5deg);
-  transform-style: preserve-3d;
+/* "seu Telegram organizado": lista de chats inclinada */
+.hubchats-wrap { perspective: 1300px; display: grid; place-items: center; }
+.hubchats {
+  width: min(100%, 440px);
+  padding: 10px;
+  border-radius: 28px;
+  background: linear-gradient(170deg, #161616, #0b0b0b 60%);
+  border: 1px solid var(--line-2);
+  box-shadow:
+    0 50px 100px -40px rgba(0, 0, 0, 0.9),
+    0 40px 120px -50px rgba(198, 255, 0, 0.35);
+  transform: rotateY(-16deg) rotateX(7deg) rotateZ(1.5deg);
+  animation: hubChats 7s ease-in-out infinite;
 }
-.hubmos__tile {
+@keyframes hubChats { 0%, 100% { translate: 0 -6px; } 50% { translate: 0 8px; } }
+.hubchats__top { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px 12px; }
+.hubchats__top b { font-family: var(--display); font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+.hubchats__top span { font-size: 12px; color: var(--lime); font-weight: 600; }
+.hubchat {
   --cor: var(--lime);
-  width: clamp(62px, 6.6vw, 92px);
-  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  transition: background 0.2s;
+}
+.hubchat + .hubchat { margin-top: 2px; }
+.hubchat:hover { background: color-mix(in srgb, var(--cor) 10%, #141414); }
+.hubchat__av {
+  flex: none;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  font-size: clamp(28px, 2.8vw, 40px);
-  border-radius: 22px;
-  background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--cor) 32%, #161616), #0c0c0c 72%);
-  border: 1px solid color-mix(in srgb, var(--cor) 48%, transparent);
-  box-shadow:
-    0 20px 40px -18px color-mix(in srgb, var(--cor) 75%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  animation: hubTile 6s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.37s);
-  transition: scale 0.25s, box-shadow 0.25s;
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--cor) 100%, #fff 10%), color-mix(in srgb, var(--cor) 70%, #000));
+  color: #050505;
+  font: 800 19px var(--display);
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--cor) 80%, transparent);
 }
-.hubmos__tile:hover { scale: 1.12; box-shadow: 0 26px 50px -14px color-mix(in srgb, var(--cor) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
-@keyframes hubTile { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.hubchat__txt { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.hubchat__txt b { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+.hubchat__txt small { font-size: 12.5px; color: var(--g1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hubchat__txt em { font-style: normal; font-weight: 700; color: var(--cor); }
+.hubchat__meta { display: grid; justify-items: end; gap: 5px; }
+.hubchat__meta time { font-size: 11px; color: var(--g2); }
+.hubchat__meta i {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--cor);
+  color: #050505;
+  font: 800 11px var(--price);
+  font-style: normal;
+}
 
 /* hub: faixa com os grupos */
 .ticker--grupos .ticker__item i { font-style: normal; font-size: 22px; }
 
 /* hub: destaque em 5 colunas, com uma oferta de exemplo em cada */
 .hub__feat--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.feat__oferta {
-  display: grid;
-  gap: 4px;
-  margin-top: 4px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid color-mix(in srgb, var(--cor) 22%, var(--line));
-}
-.feat__oferta small { font-size: 12px; color: var(--g1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.feat__oferta > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
-.feat__oferta s { font-size: 11.5px; color: var(--g2); }
-.feat__oferta b { font: 800 17px var(--price); color: var(--cor); }
-.feat__oferta em { font: 800 11px var(--price); font-style: normal; padding: 1px 6px; border-radius: 6px; background: var(--cor); color: #050505; }
+/* cards "pôster": todos da mesma altura, nome numa linha só, link sempre embaixo */
+.feat--poster { min-height: 280px; padding: 26px 22px 22px; gap: 10px; }
+.feat--poster .feat__emoji { font-size: 52px; margin-bottom: 10px; }
+.feat--poster .feat__nome { display: grid; gap: 2px; font-size: clamp(24px, 2vw, 30px); line-height: 1; letter-spacing: -0.03em; }
+.feat--poster .feat__nome small { font-size: 11.5px; letter-spacing: 0.14em; font-weight: 700; color: var(--cor); }
+.feat--poster .feat__frase { font-size: 14.5px; }
+.feat--poster .feat__cta { margin-top: auto; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--cor) 25%, var(--line)); }
 
 /* hub: mais grupos (compacto) */
 .mais { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
@@ -3574,11 +3599,10 @@ textarea.auto__campo {
 }
 @media (max-width: 900px) {
   .hubsec--hero .hubsec__in.hub__heroin { grid-template-columns: 1fr; }
-  .hubmos__grid { transform: rotateX(14deg) rotateY(-10deg) rotateZ(3deg); }
+  .hubchats { transform: rotateY(-6deg) rotateX(4deg); }
 }
 @media (max-width: 620px) {
   .hub__feat--5 { grid-template-columns: 1fr 1fr; }
-  .hubmos__tile { width: 58px; border-radius: 16px; font-size: 26px; }
 }
 
 /* ── LANDING: /grupos/[nicho] ─────────────────────────────── */

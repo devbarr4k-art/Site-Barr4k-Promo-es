@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Particles } from "@/components/Particles";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { NICHOS, NICHOS_LANDING, brl, desconto, destinoDoNicho } from "@/lib/config";
+import { NICHOS, NICHOS_LANDING, brl, desconto } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -50,23 +50,35 @@ export default function Grupos() {
               </div>
             </div>
 
-            <nav className="hubmos" aria-label="Todos os grupos">
-              <div className="hubmos__grid">
-                {NICHOS.map((n, i) => (
-                  <a
-                    key={n.id}
-                    href={destinoDoNicho(n)}
-                    className="hubmos__tile"
-                    style={cor(n.cor, { "--i": i })}
-                    aria-label={n.nome}
-                    title={n.nome}
-                    {...(n.hero ? {} : { target: "_blank", rel: "noopener" })}
-                  >
-                    {n.emoji}
-                  </a>
-                ))}
-              </div>
-            </nav>
+            {/* "seu Telegram organizado": lista de chats com os grupos e a última oferta de cada */}
+            <div className="hubchats-wrap">
+              <nav className="hubchats" aria-label="Grupos com página">
+                <div className="hubchats__top">
+                  <b>Seus grupos</b>
+                  <span>organizados por assunto</span>
+                </div>
+                {NICHOS_LANDING.map((n, i) => {
+                  const v = n.hero!.vitrine[0];
+                  return (
+                    <Link key={n.id} href={`/grupos/${n.id}`} className="hubchat" style={cor(n.cor)}>
+                      <span className="hubchat__av" aria-hidden="true">
+                        {n.nome.replace("ACHOU ", "")[0]}
+                      </span>
+                      <span className="hubchat__txt">
+                        <b>{n.nome}</b>
+                        <small>
+                          🔥 {v.nome} · <em>{brl(v.por)}</em> (-{desconto(v)}%)
+                        </small>
+                      </span>
+                      <span className="hubchat__meta">
+                        <time>{`10:${String(47 - i * 9).padStart(2, "0")}`}</time>
+                        <i>{[3, 1, 5, 2, 4][i]}</i>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
           </div>
         </section>
 
@@ -95,30 +107,20 @@ export default function Grupos() {
               <p>Esses grupos têm página própria — dá pra ver tudo que rola em cada um antes de entrar.</p>
             </div>
             <div className="hub__feat hub__feat--5">
-              {NICHOS_LANDING.map((n) => {
-                const v = n.hero!.vitrine[0];
-                return (
-                  <Link key={n.id} href={`/grupos/${n.id}`} className="feat" style={cor(n.cor)}>
-                    <span className="feat__aura" aria-hidden="true" />
-                    <span className="feat__emoji" aria-hidden="true">
-                      {n.emoji}
-                    </span>
-                    <span className="feat__nome">{n.nome}</span>
-                    <span className="feat__frase">{n.hero?.frase}</span>
-                    <span className="feat__oferta">
-                      <small>
-                        {v.ico} {v.nome}
-                      </small>
-                      <span>
-                        <s>{brl(v.de)}</s>
-                        <b>{brl(v.por)}</b>
-                        <em>-{desconto(v)}%</em>
-                      </span>
-                    </span>
-                    <span className="feat__cta">Ver a página →</span>
-                  </Link>
-                );
-              })}
+              {NICHOS_LANDING.map((n) => (
+                <Link key={n.id} href={`/grupos/${n.id}`} className="feat feat--poster" style={cor(n.cor)}>
+                  <span className="feat__aura" aria-hidden="true" />
+                  <span className="feat__emoji" aria-hidden="true">
+                    {n.emoji}
+                  </span>
+                  <span className="feat__nome">
+                    <small>ACHOU</small>
+                    {n.nome.replace("ACHOU ", "")}
+                  </span>
+                  <span className="feat__frase">{n.hero?.frase}</span>
+                  <span className="feat__cta">Ver a página →</span>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
