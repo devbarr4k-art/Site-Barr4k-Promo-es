@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { NICHOS, nichoPorId, temLanding } from "@/lib/config";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
@@ -42,6 +43,7 @@ export default function Grupos() {
   return (
     <>
       <div className="grain" aria-hidden="true" />
+      <SmoothScroll />
       <GrupoTopo />
 
       <main className="hub">

@@ -158,9 +158,9 @@ export function Motion() {
           tl.to({}, { duration: 0.4 });
         }
 
-        // ── Um grupo pra cada coisa: as três conversas rolam sem parar (a bagunça mais rápido)
+        // ── Um grupo pra cada coisa: Tech | Zé (bagunça, mais rápido) | Esportes
         gsap.utils.toArray<HTMLElement>(".nchats .chat__scroll").forEach((el, i) => {
-          gsap.to(el, { yPercent: -50, ease: "none", duration: [16, 70, 90][i] ?? 60, repeat: -1 });
+          gsap.to(el, { yPercent: -50, ease: "none", duration: [70, 16, 75][i] ?? 60, repeat: -1 });
         });
 
         // ── Títulos gigantes entram de baixo

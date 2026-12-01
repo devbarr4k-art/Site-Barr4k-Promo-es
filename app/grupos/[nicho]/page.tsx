@@ -6,6 +6,7 @@ import { Bolt } from "@/components/Logo";
 import { Check, Cross } from "@/components/Icons";
 import { Vitrine3D } from "@/components/Vitrine3D";
 import { Depoimentos } from "@/components/Depoimentos";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
 
@@ -62,6 +63,7 @@ export default async function Landing({ params }: Props) {
   return (
     <div className="land" style={{ "--cor": n.cor } as React.CSSProperties}>
       <div className="grain" aria-hidden="true" />
+      <SmoothScroll />
       <GrupoTopo nicho={n} />
 
       <main>

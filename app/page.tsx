@@ -36,6 +36,13 @@ const POSTS_TECH: PostOferta[] = [
   { chamada: "⌚ SMARTWATCH QUASE PELA METADE", titulo: "Smartwatch com GPS", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, de: 699, por: 399, link: "achou.io/o/s4w1t", fechamento: "🔔 Ofertas assim acabam rápido.", hora: "13:20" },
   { chamada: "🎧 FONE SEM FIO BARATINHO", titulo: "Fone sem fio TWS", img: "/produtos/earbuds-v3.webp", w: 352, h: 559, de: 199, por: 123, link: "achou.io/o/e2t9z", fechamento: "⚡ Corre que é por tempo limitado!", hora: "14:08" },
 ];
+const POSTS_ESPORTES: PostOferta[] = [
+  { chamada: "🥤 WHEY NO MENOR PREÇO DO MÊS", titulo: "Whey protein concentrado 900g", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, de: 189, por: 119, link: "achou.io/o/w9h2y", fechamento: "⚡ Corre que é por tempo limitado!", hora: "09:58" },
+  { chamada: "👟 TÊNIS DE CORRIDA COM DESCONTO", titulo: "Tênis de corrida amortecido", img: "/produtos/esportes-tenis-v1.webp", w: 512, h: 237, de: 599, por: 349, oficial: true, link: "achou.io/o/t3n1s", fechamento: "🏃 Estoque voando, garanta o seu!", hora: "10:37" },
+  { chamada: "🏋️ MONTA A ACADEMIA EM CASA", titulo: "Kit halteres e anilhas 20kg", img: "/produtos/esportes-musculacao-v1.webp", w: 360, h: 489, de: 349, por: 229, link: "achou.io/o/h4lt3", fechamento: "⏳ O preço pode subir a qualquer momento.", hora: "11:22" },
+  { chamada: "🚴 BIKE ARO 29 BARATA DE VERDADE", titulo: "Bicicleta aro 29 21 marchas", img: "/produtos/esportes-bike-v1.webp", w: 512, h: 512, de: 1899, por: 1299, link: "achou.io/o/b1k3z", fechamento: "👀 Achou? Então aproveita!", hora: "12:40" },
+];
+
 function ChatBagunca() {
   return (
     <div className="chat chat--spam nchat">
@@ -62,52 +69,6 @@ function ChatBagunca() {
         <li><Cross /> 16 assuntos misturados</li>
         <li><Cross /> link quebrado</li>
         <li><Cross /> 214 mensagens hoje</li>
-      </ul>
-    </div>
-  );
-}
-
-/** "ACHOU Ofertas": as mensagens que sobem são os grupos, cada um com ícone e "Entrar no grupo". */
-function ChatGrupos() {
-  return (
-    <div className="chat chat--achou nchat">
-      <header className="chat__head">
-        <span className="chat__avatar chat__avatar--achou">
-          <Bolt size={40} round />
-        </span>
-        <span>
-          <strong>ACHOU Ofertas</strong>
-          <small>canal · {NICHOS.length} grupos, um pra cada assunto</small>
-        </span>
-      </header>
-      <div className="chat__window">
-        <div className="chat__scroll">
-          {[...NICHOS, ...NICHOS].map((n, i) => (
-            <a
-              key={`${n.id}-${i}`}
-              href={destinoDoNicho(n)}
-              {...(temLanding(n) ? {} : { target: "_blank", rel: "noopener" })}
-              className="chat__bubble is-grupo"
-              style={{ "--cor": n.cor } as React.CSSProperties}
-              tabIndex={i >= NICHOS.length ? -1 : undefined}
-              aria-hidden={i >= NICHOS.length ? true : undefined}
-            >
-              <span className="gr__ico" aria-hidden="true">
-                <Image src={perfilDoNicho(n)} alt="" width={256} height={256} sizes="44px" />
-              </span>
-              <span className="gr__txt">
-                <b>{n.nome}</b>
-                <small>{n.desc}</small>
-                <em>Entrar no grupo →</em>
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
-      <ul className="chat__verdict chat__verdict--good">
-        <li><Check /> um grupo pra cada assunto</li>
-        <li><Check /> entra só no que quiser</li>
-        <li><Check /> de graça</li>
       </ul>
     </div>
   );
@@ -347,9 +308,9 @@ function Nichos() {
         </p>
       </div>
       <div className="nchats">
-        <ChatBagunca />
         <ChatNicho id="tech" sub="canal · só tecnologia" so="tecnologia" posts={POSTS_TECH} />
-        <ChatGrupos />
+        <ChatBagunca />
+        <ChatNicho id="esportes" sub="canal · só academia e esporte" so="academia e esporte" posts={POSTS_ESPORTES} />
       </div>
       {/* carrossel: os grupos passam sozinhos; pausa quando o mouse encosta pra dar pra clicar */}
       <div className="nichos__carr" aria-label={`${NICHOS.length} grupos`}>
