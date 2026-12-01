@@ -48,17 +48,20 @@ export function GateLink({
   canal = "telegram",
   origem,
   className,
+  style,
   children,
 }: {
   canal?: Canal;
   origem: string;
   className?: string;
+  style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
   return (
     <a
       href="#entrar"
       className={className}
+      style={style}
       onClick={(e) => {
         e.preventDefault();
         entrar(canal, origem);

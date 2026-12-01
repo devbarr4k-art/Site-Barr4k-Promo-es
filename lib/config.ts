@@ -23,6 +23,18 @@ export type Oferta = {
   h: number;
 };
 
+// Nichos / grupos por segmento. A cor é o sotaque de cada um (a marca segue sendo o lima).
+// TODO: trocar pelos grupos reais do Barr4k (nome, cor, link do Telegram).
+export type Nicho = { id: string; nome: string; cor: string; emoji: string; desc: string; href: string };
+export const NICHOS: Nicho[] = [
+  { id: "games", nome: "Games", cor: "#b16bff", emoji: "🎮", desc: "Console, periférico, cadeira e jogo no menor preço.", href: LINKS.telegram },
+  { id: "tech", nome: "Tecnologia", cor: "#38b6ff", emoji: "💻", desc: "Celular, notebook, fone e gadget conferidos.", href: LINKS.telegram },
+  { id: "casa", nome: "Casa & Cozinha", cor: "#ff7a3c", emoji: "🏠", desc: "Eletro, utensílio e decoração que valem a pena.", href: LINKS.telegram },
+  { id: "moda", nome: "Moda & Beleza", cor: "#ff5fa2", emoji: "👟", desc: "Tênis, roupa, perfume e skincare.", href: LINKS.telegram },
+  { id: "mercado", nome: "Mercado", cor: "#43d17a", emoji: "🛒", desc: "Suplemento, bebida e item de mercado.", href: LINKS.telegram },
+  { id: "pet", nome: "Pet", cor: "#ffc53d", emoji: "🐾", desc: "Ração, petisco e acessório pro seu bicho.", href: LINKS.telegram },
+];
+
 // Recortes vindos do canvas de marca (ACHOU — Brand Guidelines). Trocar pelas fotos das ofertas reais.
 export const OFERTAS: Oferta[] = [
   { id: "console", nome: "Console Nintendo Switch", loja: "Loja parceira", de: 2399, por: 1799, img: "/produtos/switch-v1.webp", w: 900, h: 485 },

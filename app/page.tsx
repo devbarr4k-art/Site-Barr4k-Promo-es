@@ -7,7 +7,7 @@ import { GateLink, LeadModal } from "@/components/LeadGate";
 import { Rastreio } from "@/components/Rastreio";
 import { Particles } from "@/components/Particles";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
-import { DEPOIMENTOS, DESTAQUE, LINKS, OFERTAS, brl, desconto, type Depoimento } from "@/lib/config";
+import { DEPOIMENTOS, DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, type Depoimento } from "@/lib/config";
 
 const console8 = DESTAQUE;
 const fone = OFERTAS[1];
@@ -252,6 +252,36 @@ function CardDepoimento({ d }: { d: Depoimento }) {
 // Nomes/falas/fotos estavam trocados (26/11/2026): só volta com os dados certos de cada pessoa.
 const MOSTRAR_DEPOIMENTOS = true;
 
+function Nichos() {
+  return (
+    <section className="nichos" id="grupos" aria-labelledby="nichos-titulo">
+      <div className="nichos__head">
+        <h2 id="nichos-titulo" className="mega">
+          Cada coisa no <span className="lime">seu grupo.</span>
+        </h2>
+        <p>Os outros jogam tudo junto e vira bagunça. Na ACHOU, você entra só no nicho que te interessa — e recebe só o que importa pra você.</p>
+      </div>
+      <div className="nichos__grid">
+        {NICHOS.map((n) => (
+          <GateLink
+            key={n.id}
+            origem={`nicho-${n.id}`}
+            className="nicho"
+            style={{ "--cor": n.cor } as React.CSSProperties}
+          >
+            <span className="nicho__emoji" aria-hidden="true">
+              {n.emoji}
+            </span>
+            <span className="nicho__nome">{n.nome}</span>
+            <span className="nicho__desc">{n.desc}</span>
+            <span className="nicho__cta">Entrar no grupo →</span>
+          </GateLink>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Depoimentos() {
   return (
     <section className="deps" aria-labelledby="deps-titulo">
@@ -286,6 +316,7 @@ export default function Home() {
         <nav className="nav__links" aria-label="Seções">
           <a href="#como-funciona">Como funciona</a>
           <a href="#comparar">Comparar</a>
+          <a href="#grupos">Grupos</a>
           <a href="#ofertas">Ofertas</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
@@ -419,6 +450,8 @@ export default function Home() {
           </div>
           <p className="compare__foot">O mesmo produto. A diferença é quem filtrou.</p>
         </section>
+
+        <Nichos />
 
         {/* ÍNDICE DE ACHADOS */}
         <section className="index" id="ofertas">

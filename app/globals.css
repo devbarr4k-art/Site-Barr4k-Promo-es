@@ -3173,3 +3173,33 @@ textarea.auto__campo {
 .auto__meli-acoes .adm__btn { width: 100%; height: 46px; justify-content: center; }
 .auto__limpar { display: flex; justify-content: flex-end; }
 @media (max-width: 700px) { .auto__limpar .adm__btn { width: 100%; justify-content: center; } }
+
+/* ── Nichos: cada grupo no seu segmento (um sotaque de cor por card) */
+.nichos { padding: clamp(80px, 10vw, 140px) var(--pad); max-width: 1440px; margin: 0 auto; }
+.nichos__head { max-width: 760px; margin-bottom: clamp(36px, 5vw, 60px); }
+.nichos__head p { margin-top: 16px; color: var(--g1); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.6; max-width: 56ch; }
+.nichos__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.nicho {
+  --cor: var(--lime);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 24px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--cor) 16%, transparent), transparent 55%),
+    #0e0e0e;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.nicho::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--cor); opacity: 0.9; }
+.nicho:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--cor) 55%, transparent); box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--cor) 55%, transparent); }
+.nicho__emoji { font-size: 34px; line-height: 1; }
+.nicho__nome { font-family: var(--display); font-weight: 800; font-size: 23px; letter-spacing: -0.02em; color: var(--off); }
+.nicho__desc { color: var(--g1); font-size: 14.5px; line-height: 1.5; flex: 1; }
+.nicho__cta { margin-top: 8px; font-weight: 700; font-size: 14.5px; color: var(--cor); }
+@media (max-width: 900px) { .nichos__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .nichos__grid { grid-template-columns: 1fr; } }
