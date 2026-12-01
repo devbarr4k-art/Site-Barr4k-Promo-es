@@ -10,42 +10,56 @@ import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho } from 
 import { Depoimentos } from "@/components/Depoimentos";
 
 const console8 = DESTAQUE;
-const fone = OFERTAS[1];
 
-const SPAM_ZE = [
-  { t: "🚨🚨🚨 CORREEEEE PESSOAL", h: "10:41" },
-  { t: "FONE BLUETOOTH CANCELAMENTO R$ 349 👉 bit.ly/3xK9q…", h: "10:41", price: true },
-  { t: "alguém comprou? o link deu erro aqui", h: "10:43", user: "Marcos" },
-  { t: "PROMOÇÃO RELÂMPAGO!!! SÓ HOJE!!! 🔥🔥", h: "10:44" },
-  { t: "📢 ENTRE NO NOSSO GRUPO VIP POR R$ 19,90", h: "10:44" },
-  { t: "esse preço tava menor semana passada kkkk", h: "10:46", user: "Bia" },
-  { t: "CAFETEIRA 🔥 R$ 389 👉 encurta.do/9fa…", h: "10:47" },
-];
-const SPAM_JU = [
-  { t: "Bom diaaa meninas!! 💖💖", h: "10:38" },
-  { t: "⚠️ FONE TOP R$ 329 (cupom JU10 não funciona no app)", h: "10:40", price: true },
-  { t: "cupom inválido aqui 😭", h: "10:40", user: "Carla" },
-  { t: "olha esse sorteio!!! compartilhe com 10 amigos", h: "10:42" },
-  { t: "link expirado", h: "10:42", user: "Rafa" },
-  { t: "🛍️🛍️ ACHADINHOS DA SHOPEE 🛍️🛍️ 12 links abaixo", h: "10:45" },
-  { t: "tem pix?", h: "10:46", user: "Jéssica" },
+// "Um grupo pra cada coisa": o grupo bagunçado ao lado de dois grupos da ACHOU, cada um no seu assunto
+type Msg = { t: string; h: string; user?: string; price?: boolean };
+type Oferta3 = { nome: string; de: number; por: number; h: string };
+
+const BAGUNCA: Msg[] = [
+  { t: "🚨 PLACA DE VÍDEO RTX 4060 R$ 2.299 👉 bit.ly/3xK9q…", h: "10:02", price: true },
+  { t: "PAPEL HIGIÊNICO 30 ROLOS 🔥🔥🔥", h: "10:03" },
+  { t: "alguém sabe se chega amanhã?", h: "10:04", user: "Marcos" },
+  { t: "KIT SKINCARE MÁSCARA FACIAL R$ 89 👉 encurta.do/9fa…", h: "10:05", price: true },
+  { t: "MACACO HIDRÁULICO 2 TONELADAS CORREEE", h: "10:06" },
+  { t: "📢 ENTRE NO GRUPO VIP POR R$ 19,90", h: "10:06" },
+  { t: "RAÇÃO 15KG + FRALDA G + AIR FRYER 🔥", h: "10:08" },
+  { t: "link quebrado aqui", h: "10:09", user: "Bia" },
+  { t: "VESTIDO FLORAL R$ 79 SÓ HOJE!!!", h: "10:10" },
+  { t: "cupom não funciona 😭", h: "10:11", user: "Carla" },
 ];
 
-function SpamChat({ nome, membros, msgs }: { nome: string; membros: string; msgs: typeof SPAM_ZE }) {
-  const loop = [...msgs, ...msgs];
+const SO_TECH: Oferta3[] = [
+  { nome: "Placa de vídeo RTX 4060 8GB", de: 2399, por: 1899, h: "10:02" },
+  { nome: "SSD NVMe 1TB", de: 499, por: 349, h: "10:41" },
+  { nome: "Fone com cancelamento de ruído", de: 899, por: 529, h: "11:15" },
+  { nome: "Monitor 27\" 180Hz", de: 1599, por: 1149, h: "12:03" },
+  { nome: "Notebook i5 16GB", de: 4299, por: 3199, h: "13:20" },
+  { nome: "Teclado mecânico", de: 549, por: 389, h: "14:08" },
+];
+
+const SO_ACADEMIA: Oferta3[] = [
+  { nome: "Whey protein 900g", de: 189, por: 119, h: "09:58" },
+  { nome: "Creatina 300g", de: 149, por: 89, h: "10:37" },
+  { nome: "Tênis de corrida", de: 599, por: 349, h: "11:22" },
+  { nome: "Kit halteres 20kg", de: 349, por: 229, h: "12:40" },
+  { nome: "Legging dry fit", de: 129, por: 79, h: "13:51" },
+  { nome: "Pré-treino 300g", de: 159, por: 99, h: "15:05" },
+];
+
+function ChatBagunca() {
   return (
-    <div className="chat chat--spam">
+    <div className="chat chat--spam nchat">
       <header className="chat__head">
-        <span className="chat__avatar">{nome[0]}</span>
+        <span className="chat__avatar">Z</span>
         <span>
-          <strong>{nome}</strong>
-          <small>{membros}</small>
+          <strong>Ofertas do Zé</strong>
+          <small>grupo · 4.812 membros · de tudo</small>
         </span>
         <span className="chat__unread">+99</span>
       </header>
       <div className="chat__window">
         <div className="chat__scroll">
-          {loop.map((m, i) => (
+          {[...BAGUNCA, ...BAGUNCA].map((m, i) => (
             <p key={i} className={`chat__bubble ${m.user ? "is-user" : ""} ${m.price ? "is-price" : ""}`}>
               {m.user && <b>{m.user}</b>}
               {m.t}
@@ -55,9 +69,44 @@ function SpamChat({ nome, membros, msgs }: { nome: string; membros: string; msgs
         </div>
       </div>
       <ul className="chat__verdict">
+        <li><Cross /> 16 assuntos misturados</li>
         <li><Cross /> link quebrado</li>
-        <li><Cross /> preço mais alto</li>
         <li><Cross /> 214 mensagens hoje</li>
+      </ul>
+    </div>
+  );
+}
+
+function ChatNicho({ id, sub, ofertas, so }: { id: string; sub: string; ofertas: Oferta3[]; so: string }) {
+  const n = NICHOS.find((x) => x.id === id)!;
+  return (
+    <div className="chat chat--achou nchat">
+      <header className="chat__head">
+        <span className="chat__avatar chat__avatar--nicho">
+          {n.img ? <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="40px" /> : n.emoji}
+        </span>
+        <span>
+          <strong>{n.nome}</strong>
+          <small>{sub}</small>
+        </span>
+      </header>
+      <div className="chat__window">
+        <div className="chat__scroll">
+          {[...ofertas, ...ofertas].map((o, i) => (
+            <p key={i} className="chat__bubble is-oferta">
+              <span className="of__nome">🔥 {o.nome}</span>
+              <span className="of__preco">
+                <s>{brl(o.de)}</s> <b>{brl(o.por)}</b> <em>-{desconto(o)}%</em>
+              </span>
+              <time>{o.h}</time>
+            </p>
+          ))}
+        </div>
+      </div>
+      <ul className="chat__verdict chat__verdict--good">
+        <li><Check /> só {so}</li>
+        <li><Check /> preço conferido</li>
+        <li><Check /> {ofertas.length + 3} ofertas hoje</li>
       </ul>
     </div>
   );
@@ -263,9 +312,14 @@ function Nichos() {
           Um grupo pra <span className="lime">cada coisa.</span>
         </h2>
         <p>
-          Os outros jogam tudo junto e vira bagunça. Na ACHOU são <b>{NICHOS.length} grupos separados por segmento</b> — você entra só no
-          que te interessa e recebe só o que importa.
+          Os outros jogam tudo junto e vira bagunça. Na ACHOU são <b>{NICHOS.length} grupos separados por assunto</b>: você entra só no
+          que te interessa.
         </p>
+      </div>
+      <div className="nchats">
+        <ChatBagunca />
+        <ChatNicho id="tech" sub="canal · só tecnologia" so="tecnologia" ofertas={SO_TECH} />
+        <ChatNicho id="esportes" sub="canal · só academia e esporte" so="academia e esporte" ofertas={SO_ACADEMIA} />
       </div>
       {/* carrossel: os grupos passam sozinhos; pausa quando o mouse encosta pra dar pra clicar */}
       <div className="nichos__carr" aria-label={`${NICHOS.length} grupos`}>
@@ -298,7 +352,6 @@ export default function Home() {
         <a className="nav__brand" href="#topo" aria-label="ACHOU, voltar ao topo"><Logo size={26} /></a>
         <nav className="nav__links" aria-label="Seções">
           <a href="#como-funciona">Como funciona</a>
-          <a href="#comparar">Comparar</a>
           <a href="#grupos">Grupos</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
@@ -388,53 +441,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* COMPARAÇÃO */}
-        <section className="compare" id="comparar">
-          <h2 className="mega">
-            O mesmo fone,
-            <br />
-            Três grupos.
-          </h2>
-
-          <div className="compare__grid">
-            <SpamChat nome="Ofertas do Zé" membros="grupo · 4.812 membros" msgs={SPAM_ZE} />
-
-            <div className="chat chat--achou">
-              <header className="chat__head">
-                <span className="chat__avatar chat__avatar--achou"><Bolt size={40} round /></span>
-                <span>
-                  <strong>ACHOU Ofertas</strong>
-                  <small>canal · 9 ofertas hoje</small>
-                </span>
-              </header>
-              <div className="chat__window chat__window--calm">
-                <article className="chat__deal">
-                  <div className="chat__dealimg">
-                    <Image src={fone.img} alt={fone.nome} width={fone.w} height={fone.h} sizes="200px" />
-                    <span className="chat__badge">-{desconto(fone)}%</span>
-                  </div>
-                  <p className="chat__dealname">{fone.nome}</p>
-                  <p className="chat__dealprice">
-                    <s>{brl(fone.de)}</s>
-                    <strong>{brl(fone.por)}</strong>
-                  </p>
-                  <p className="chat__note">Menor preço dos últimos 90 dias · conferido às 10:47</p>
-                  <GateLink origem="comparacao" className="btn btn--lime btn--block">Ver oferta</GateLink>
-                </article>
-              </div>
-              <ul className="chat__verdict chat__verdict--good">
-                <li><Check /> link conferido</li>
-                <li><Check /> menor preço</li>
-                <li><Check /> 9 mensagens hoje</li>
-              </ul>
-            </div>
-
-            <SpamChat nome="Promoções da Ju" membros="grupo · 2.390 membros" msgs={SPAM_JU} />
-          </div>
-          <p className="compare__foot">O mesmo produto. A diferença é quem filtrou.</p>
-        </section>
-
-        {/* Depoimentos fora do ar até chegarem nomes, falas e fotos corretos */}
         {MOSTRAR_DEPOIMENTOS && (
           <Depoimentos
             titulo={

@@ -158,16 +158,9 @@ export function Motion() {
           tl.to({}, { duration: 0.4 });
         }
 
-        // ── Comparação: a conversa dos outros grupos não para
-        gsap.utils.toArray<HTMLElement>(".chat--spam .chat__scroll").forEach((el, i) => {
-          gsap.to(el, { yPercent: -50, ease: "none", duration: 14 + i * 3, repeat: -1 });
-        });
-        gsap.from(".chat--achou .chat__deal", {
-          y: 60,
-          opacity: 0,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: ".compare__grid", start: "top 70%" },
+        // ── Um grupo pra cada coisa: as três conversas rolam sem parar (a bagunça mais rápido)
+        gsap.utils.toArray<HTMLElement>(".nchats .chat__scroll").forEach((el, i) => {
+          gsap.to(el, { yPercent: -50, ease: "none", duration: i === 0 ? 16 : 30 + i * 4, repeat: -1 });
         });
 
         // ── Títulos gigantes entram de baixo

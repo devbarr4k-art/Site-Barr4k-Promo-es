@@ -6245,3 +6245,36 @@ textarea.auto__campo {
 /* home: grupos vêm logo antes do PS5; sem o vão enorme entre os dois */
 .nichos { padding-bottom: clamp(16px, 2.5vw, 36px); }
 .nichos + .drop { margin-top: 0; }
+
+/* home, "Um grupo pra cada coisa": bagunça × dois grupos da ACHOU, cada um no seu assunto */
+.nchats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 350px));
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  margin: clamp(36px, 5vw, 60px) 0 clamp(44px, 6vw, 72px);
+}
+.chat__avatar--nicho { background: #151515; overflow: hidden; }
+.chat__avatar--nicho img { width: 80%; height: 80%; object-fit: contain; }
+.nchat .chat__bubble.is-oferta {
+  display: grid;
+  gap: 2px;
+  padding-right: 44px;
+  background: rgba(198, 255, 0, 0.07);
+  border: 1px solid rgba(198, 255, 0, 0.14);
+}
+.of__nome { font-weight: 600; color: var(--off); }
+.of__preco { font-size: 13px; }
+.of__preco s { color: var(--g2); }
+.of__preco b { font-family: var(--price); font-weight: 800; color: var(--lime); }
+.of__preco em { font-style: normal; font-weight: 800; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--lime); color: #050505; }
+@media (max-width: 1100px) {
+  .nchats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 900px) {
+  .nchats { grid-template-columns: minmax(0, 400px); }
+  .nchats .chat--achou { scale: 1; }
+}
+.nchat .chat__bubble.is-oferta { max-width: 100%; align-self: stretch; padding-right: 12px; padding-bottom: 20px; }
+.of__preco { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
