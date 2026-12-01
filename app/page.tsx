@@ -7,7 +7,8 @@ import { BtnTxt } from "@/components/GruposUI";
 import { Rastreio } from "@/components/Rastreio";
 import { Particles } from "@/components/Particles";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
-import { DEPOIMENTOS, DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, type Depoimento } from "@/lib/config";
+import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho } from "@/lib/config";
+import { Depoimentos } from "@/components/Depoimentos";
 
 const console8 = DESTAQUE;
 const fone = OFERTAS[1];
@@ -220,35 +221,6 @@ function Tempestade() {
   );
 }
 
-function CardDepoimento({ d }: { d: Depoimento }) {
-  return (
-    <figure className="dep dep--membro">
-      {d.foto && (
-        <div className="dep__unbox">
-          <Image src={d.foto} alt={`${d.produto} que ${d.nome.split(" ")[0]} recebeu`} fill sizes="(max-width: 899px) 310px, 400px" style={d.foco ? { objectPosition: d.foco } : undefined} />
-        </div>
-      )}
-      <div className="dep__head">
-        <Image className="dep__av-foto" src={d.avatar} alt="" width={104} height={104} sizes="52px" />
-        <span className="dep__quem2">
-          <b>{d.nome}</b>
-          {d.cidade && <span className="dep__comprou">{d.cidade}</span>}
-        </span>
-      </div>
-      {d.texto && <blockquote>“{d.texto}”</blockquote>}
-      <div className="dep__pe">
-        <span className="dep__produto">Comprou: {d.produto}</span>
-        {d.economia ? (
-          <span className="dep__eco">
-            <small>economizou</small>
-            {brl(d.economia)}
-          </span>
-        ) : null}
-      </div>
-    </figure>
-  );
-}
-
 // Nomes/falas/fotos estavam trocados (26/11/2026): só volta com os dados certos de cada pessoa.
 const MOSTRAR_DEPOIMENTOS = true;
 
@@ -298,27 +270,6 @@ function Nichos() {
       </div>
       <div className="nichos__foot">
         <BtnTxt href="/grupos">Conhecer todos os grupos</BtnTxt>
-      </div>
-    </section>
-  );
-}
-
-function Depoimentos() {
-  return (
-    <section className="deps" aria-labelledby="deps-titulo">
-      <div className="deps__head">
-        <h2 id="deps-titulo" className="mega">Quem entrou, <span className="lime">comprou.</span></h2>
-      </div>
-      <div className="deps__row">
-        <div className="deps__track">
-          {[0, 1].map((c) => (
-            <div key={c} className="deps__set" aria-hidden={c === 1 ? true : undefined}>
-              {DEPOIMENTOS.map((d) => (
-                <CardDepoimento key={d.nome} d={d} />
-              ))}
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -474,7 +425,15 @@ export default function Home() {
         <Nichos />
 
         {/* Depoimentos fora do ar até chegarem nomes, falas e fotos corretos */}
-        {MOSTRAR_DEPOIMENTOS && <Depoimentos />}
+        {MOSTRAR_DEPOIMENTOS && (
+          <Depoimentos
+            titulo={
+              <>
+                Quem entrou, <span className="lime">comprou.</span>
+              </>
+            }
+          />
+        )}
 
         {/* NÚMEROS */}
         <section className="stats" aria-label="A ACHOU em números">

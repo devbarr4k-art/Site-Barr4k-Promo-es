@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LeadModal } from "@/components/LeadGate";
-import { Check } from "@/components/Icons";
+import { Bolt } from "@/components/Logo";
+import { Check, Cross } from "@/components/Icons";
 import { Particles } from "@/components/Particles";
 import { Vitrine3D } from "@/components/Vitrine3D";
+import { Depoimentos } from "@/components/Depoimentos";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
-import { NICHOS_LANDING, nichoPorId } from "@/lib/config";
+import { NICHOS_LANDING, brl, desconto, nichoPorId } from "@/lib/config";
 
 type Props = { params: Promise<{ nicho: string }> };
 
@@ -18,10 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { nicho } = await params;
   const n = nichoPorId(nicho);
   if (!n?.hero) return { title: "Grupo não encontrado · ACHOU" };
-  return {
-    title: `${n.nome} · ${n.hero.frase}`,
-    description: n.hero.sub,
-  };
+  return { title: `${n.nome} · ${n.hero.frase}`, description: n.hero.sub };
 }
 
 export default async function Landing({ params }: Props) {
@@ -30,10 +28,38 @@ export default async function Landing({ params }: Props) {
   if (!n?.hero) notFound();
 
   const h = n.hero;
+  const seg = n.nome.replace("ACHOU ", "");
+  const destaque = h.vitrine[0];
+  const outros = NICHOS_LANDING.filter((x) => x.id !== n.id);
+
+  // o grupo bagunçado: o mesmo produto mais caro, link quebrado e spam no meio
+  const spam = [
+    { t: "🚨🚨🚨 CORREEEEE PESSOAL", h: "10:41" },
+    { t: `${destaque.nome.toUpperCase()} ${brl(Math.round(destaque.por * 1.28))} 👉 bit.ly/3xK9q…`, h: "10:41", preco: true },
+    { t: "alguém comprou? o link deu erro aqui", h: "10:43", user: "Marcos" },
+    { t: "PROMOÇÃO RELÂMPAGO!!! SÓ HOJE!!! 🔥🔥", h: "10:44" },
+    { t: "📢 ENTRE NO NOSSO GRUPO VIP POR R$ 19,90", h: "10:44" },
+    { t: "esse preço tava menor semana passada kkkk", h: "10:46", user: "Bia" },
+    { t: `${h.cats[1].nome.toUpperCase()} 🔥 👉 encurta.do/9fa…`, h: "10:47" },
+    { t: "cupom inválido aqui 😭", h: "10:48", user: "Carla" },
+  ];
+
+  const faq = [
+    {
+      q: `Vou receber oferta de outros assuntos?`,
+      a: `Não. No ${n.nome} só entra oferta de ${seg.toLowerCase()}. Quer outros segmentos? Entre também nos outros grupos da ACHOU.`,
+    },
+    {
+      q: `Como vocês escolhem as ofertas de ${seg.toLowerCase()}?`,
+      a: "O robô acompanha as lojas o dia todo e a gente confere histórico de preço, frete, vendedor e cupom antes de postar. Desconto de mentira fica de fora.",
+    },
+    { q: "Precisa pagar alguma coisa?", a: "Não. Os grupos são gratuitos e vão continuar assim. A ACHOU ganha uma comissão da loja e o preço pra você não muda." },
+    { q: "Vou receber mensagem demais?", a: "Não. Só o que vale a pena, nos horários em que as lojas mais baixam preço. Ninguém do grupo manda mensagem, então não tem conversa paralela." },
+    { q: "A compra é feita com vocês?", a: "Não. Você compra direto na loja, com a garantia e a política de troca dela." },
+  ];
 
   return (
     <div className="land" style={{ "--cor": n.cor } as React.CSSProperties}>
-      <LeadModal />
       <div className="grain" aria-hidden="true" />
       <GrupoTopo nicho={n} />
 
@@ -56,9 +82,9 @@ export default async function Landing({ params }: Props) {
               <h1 className="land__titulo">{h.frase}</h1>
               <p className="land__sub">{h.sub}</p>
               <ul className="land__bullets">
-                {h.itens.map((it) => (
-                  <li key={it}>
-                    <Check /> {it}
+                {h.cats.map((c) => (
+                  <li key={c.nome}>
+                    <Check /> {c.nome}
                   </li>
                 ))}
               </ul>
@@ -67,66 +93,209 @@ export default async function Landing({ params }: Props) {
                 <span className="land__free">Grátis, sem spam, e você sai quando quiser.</span>
               </div>
             </div>
-
             <div className="land__arte">
               <Vitrine3D nicho={n} />
             </div>
           </div>
         </section>
 
-        {/* O QUE ROLA AQUI */}
+        {/* FAIXA DE OFERTAS (igual à da home, na cor do nicho) */}
+        <div className="ticker ticker--nicho" aria-label={`Ofertas de ${seg}`}>
+          <div className="ticker__track">
+            {[0, 1].map((c) => (
+              <div key={c} className="ticker__set" aria-hidden={c === 1 ? true : undefined}>
+                {[...h.vitrine, ...h.vitrine].map((o, i) => (
+                  <span key={`${o.nome}-${i}`} className="ticker__item">
+                    <Bolt size={22} />
+                    <span>{o.nome}</span>
+                    <s>{brl(o.de)}</s>
+                    <b>{brl(o.por)}</b>
+                    <em>-{desconto(o)}%</em>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* COMPARAÇÃO: o grupo bagunçado × o grupo do nicho */}
+        <section className="compare landcmp" aria-labelledby="land-cmp">
+          <h2 id="land-cmp" className="mega">
+            O mesmo produto,
+            <br />
+            <span className="land__cor">outro grupo.</span>
+          </h2>
+          <div className="landcmp__grid">
+            <div className="chat chat--spam">
+              <header className="chat__head">
+                <span className="chat__avatar">O</span>
+                <span>
+                  <strong>Ofertas do Zé</strong>
+                  <small>grupo · 4.812 membros · de tudo um pouco</small>
+                </span>
+                <span className="chat__unread">+99</span>
+              </header>
+              <div className="chat__window">
+                <div className="chat__scroll">
+                  {[...spam, ...spam].map((m, i) => (
+                    <p key={i} className={`chat__bubble ${m.user ? "is-user" : ""} ${m.preco ? "is-price" : ""}`}>
+                      {m.user && <b>{m.user}</b>}
+                      {m.t}
+                      <time>{m.h}</time>
+                    </p>
+                  ))}
+                </div>
+              </div>
+              <ul className="chat__verdict">
+                <li>
+                  <Cross /> link quebrado
+                </li>
+                <li>
+                  <Cross /> preço mais alto
+                </li>
+                <li>
+                  <Cross /> 214 mensagens de tudo
+                </li>
+              </ul>
+            </div>
+
+            <div className="chat chat--achou">
+              <header className="chat__head">
+                <span className="chat__avatar chat__avatar--achou">
+                  <Bolt size={40} round />
+                </span>
+                <span>
+                  <strong>{n.nome}</strong>
+                  <small>canal · só {seg.toLowerCase()}</small>
+                </span>
+              </header>
+              <div className="chat__window chat__window--calm">
+                <article className="chat__deal">
+                  <div className="chat__dealimg">
+                    <span className="landcmp__ico" aria-hidden="true">
+                      {destaque.ico}
+                    </span>
+                    <span className="chat__badge">-{desconto(destaque)}%</span>
+                  </div>
+                  <p className="chat__dealname">{destaque.nome}</p>
+                  <p className="chat__dealprice">
+                    <s>{brl(destaque.de)}</s>
+                    <strong>{brl(destaque.por)}</strong>
+                  </p>
+                  <p className="chat__note">Menor preço dos últimos 90 dias · conferido às 10:47</p>
+                  <a className="btn btn--block btn--nicho" href={n.href} target="_blank" rel="noopener">
+                    Entrar no grupo
+                  </a>
+                </article>
+              </div>
+              <ul className="chat__verdict chat__verdict--good">
+                <li>
+                  <Check /> link conferido
+                </li>
+                <li>
+                  <Check /> menor preço
+                </li>
+                <li>
+                  <Check /> só {seg.toLowerCase()}, nada de bagunça
+                </li>
+              </ul>
+            </div>
+          </div>
+          <p className="compare__foot">O mesmo produto. A diferença é quem filtrou.</p>
+        </section>
+
+        {/* O QUE ROLA NO GRUPO */}
         <section className="landsec landsec--oque" aria-labelledby="land-oque">
           <div className="landsec__in">
             <span className="land__tag">O que rola no grupo</span>
-            <h2 id="land-oque" className="land__h2">
-              Só ofertas de <span className="land__cor">{n.nome.replace("ACHOU ", "")}</span>, conferidas uma a uma.
+            <h2 id="land-oque" className="mega">
+              Só {seg.toLowerCase()}.
+              <br />
+              <span className="land__cor">Nada de bagunça.</span>
             </h2>
-            <div className="land__cards">
-              {h.itens.map((it, i) => (
-                <article key={it} className="land__card">
-                  <span className="land__num">{String(i + 1).padStart(2, "0")}</span>
-                  <p>{it}</p>
+            <div className="landcats">
+              {h.cats.map((c, i) => (
+                <article key={c.nome} className="landcat">
+                  <span className="landcat__num">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="landcat__ico" aria-hidden="true">
+                    {c.ico}
+                  </span>
+                  <h3>{c.nome}</h3>
+                  <p>{c.ex}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* A MESMA CURADORIA */}
-        <section className="landsec landsec--cur">
-          <div className="landsec__in">
-            <span className="land__tag">Como funciona</span>
-            <h2 className="land__h2">A mesma curadoria da ACHOU, só pra esse nicho.</h2>
-            <div className="land__passos">
-              <div className="land__passo">
-                <span className="land__num">01</span>
-                <h3>A gente garimpa</h3>
-                <p>O robô acompanha as lojas e separa só o que é desse segmento.</p>
-              </div>
-              <div className="land__passo">
-                <span className="land__num">02</span>
-                <h3>A gente confere</h3>
-                <p>Histórico de preço, frete, vendedor e cupom — um por um, antes de postar.</p>
-              </div>
-              <div className="land__passo">
-                <span className="land__num">03</span>
-                <h3>Chega pra você</h3>
-                <p>Só o que vale a pena cai no grupo, no horário em que as lojas mais baixam preço.</p>
-              </div>
-            </div>
+        {/* COMO FUNCIONA (no formato dos números da home) */}
+        <section className="stats landstats" aria-label="Como funciona">
+          <div className="stat">
+            <p className="stat__num">01</p>
+            <h3>A gente garimpa</h3>
+            <p>O robô acompanha as lojas o dia todo e separa só o que é de {seg.toLowerCase()}.</p>
+          </div>
+          <div className="stat">
+            <p className="stat__num">02</p>
+            <h3>A gente confere</h3>
+            <p>Histórico de preço, frete, vendedor e cupom, um por um. Desconto de mentira não passa.</p>
+          </div>
+          <div className="stat">
+            <p className="stat__num">03</p>
+            <h3>Chega pra você</h3>
+            <p>Só o que vale a pena cai no {n.nome}, no horário em que as lojas mais baixam preço.</p>
           </div>
         </section>
 
-        {/* CTA FINAL */}
+        <Depoimentos
+          titulo={
+            <>
+              Quem entrou na ACHOU, <span className="land__cor">comprou.</span>
+            </>
+          }
+        />
+
+        {/* DÚVIDAS DO NICHO */}
+        <section className="faq" aria-labelledby="land-faq">
+          <h2 id="land-faq" className="mega">
+            Dúvidas
+          </h2>
+          <div className="faq__list">
+            {faq.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA FINAL + outros grupos */}
         <section className="landsec landsec--final">
           <div className="landsec__glow landsec__glow--forte" aria-hidden="true" />
           <div className="landsec__in landsec__in--center">
             <span className="land__emoji land__emoji--grande" aria-hidden="true">
               {n.emoji}
             </span>
-            <h2 className="land__h2 land__h2--grande">{h.frase}</h2>
-            <p>Entre no {n.nome} e receba as ofertas desse segmento direto no Telegram.</p>
+            <h2 className="mega land__finaltitulo">{h.frase}</h2>
+            <p>Entre no {n.nome} e receba só as ofertas de {seg.toLowerCase()}, direto no Telegram.</p>
             <BotaoEntrarNicho nicho={n} />
+          </div>
+          <div className="landsec__in land__outros">
+            <span className="land__tag">Conheça também</span>
+            <div className="hub__feat">
+              {outros.map((o) => (
+                <Link key={o.id} href={`/grupos/${o.id}`} className="feat" style={{ "--cor": o.cor } as React.CSSProperties}>
+                  <span className="feat__aura" aria-hidden="true" />
+                  <span className="feat__emoji" aria-hidden="true">
+                    {o.emoji}
+                  </span>
+                  <span className="feat__nome">{o.nome}</span>
+                  <span className="feat__frase">{o.hero?.frase}</span>
+                  <span className="feat__cta">Ver a página →</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       </main>

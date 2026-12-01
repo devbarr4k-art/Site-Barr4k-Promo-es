@@ -3487,7 +3487,7 @@ textarea.auto__campo {
 /* cascata: de trás (topo-esq.) pra frente (baixo), cada card legível */
 .v3d__slot--1 { z-index: 1; transform: translate(-84%, -134%) translateZ(-60px) rotate(-4deg); }
 .v3d__slot--2 { z-index: 2; transform: translate(-18%, -66%) translateZ(10px) rotate(3deg); }
-.v3d__slot--0 { z-index: 3; transform: translate(-64%, 22%) translateZ(90px); }
+.v3d__slot--0 { z-index: 3; transform: translate(-64%, 40%) translateZ(90px); }
 .v3d__card {
   position: relative;
   padding: 18px 18px 16px;
@@ -3557,7 +3557,7 @@ textarea.auto__campo {
 }
 .v3d__tag--a { left: 0; top: 46%; transform: translateZ(150px); animation-delay: -1.2s; }
 .v3d__tag--b { right: 0; top: 9%; transform: translateZ(70px); animation-delay: -2.6s; }
-.v3d__tag--c { right: 4%; bottom: 3%; transform: translateZ(120px); animation-delay: -3.8s; color: #050505; background: var(--cor); border-color: transparent; }
+.v3d__tag--c { right: 2%; bottom: -3%; transform: translateZ(120px); animation-delay: -3.8s; color: #050505; background: var(--cor); border-color: transparent; }
 
 /* botão pílula só com texto (sem ícone): centralizado, enche de preto no hover */
 .btn--txt { padding: 0 30px; justify-content: center; }
@@ -3569,7 +3569,105 @@ textarea.auto__campo {
   .land__hero { grid-template-columns: 1fr; }
   /* no celular a cena vem depois do texto, com altura própria e só uma etiqueta */
   .land__arte { order: 0; min-height: 0; margin-top: 28px; }
-  .v3d { aspect-ratio: auto; height: 420px; scale: 0.92; }
+  .v3d { aspect-ratio: auto; height: 470px; scale: 0.92; }
   .v3d__tag--a, .v3d__tag--c { display: none; }
+  .landcmp__grid { grid-template-columns: minmax(0, 380px); }
+  .landcats { grid-template-columns: 1fr; }
+  .land__outros .hub__feat { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── Landing: seções que vêm da home, na cor do nicho ───────── */
+/* faixa de ofertas */
+.ticker--nicho { background: var(--cor); box-shadow: 0 20px 80px -20px color-mix(in srgb, var(--cor) 45%, transparent); }
+.ticker--nicho .ticker__item svg path { stroke: var(--cor); }
+.ticker--nicho .ticker__item em { color: var(--cor); }
+
+/* comparação: grupo bagunçado × grupo do nicho */
+.landcmp { padding-top: clamp(110px, 12vw, 160px); }
+.landcmp__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 380px));
+  justify-content: center;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+.land .chat--spam .chat__scroll { animation: landChat 20s linear infinite; }
+@keyframes landChat { to { transform: translateY(-50%); } }
+.land .chat--achou {
+  border-color: color-mix(in srgb, var(--cor) 55%, transparent);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--cor) 24%, #0a0a0a), #0d0d0d 55%, #0a0a0a);
+  box-shadow: 0 40px 120px -30px color-mix(in srgb, var(--cor) 50%, transparent);
+}
+.land .chat__badge { background: var(--cor); }
+.land .chat__dealprice strong { color: var(--cor); }
+.land .chat__verdict--good svg { color: var(--cor); }
+.landcmp__ico { font-size: 104px; line-height: 1; filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.85)); }
+
+/* o que rola no grupo */
+.landcats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
+.landcat {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "ico nome" "ico ex";
+  column-gap: 20px;
+  row-gap: 6px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--cor) 22%, var(--line));
+  background:
+    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--cor) 14%, transparent), transparent 55%),
+    #0c0c0c;
+  overflow: hidden;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.landcat:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--cor) 55%, transparent);
+  box-shadow: 0 30px 70px -34px color-mix(in srgb, var(--cor) 60%, transparent);
+}
+.landcat__ico {
+  grid-area: ico;
+  width: 74px;
+  height: 74px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  background: color-mix(in srgb, var(--cor) 14%, #111);
+  border: 1px solid color-mix(in srgb, var(--cor) 38%, transparent);
+}
+.landcat h3 { grid-area: nome; align-self: end; font-family: var(--display); font-weight: 800; font-size: clamp(19px, 1.8vw, 24px); letter-spacing: -0.02em; padding-right: 56px; }
+.landcat p { grid-area: ex; align-self: start; color: var(--g1); font-size: 15px; line-height: 1.5; }
+.landcat__num {
+  position: absolute;
+  top: 14px;
+  right: 22px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 46px;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--cor) 24%, transparent);
+}
+
+/* como funciona / depoimentos / dúvidas: o brilho de fundo na cor do nicho */
+.landstats { padding-top: clamp(90px, 10vw, 130px); }
+.landstats .stat__num { color: var(--cor); }
+.land .stats::before,
+.land .faq::before,
+.land .deps::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--cor) 13%, transparent), transparent 70%); }
+.land .faq summary::after {
+  background:
+    linear-gradient(var(--cor), var(--cor)) center / 100% 2px no-repeat,
+    linear-gradient(var(--cor), var(--cor)) center / 2px 100% no-repeat;
+}
+
+/* cta final + outros grupos */
+.land__finaltitulo { font-size: clamp(2.4rem, 6vw, 5.6rem); max-width: 15ch; }
+.land__outros { position: relative; z-index: 2; margin-top: clamp(80px, 10vw, 130px); }
+.land__outros .hub__feat { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 560px) {
+  .land__outros .hub__feat { grid-template-columns: 1fr; }
   .land__passos { grid-template-columns: 1fr; }
 }

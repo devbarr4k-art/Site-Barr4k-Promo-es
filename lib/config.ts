@@ -33,7 +33,13 @@ export type Nicho = {
   desc: string;
   href: string;
   // vitrine: os cards de oferta (ilustrativos) da cena 3D da landing
-  hero?: { frase: string; sub: string; itens: string[]; vitrine: { ico: string; nome: string; de: number; por: number }[] };
+  hero?: {
+    frase: string;
+    sub: string;
+    // o que rola no grupo: categoria com ícone e um exemplo de oferta
+    cats: { ico: string; nome: string; ex: string }[];
+    vitrine: { ico: string; nome: string; de: number; por: number }[];
+  };
 };
 
 export const NICHOS: Nicho[] = [
@@ -47,7 +53,12 @@ export const NICHOS: Nicho[] = [
     hero: {
       frase: "As melhores ofertas pro seu carro.",
       sub: "Pneu, som, acessório, ferramenta e peça — a gente confere o preço e só manda o que vale.",
-      itens: ["Pneus, rodas e suspensão", "Som e multimídia", "Acessórios e peças", "Limpeza automotiva"],
+      cats: [
+        { ico: "🛞", nome: "Pneus, rodas e suspensão", ex: "Jogo de pneus aro 14 a 17, rodas e amortecedores" },
+        { ico: "📻", nome: "Som e multimídia", ex: "Central com CarPlay, alto-falantes e câmera de ré" },
+        { ico: "🔧", nome: "Acessórios e peças", ex: "Lâmpadas LED, tapetes, capas e suporte de celular" },
+        { ico: "🧽", nome: "Limpeza automotiva", ex: "Cera, shampoo, aspirador portátil e microfibra" },
+      ],
       vitrine: [
         { ico: "🛞", nome: "Jogo 4 pneus aro 15", de: 1899, por: 1349 },
         { ico: "📻", nome: "Central multimídia 7”", de: 899, por: 549 },
@@ -65,7 +76,12 @@ export const NICHOS: Nicho[] = [
     hero: {
       frase: "Equipe-se gastando menos.",
       sub: "Tênis, roupa, suplemento e equipamento. Do treino em casa ao campo, pelo menor preço de verdade.",
-      itens: ["Tênis e roupa esportiva", "Suplementos e whey", "Musculação e crossfit", "Bikes e acessórios"],
+      cats: [
+        { ico: "👟", nome: "Tênis e roupa esportiva", ex: "Tênis de corrida, chuteira, legging e dry fit" },
+        { ico: "🥤", nome: "Suplementos e whey", ex: "Whey, creatina, pré-treino e barrinha" },
+        { ico: "🏋️", nome: "Musculação e crossfit", ex: "Halteres, anilhas, elásticos e colchonete" },
+        { ico: "🚴", nome: "Bikes e acessórios", ex: "Bike, capacete, luz de segurança e garrafinha" },
+      ],
       vitrine: [
         { ico: "👟", nome: "Tênis de corrida", de: 599, por: 349 },
         { ico: "🥤", nome: "Whey protein 900g", de: 189, por: 119 },
@@ -83,7 +99,12 @@ export const NICHOS: Nicho[] = [
     hero: {
       frase: "Tecnologia pelo menor preço real.",
       sub: "Celular, notebook, fone, monitor e gadget. A gente compara com o histórico e corta o 'desconto' de mentira.",
-      itens: ["Celulares e tablets", "Notebooks e PCs", "Fones e áudio", "Smart home e gadgets"],
+      cats: [
+        { ico: "📱", nome: "Celulares e tablets", ex: "Lançamentos e intermediários com cupom" },
+        { ico: "💻", nome: "Notebooks e PCs", ex: "Notebook, SSD, memória e placa de vídeo" },
+        { ico: "🎧", nome: "Fones e áudio", ex: "Fone com cancelamento, headset e caixa de som" },
+        { ico: "⌚", nome: "Smart home e gadgets", ex: "Smartwatch, Alexa e lâmpada inteligente" },
+      ],
       vitrine: [
         { ico: "🎧", nome: "Fone com cancelamento de ruído", de: 899, por: 529 },
         { ico: "💻", nome: "Notebook i5 16GB", de: 4299, por: 3199 },
@@ -101,7 +122,12 @@ export const NICHOS: Nicho[] = [
     hero: {
       frase: "Sua casa mais barata.",
       sub: "Eletrodoméstico, móvel, cozinha e decoração. Tudo pra casa, conferido um por um antes de chegar pra você.",
-      itens: ["Eletrodomésticos", "Móveis e organização", "Cozinha e utensílios", "Cama, mesa e banho"],
+      cats: [
+        { ico: "🧊", nome: "Eletrodomésticos", ex: "Geladeira, air fryer, micro-ondas e lava e seca" },
+        { ico: "🛋️", nome: "Móveis e organização", ex: "Sofá, rack, cadeira e organizadores" },
+        { ico: "🍳", nome: "Cozinha e utensílios", ex: "Panelas, cafeteira, liquidificador e potes" },
+        { ico: "🛏️", nome: "Cama, mesa e banho", ex: "Jogo de cama, toalhas e travesseiros" },
+      ],
       vitrine: [
         { ico: "🍳", nome: "Air fryer 4L", de: 499, por: 299 },
         { ico: "☕", nome: "Cafeteira expresso", de: 799, por: 549 },
@@ -119,7 +145,12 @@ export const NICHOS: Nicho[] = [
     hero: {
       frase: "O mercado do mês com desconto.",
       sub: "Bebida, limpeza, higiene e despensa. As promoções de mercado que realmente valem, sem encher seu dia de spam.",
-      itens: ["Bebidas e adega", "Limpeza e higiene", "Despensa e mercearia", "Kits e atacado"],
+      cats: [
+        { ico: "🍺", nome: "Bebidas e adega", ex: "Cerveja, vinho e refrigerante em caixa" },
+        { ico: "🧴", nome: "Limpeza e higiene", ex: "Sabão, amaciante, papel higiênico e shampoo" },
+        { ico: "🥫", nome: "Despensa e mercearia", ex: "Café, azeite, arroz, grãos e enlatados" },
+        { ico: "📦", nome: "Kits e atacado", ex: "Compra do mês em quantidade, mais barata" },
+      ],
       vitrine: [
         { ico: "🍺", nome: "Cerveja lata 12 unidades", de: 59, por: 39 },
         { ico: "☕", nome: "Café torrado 1kg", de: 49, por: 32 },
