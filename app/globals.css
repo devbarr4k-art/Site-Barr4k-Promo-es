@@ -3478,6 +3478,109 @@ textarea.auto__campo {
 .feat__frase { color: var(--g1); font-size: 14.5px; line-height: 1.5; flex: 1; }
 .feat__cta { margin-top: 6px; font-weight: 700; font-size: 14.5px; color: var(--cor); }
 
+/* hub: hero com mosaico 3D dos grupos */
+.hubsec--hero .hubsec__in.hub__heroin {
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 70px);
+}
+.hubmos { display: grid; place-items: center; perspective: 1200px; }
+.hubmos__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 1.2vw, 16px);
+  transform: rotateX(20deg) rotateY(-24deg) rotateZ(5deg);
+  transform-style: preserve-3d;
+}
+.hubmos__tile {
+  --cor: var(--lime);
+  width: clamp(62px, 6.6vw, 92px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(28px, 2.8vw, 40px);
+  border-radius: 22px;
+  background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--cor) 32%, #161616), #0c0c0c 72%);
+  border: 1px solid color-mix(in srgb, var(--cor) 48%, transparent);
+  box-shadow:
+    0 20px 40px -18px color-mix(in srgb, var(--cor) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: hubTile 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+  transition: scale 0.25s, box-shadow 0.25s;
+}
+.hubmos__tile:hover { scale: 1.12; box-shadow: 0 26px 50px -14px color-mix(in srgb, var(--cor) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+@keyframes hubTile { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+
+/* hub: faixa com os grupos */
+.ticker--grupos .ticker__item i { font-style: normal; font-size: 22px; }
+
+/* hub: destaque em 5 colunas, com uma oferta de exemplo em cada */
+.hub__feat--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.feat__oferta {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid color-mix(in srgb, var(--cor) 22%, var(--line));
+}
+.feat__oferta small { font-size: 12px; color: var(--g1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feat__oferta > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.feat__oferta s { font-size: 11.5px; color: var(--g2); }
+.feat__oferta b { font: 800 17px var(--price); color: var(--cor); }
+.feat__oferta em { font: 800 11px var(--price); font-style: normal; padding: 1px 6px; border-radius: 6px; background: var(--cor); color: #050505; }
+
+/* hub: mais grupos (compacto) */
+.mais { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.mais__item {
+  --cor: var(--lime);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #0e0e0e;
+  border: 1px solid var(--line);
+  transition: border-color 0.2s, transform 0.2s, background 0.2s;
+}
+.mais__item:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--cor) 55%, transparent);
+  background: color-mix(in srgb, var(--cor) 7%, #0e0e0e);
+}
+.mais__ico {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cor) 15%, #121212);
+  border: 1px solid color-mix(in srgb, var(--cor) 38%, transparent);
+}
+.mais__txt { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.mais__txt b { font-family: var(--display); font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; }
+.mais__txt small { font-size: 12.5px; color: var(--g1); line-height: 1.4; }
+.mais__seta { color: var(--cor); font-weight: 700; transition: translate 0.2s; }
+.mais__item:hover .mais__seta { translate: 3px -3px; }
+
+@media (max-width: 1100px) {
+  .hub__feat--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .hubsec--hero .hubsec__in.hub__heroin { grid-template-columns: 1fr; }
+  .hubmos__grid { transform: rotateX(14deg) rotateY(-10deg) rotateZ(3deg); }
+}
+@media (max-width: 620px) {
+  .hub__feat--5 { grid-template-columns: 1fr 1fr; }
+  .hubmos__tile { width: 58px; border-radius: 16px; font-size: 26px; }
+}
+
 /* ── LANDING: /grupos/[nicho] ─────────────────────────────── */
 .land { --cor: var(--lime); overflow: clip; }
 .landsec--hero { overflow: clip; }
