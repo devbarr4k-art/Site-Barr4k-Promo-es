@@ -12,7 +12,6 @@ export const metadata: Metadata = {
 };
 
 const cor = (c: string, extra?: Record<string, string | number>) => ({ "--cor": c, ...extra }) as React.CSSProperties;
-const MAIS = NICHOS.filter((n) => !n.hero);
 const HORARIOS = ["10:47", "10:38", "10:29", "10:20", "10:11"];
 const CONTAGENS = [3, 1, 5, 2, 4];
 
@@ -137,49 +136,33 @@ export default function Grupos() {
           </div>
         </div>
 
-        {/* DESTAQUE: os que têm landing page */}
-        <section className="hubsec hubsec--feat" aria-labelledby="hub-destaque">
-          <div className="hubsec__in">
-            <div className="hub__blockhead">
-              <h2 id="hub-destaque">Em destaque</h2>
-              <p>Esses grupos têm página própria — dá pra ver tudo que rola em cada um antes de entrar.</p>
-            </div>
-            <div className="hub__feat hub__feat--5">
-              {NICHOS_LANDING.map((n) => {
-                const seg = n.nome.replace(/^ACHOU\s+/i, "");
-                return (
-                  <Link key={n.id} href={`/grupos/${n.id}`} className="feat" style={cor(n.cor)}>
-                    <span className="feat__aura" aria-hidden="true" />
-                    <NichoMedia n={n} />
-                    <span className="feat__marca">ACHOU</span>
-                    <span className="feat__nome">{seg}</span>
-                    <span className="feat__frase">{n.hero?.frase}</span>
-                    <span className="feat__cta feat__cta--div">Ver a página →</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* MAIS GRUPOS: os que ainda não têm página, direto pro Telegram */}
+        {/* TODOS OS GRUPOS numa lista só: os que têm página abrem a landing, os outros vão direto pro Telegram */}
         <section className="hubsec hubsec--todos" aria-labelledby="hub-todos" id="hub-todos">
           <div className="hubsec__in">
             <div className="hub__blockhead">
-              <h2>Mais {MAIS.length} grupos no Telegram</h2>
+              <h2>Os {NICHOS.length} grupos da ACHOU</h2>
               <p>Entre em quantos quiser. Cada um recebe só ofertas do seu segmento, com a mesma curadoria.</p>
             </div>
             <div className="mais">
-              {MAIS.map((n) => {
+              {NICHOS.map((n) => {
                 const seg = n.nome.replace(/^ACHOU\s+/i, "");
-                return (
-                  <a key={n.id} href={n.href} target="_blank" rel="noopener" className="feat feat--grupo" style={cor(n.cor)}>
+                const conteudo = (
+                  <>
                     <span className="feat__aura" aria-hidden="true" />
                     <NichoMedia n={n} />
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{seg}</span>
-                    <span className="feat__frase">{n.desc}</span>
-                    <span className="feat__cta feat__cta--div">Entrar no grupo ↗</span>
+                    <span className="feat__frase">{n.hero?.frase ?? n.desc}</span>
+                    <span className="feat__cta feat__cta--div">{n.hero ? "Ver a página →" : "Entrar no grupo ↗"}</span>
+                  </>
+                );
+                return n.hero ? (
+                  <Link key={n.id} href={`/grupos/${n.id}`} className="feat feat--grupo" style={cor(n.cor)}>
+                    {conteudo}
+                  </Link>
+                ) : (
+                  <a key={n.id} href={n.href} target="_blank" rel="noopener" className="feat feat--grupo" style={cor(n.cor)}>
+                    {conteudo}
                   </a>
                 );
               })}
@@ -192,10 +175,10 @@ export default function Grupos() {
           <div className="hubsec__glow hubsec__glow--lime" aria-hidden="true" />
           <div className="hubsec__in hubsec__in--center">
             <h2 className="mega">
-              Achou o seu? <span className="lime">Entra.</span>
+              Achou o seu <span className="lime">ACHOU?</span> Entra!
             </h2>
             <p>De graça, sem spam, e você sai quando quiser. Escolha o segmento que te interessa e receba só o que importa.</p>
-            <BtnTxt href="#hub-destaque">Escolher meu grupo</BtnTxt>
+            <BtnTxt href="#hub-todos">Escolher meu grupo</BtnTxt>
           </div>
         </section>
       </main>
