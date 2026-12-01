@@ -312,7 +312,7 @@ export const NICHOS: Nicho[] = [
     cor: "#c57bff",
     emoji: "🧴",
     img: "/grupos/perfumes.webp",
-    w: 512,
+    w: 344,
     h: 353,
     desc: "Perfume importado e nacional com desconto.",
     href: "https://t.me/achou_perfumes",
