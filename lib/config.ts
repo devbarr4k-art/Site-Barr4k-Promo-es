@@ -23,17 +23,101 @@ export type Oferta = {
   h: number;
 };
 
-// Nichos / grupos por segmento. A cor é o sotaque de cada um (a marca segue sendo o lima).
-// TODO: trocar pelos grupos reais do Barr4k (nome, cor, link do Telegram).
-export type Nicho = { id: string; nome: string; cor: string; emoji: string; desc: string; href: string };
+// Grupos por segmento. A cor é o sotaque de cada um (a marca segue sendo o lima).
+// Os que têm `hero` ganham landing page própria em /grupos/<id>.
+export type Nicho = {
+  id: string;
+  nome: string;
+  cor: string;
+  emoji: string;
+  desc: string;
+  href: string;
+  hero?: { frase: string; sub: string; itens: string[] };
+};
+
 export const NICHOS: Nicho[] = [
-  { id: "games", nome: "Games", cor: "#b16bff", emoji: "🎮", desc: "Console, periférico, cadeira e jogo no menor preço.", href: LINKS.telegram },
-  { id: "tech", nome: "Tecnologia", cor: "#38b6ff", emoji: "💻", desc: "Celular, notebook, fone e gadget conferidos.", href: LINKS.telegram },
-  { id: "casa", nome: "Casa & Cozinha", cor: "#ff7a3c", emoji: "🏠", desc: "Eletro, utensílio e decoração que valem a pena.", href: LINKS.telegram },
-  { id: "moda", nome: "Moda & Beleza", cor: "#ff5fa2", emoji: "👟", desc: "Tênis, roupa, perfume e skincare.", href: LINKS.telegram },
-  { id: "mercado", nome: "Mercado", cor: "#43d17a", emoji: "🛒", desc: "Suplemento, bebida e item de mercado.", href: LINKS.telegram },
-  { id: "pet", nome: "Pet", cor: "#ffc53d", emoji: "🐾", desc: "Ração, petisco e acessório pro seu bicho.", href: LINKS.telegram },
+  {
+    id: "auto",
+    nome: "ACHOU Auto",
+    cor: "#ff4d4d",
+    emoji: "🚗",
+    desc: "Pneu, som, acessório e peça automotiva no menor preço.",
+    href: "https://t.me/achou_auto",
+    hero: {
+      frase: "As melhores ofertas pro seu carro.",
+      sub: "Pneu, som, acessório, ferramenta e peça — a gente confere o preço e só manda o que vale.",
+      itens: ["Pneus, rodas e suspensão", "Som e multimídia", "Acessórios e peças", "Limpeza automotiva"],
+    },
+  },
+  {
+    id: "esportes",
+    nome: "ACHOU Esportes",
+    cor: "#ff8a1a",
+    emoji: "⚽",
+    desc: "Tênis, suplemento, equipamento e roupa fitness.",
+    href: "https://t.me/achou_esportes",
+    hero: {
+      frase: "Equipe-se gastando menos.",
+      sub: "Tênis, roupa, suplemento e equipamento. Do treino em casa ao campo, pelo menor preço de verdade.",
+      itens: ["Tênis e roupa esportiva", "Suplementos e whey", "Musculação e crossfit", "Bikes e acessórios"],
+    },
+  },
+  {
+    id: "tech",
+    nome: "ACHOU Tech",
+    cor: "#3a8dff",
+    emoji: "💻",
+    desc: "Celular, notebook, fone e gadget conferidos.",
+    href: "https://t.me/achou_tech",
+    hero: {
+      frase: "Tecnologia pelo menor preço real.",
+      sub: "Celular, notebook, fone, monitor e gadget. A gente compara com o histórico e corta o 'desconto' de mentira.",
+      itens: ["Celulares e tablets", "Notebooks e PCs", "Fones e áudio", "Smart home e gadgets"],
+    },
+  },
+  {
+    id: "casa",
+    nome: "ACHOU Casa",
+    cor: "#e0a43b",
+    emoji: "🏠",
+    desc: "Eletro, móvel, cozinha e decoração.",
+    href: "https://t.me/achou_casa",
+    hero: {
+      frase: "Sua casa mais barata.",
+      sub: "Eletrodoméstico, móvel, cozinha e decoração. Tudo pra casa, conferido um por um antes de chegar pra você.",
+      itens: ["Eletrodomésticos", "Móveis e organização", "Cozinha e utensílios", "Cama, mesa e banho"],
+    },
+  },
+  {
+    id: "mercado",
+    nome: "ACHOU Mercado",
+    cor: "#27d17a",
+    emoji: "🛒",
+    desc: "Bebida, limpeza, higiene e item de mercado.",
+    href: "https://t.me/achou_mercado",
+    hero: {
+      frase: "O mercado do mês com desconto.",
+      sub: "Bebida, limpeza, higiene e despensa. As promoções de mercado que realmente valem, sem encher seu dia de spam.",
+      itens: ["Bebidas e adega", "Limpeza e higiene", "Despensa e mercearia", "Kits e atacado"],
+    },
+  },
+  { id: "pets", nome: "ACHOU Pets", cor: "#ffb02e", emoji: "🐾", desc: "Ração, petisco e acessório pro seu bicho.", href: "https://t.me/achou_pets" },
+  { id: "ferramentas", nome: "ACHOU Ferramentas", cor: "#f5a623", emoji: "🔧", desc: "Furadeira, kit e ferramenta pra obra e casa.", href: "https://t.me/achou_ferramentas" },
+  { id: "infantil", nome: "ACHOU Infantil", cor: "#ff7eb6", emoji: "🧸", desc: "Brinquedo, enxoval e tudo pros pequenos.", href: "https://t.me/achou_infantil" },
+  { id: "aventura", nome: "ACHOU Aventura", cor: "#2dbd8f", emoji: "🏕️", desc: "Camping, trilha e equipamento outdoor.", href: "https://t.me/achou_aventura" },
+  { id: "viagens", nome: "ACHOU Viagens", cor: "#27a7e7", emoji: "✈️", desc: "Mala, acessório e achados pra viajar.", href: "https://t.me/achou_viagens" },
+  { id: "perfumes", nome: "ACHOU Perfumes", cor: "#c57bff", emoji: "🧴", desc: "Perfume importado e nacional com desconto.", href: "https://t.me/achou_perfumes" },
+  { id: "livros", nome: "ACHOU Livros", cor: "#c0783c", emoji: "📚", desc: "Livro, box e leitura em oferta.", href: "https://t.me/achou_livros" },
+  { id: "beleza", nome: "ACHOU Beleza", cor: "#ff5fa2", emoji: "💄", desc: "Skincare, maquiagem e cuidado pessoal.", href: "https://t.me/achou_beleza" },
+  { id: "modafeminina", nome: "ACHOU Moda Feminina", cor: "#ff6b9d", emoji: "👗", desc: "Roupa, calçado e acessório feminino.", href: "https://t.me/achou_modafeminina" },
+  { id: "modamasculina", nome: "ACHOU Moda Masculina", cor: "#5b8def", emoji: "🧥", desc: "Roupa, calçado e acessório masculino.", href: "https://t.me/achou_modamasculina" },
+  { id: "legos", nome: "ACHOU Legos", cor: "#ffcf33", emoji: "🧱", desc: "Sets de LEGO e blocos de montar.", href: "https://t.me/achou_legos" },
 ];
+
+export const NICHOS_LANDING = NICHOS.filter((n) => n.hero);
+export const nichoPorId = (id: string) => NICHOS.find((n) => n.id === id);
+// Para onde o card do grupo leva: quem tem landing vai pra /grupos/<id>; o resto, direto pro Telegram.
+export const destinoDoNicho = (n: Nicho) => (n.hero ? `/grupos/${n.id}` : n.href);
 
 // Recortes vindos do canvas de marca (ACHOU — Brand Guidelines). Trocar pelas fotos das ofertas reais.
 export const OFERTAS: Oferta[] = [

@@ -2,12 +2,11 @@ import Image from "next/image";
 import { Bolt, Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
-import { IndexList } from "@/components/IndexList";
 import { GateLink, LeadModal } from "@/components/LeadGate";
 import { Rastreio } from "@/components/Rastreio";
 import { Particles } from "@/components/Particles";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
-import { DEPOIMENTOS, DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, type Depoimento } from "@/lib/config";
+import { DEPOIMENTOS, DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, type Depoimento } from "@/lib/config";
 
 const console8 = DESTAQUE;
 const fone = OFERTAS[1];
@@ -257,26 +256,42 @@ function Nichos() {
     <section className="nichos" id="grupos" aria-labelledby="nichos-titulo">
       <div className="nichos__head">
         <h2 id="nichos-titulo" className="mega">
-          Cada coisa no <span className="lime">seu grupo.</span>
+          Um grupo pra <span className="lime">cada coisa.</span>
         </h2>
-        <p>Os outros jogam tudo junto e vira bagunça. Na ACHOU, você entra só no nicho que te interessa — e recebe só o que importa pra você.</p>
+        <p>
+          Os outros jogam tudo junto e vira bagunça. Na ACHOU são <b>{NICHOS.length} grupos separados por segmento</b> — você entra só no
+          que te interessa e recebe só o que importa.
+        </p>
       </div>
       <div className="nichos__grid">
-        {NICHOS.map((n) => (
-          <GateLink
-            key={n.id}
-            origem={`nicho-${n.id}`}
-            className="nicho"
-            style={{ "--cor": n.cor } as React.CSSProperties}
-          >
-            <span className="nicho__emoji" aria-hidden="true">
-              {n.emoji}
-            </span>
-            <span className="nicho__nome">{n.nome}</span>
-            <span className="nicho__desc">{n.desc}</span>
-            <span className="nicho__cta">Entrar no grupo →</span>
-          </GateLink>
-        ))}
+        {NICHOS.map((n) => {
+          const externo = !n.hero;
+          return (
+            <a
+              key={n.id}
+              href={destinoDoNicho(n)}
+              className="nicho"
+              style={{ "--cor": n.cor } as React.CSSProperties}
+              {...(externo ? { target: "_blank", rel: "noopener" } : {})}
+            >
+              {n.hero && <span className="nicho__flag">Landing page</span>}
+              <span className="nicho__emoji" aria-hidden="true">
+                {n.emoji}
+              </span>
+              <span className="nicho__nome">{n.nome}</span>
+              <span className="nicho__desc">{n.desc}</span>
+              <span className="nicho__cta">{externo ? "Entrar no grupo →" : "Ver a página →"}</span>
+            </a>
+          );
+        })}
+      </div>
+      <div className="nichos__foot">
+        <a className="btn btn--lime btn--lg" href="/grupos">
+          <span className="btn__label">
+            <span>Conhecer todos os grupos</span>
+            <span aria-hidden="true">Conhecer todos os grupos</span>
+          </span>
+        </a>
       </div>
     </section>
   );
@@ -317,7 +332,6 @@ export default function Home() {
           <a href="#como-funciona">Como funciona</a>
           <a href="#comparar">Comparar</a>
           <a href="#grupos">Grupos</a>
-          <a href="#ofertas">Ofertas</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
         <Btn origem="navbar" icon={<TelegramIcon size={14} />} size="sm">
@@ -452,14 +466,6 @@ export default function Home() {
         </section>
 
         <Nichos />
-
-        {/* ÍNDICE DE ACHADOS */}
-        <section className="index" id="ofertas">
-          <div className="index__head">
-            <h2 className="mega">Achados da semana</h2>
-          </div>
-          <IndexList />
-        </section>
 
         {/* Depoimentos fora do ar até chegarem nomes, falas e fotos corretos */}
         {MOSTRAR_DEPOIMENTOS && <Depoimentos />}
