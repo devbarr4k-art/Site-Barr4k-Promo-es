@@ -465,6 +465,8 @@ export const NICHOS: Nicho[] = [
 ];
 
 export const NICHOS_LANDING = NICHOS.filter((n) => n.hero);
+// Foto de perfil oficial do grupo no Telegram (quadrado lima com a seta).
+export const perfilDoNicho = (n: Pick<Nicho, "id">) => `/grupos/perfil/${n.id}.webp`;
 export const nichoPorId = (id: string) => NICHOS.find((n) => n.id === id);
 // Clicou no grupo, vai pra página dele (lá dentro tem o botão de entrar no Telegram).
 export const destinoDoNicho = (n: Nicho) => `/grupos/${n.id}`;

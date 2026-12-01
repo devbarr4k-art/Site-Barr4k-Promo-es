@@ -6,7 +6,7 @@ import { GateLink, LeadModal } from "@/components/LeadGate";
 import { BtnTxt } from "@/components/GruposUI";
 import { Rastreio } from "@/components/Rastreio";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
-import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho } from "@/lib/config";
+import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
 
 const console8 = DESTAQUE;
@@ -35,15 +35,6 @@ const SO_TECH: Oferta3[] = [
   { nome: "Monitor 27\" 180Hz", de: 1599, por: 1149, h: "12:03" },
   { nome: "Notebook i5 16GB", de: 4299, por: 3199, h: "13:20" },
   { nome: "Teclado mecânico", de: 549, por: 389, h: "14:08" },
-];
-
-const SO_ACADEMIA: Oferta3[] = [
-  { nome: "Whey protein 900g", de: 189, por: 119, h: "09:58" },
-  { nome: "Creatina 300g", de: 149, por: 89, h: "10:37" },
-  { nome: "Tênis de corrida", de: 599, por: 349, h: "11:22" },
-  { nome: "Kit halteres 20kg", de: 349, por: 229, h: "12:40" },
-  { nome: "Legging dry fit", de: 129, por: 79, h: "13:51" },
-  { nome: "Pré-treino 300g", de: 159, por: 99, h: "15:05" },
 ];
 
 function ChatBagunca() {
@@ -77,13 +68,58 @@ function ChatBagunca() {
   );
 }
 
+/** "ACHOU Ofertas": as mensagens que sobem são os grupos, cada um com ícone e "Entrar no grupo". */
+function ChatGrupos() {
+  return (
+    <div className="chat chat--achou nchat">
+      <header className="chat__head">
+        <span className="chat__avatar chat__avatar--achou">
+          <Bolt size={40} round />
+        </span>
+        <span>
+          <strong>ACHOU Ofertas</strong>
+          <small>canal · {NICHOS.length} grupos, um pra cada assunto</small>
+        </span>
+      </header>
+      <div className="chat__window">
+        <div className="chat__scroll">
+          {[...NICHOS, ...NICHOS].map((n, i) => (
+            <a
+              key={`${n.id}-${i}`}
+              href={destinoDoNicho(n)}
+              className="chat__bubble is-grupo"
+              style={{ "--cor": n.cor } as React.CSSProperties}
+              tabIndex={i >= NICHOS.length ? -1 : undefined}
+              aria-hidden={i >= NICHOS.length ? true : undefined}
+            >
+              <span className="gr__ico" aria-hidden="true">
+                <Image src={perfilDoNicho(n)} alt="" width={256} height={256} sizes="44px" />
+              </span>
+              <span className="gr__txt">
+                <b>{n.nome}</b>
+                <small>{n.desc}</small>
+                <em>Entrar no grupo →</em>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <ul className="chat__verdict chat__verdict--good">
+        <li><Check /> um grupo pra cada assunto</li>
+        <li><Check /> entra só no que quiser</li>
+        <li><Check /> de graça</li>
+      </ul>
+    </div>
+  );
+}
+
 function ChatNicho({ id, sub, ofertas, so }: { id: string; sub: string; ofertas: Oferta3[]; so: string }) {
   const n = NICHOS.find((x) => x.id === id)!;
   return (
     <div className="chat chat--achou nchat">
       <header className="chat__head">
         <span className="chat__avatar chat__avatar--nicho">
-          {n.img ? <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="40px" /> : n.emoji}
+          <Image src={perfilDoNicho(n)} alt="" width={256} height={256} sizes="40px" />
         </span>
         <span>
           <strong>{n.nome}</strong>
@@ -319,7 +355,7 @@ function Nichos() {
       <div className="nchats">
         <ChatBagunca />
         <ChatNicho id="tech" sub="canal · só tecnologia" so="tecnologia" ofertas={SO_TECH} />
-        <ChatNicho id="esportes" sub="canal · só academia e esporte" so="academia e esporte" ofertas={SO_ACADEMIA} />
+        <ChatGrupos />
       </div>
       {/* carrossel: os grupos passam sozinhos; pausa quando o mouse encosta pra dar pra clicar */}
       <div className="nichos__carr" aria-label={`${NICHOS.length} grupos`}>

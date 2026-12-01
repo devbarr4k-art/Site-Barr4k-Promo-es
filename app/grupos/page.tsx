@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { NICHOS, NICHOS_LANDING, brl, desconto } from "@/lib/config";
+import { NICHOS, NICHOS_LANDING, brl, desconto, perfilDoNicho } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -84,7 +84,7 @@ export default function Grupos() {
                       <Link key={n.id} href={`/grupos/${n.id}`} className="hubwin__row" style={cor(n.cor)}>
                         <span className="hubwin__av" aria-hidden="true">
                           {n.img ? (
-                            <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="46px" className="hubwin__avimg" />
+                            <Image src={perfilDoNicho(n)} alt="" width={256} height={256} sizes="46px" className="hubwin__avimg" />
                           ) : (
                             seg[0]
                           )}
