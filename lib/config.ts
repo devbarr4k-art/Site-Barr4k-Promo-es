@@ -32,6 +32,8 @@ export type Nicho = {
   emoji: string;
   desc: string;
   href: string;
+  // UID do modelo 3D no Sketchfab (embed na landing); só nos grupos com página.
+  sk?: string;
   hero?: { frase: string; sub: string; itens: string[] };
 };
 
@@ -43,6 +45,7 @@ export const NICHOS: Nicho[] = [
     emoji: "🚗",
     desc: "Pneu, som, acessório e peça automotiva no menor preço.",
     href: "https://t.me/achou_auto",
+    sk: "885d9f60b3a9429bb4077cfac5653cf9",
     hero: {
       frase: "As melhores ofertas pro seu carro.",
       sub: "Pneu, som, acessório, ferramenta e peça — a gente confere o preço e só manda o que vale.",
@@ -56,6 +59,7 @@ export const NICHOS: Nicho[] = [
     emoji: "⚽",
     desc: "Tênis, suplemento, equipamento e roupa fitness.",
     href: "https://t.me/achou_esportes",
+    sk: "fd462c530d974f33a523d88a7562f1cf",
     hero: {
       frase: "Equipe-se gastando menos.",
       sub: "Tênis, roupa, suplemento e equipamento. Do treino em casa ao campo, pelo menor preço de verdade.",
@@ -69,6 +73,7 @@ export const NICHOS: Nicho[] = [
     emoji: "💻",
     desc: "Celular, notebook, fone e gadget conferidos.",
     href: "https://t.me/achou_tech",
+    sk: "db92168ca39541939d0110e64a37f92e",
     hero: {
       frase: "Tecnologia pelo menor preço real.",
       sub: "Celular, notebook, fone, monitor e gadget. A gente compara com o histórico e corta o 'desconto' de mentira.",
@@ -82,6 +87,7 @@ export const NICHOS: Nicho[] = [
     emoji: "🏠",
     desc: "Eletro, móvel, cozinha e decoração.",
     href: "https://t.me/achou_casa",
+    sk: "c7b7999b5c3d425bae23e74b669e97d6",
     hero: {
       frase: "Sua casa mais barata.",
       sub: "Eletrodoméstico, móvel, cozinha e decoração. Tudo pra casa, conferido um por um antes de chegar pra você.",
@@ -95,6 +101,7 @@ export const NICHOS: Nicho[] = [
     emoji: "🛒",
     desc: "Bebida, limpeza, higiene e item de mercado.",
     href: "https://t.me/achou_mercado",
+    sk: "96534b56f0d9487db08f00f1f9301fa1",
     hero: {
       frase: "O mercado do mês com desconto.",
       sub: "Bebida, limpeza, higiene e despensa. As promoções de mercado que realmente valem, sem encher seu dia de spam.",

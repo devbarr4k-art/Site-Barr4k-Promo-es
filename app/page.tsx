@@ -251,6 +251,26 @@ function CardDepoimento({ d }: { d: Depoimento }) {
 // Nomes/falas/fotos estavam trocados (26/11/2026): só volta com os dados certos de cada pessoa.
 const MOSTRAR_DEPOIMENTOS = true;
 
+function NichoCard({ n }: { n: (typeof NICHOS)[number] }) {
+  const externo = !n.hero;
+  return (
+    <a
+      href={destinoDoNicho(n)}
+      className="nicho"
+      style={{ "--cor": n.cor } as React.CSSProperties}
+      {...(externo ? { target: "_blank", rel: "noopener" } : {})}
+    >
+      {n.hero && <span className="nicho__flag">Landing page</span>}
+      <span className="nicho__emoji" aria-hidden="true">
+        {n.emoji}
+      </span>
+      <span className="nicho__nome">{n.nome}</span>
+      <span className="nicho__desc">{n.desc}</span>
+      <span className="nicho__cta">{externo ? "Entrar no grupo →" : "Ver a página →"}</span>
+    </a>
+  );
+}
+
 function Nichos() {
   return (
     <section className="nichos" id="grupos" aria-labelledby="nichos-titulo">
@@ -263,27 +283,17 @@ function Nichos() {
           que te interessa e recebe só o que importa.
         </p>
       </div>
-      <div className="nichos__grid">
-        {NICHOS.map((n) => {
-          const externo = !n.hero;
-          return (
-            <a
-              key={n.id}
-              href={destinoDoNicho(n)}
-              className="nicho"
-              style={{ "--cor": n.cor } as React.CSSProperties}
-              {...(externo ? { target: "_blank", rel: "noopener" } : {})}
-            >
-              {n.hero && <span className="nicho__flag">Landing page</span>}
-              <span className="nicho__emoji" aria-hidden="true">
-                {n.emoji}
-              </span>
-              <span className="nicho__nome">{n.nome}</span>
-              <span className="nicho__desc">{n.desc}</span>
-              <span className="nicho__cta">{externo ? "Entrar no grupo →" : "Ver a página →"}</span>
-            </a>
-          );
-        })}
+      {/* carrossel: os grupos passam sozinhos; pausa quando o mouse encosta pra dar pra clicar */}
+      <div className="nichos__carr" aria-label={`${NICHOS.length} grupos`}>
+        <div className="nichos__track">
+          {[0, 1].map((set) => (
+            <div key={set} className="nichos__set" aria-hidden={set === 1 ? true : undefined}>
+              {NICHOS.map((n) => (
+                <NichoCard key={`${set}-${n.id}`} n={n} />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
       <div className="nichos__foot">
         <a className="btn btn--lime btn--lg" href="/grupos">

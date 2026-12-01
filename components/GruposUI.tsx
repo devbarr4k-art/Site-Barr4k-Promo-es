@@ -26,6 +26,27 @@ export function GrupoTopo() {
   );
 }
 
+/** Botão (gate) pro grupo principal no Telegram — mesma pegada da home. */
+export function Btn({ origem, children = "Entrar no grupo do Telegram" }: { origem: string; children?: string }) {
+  return (
+    <GateLink canal="telegram" origem={origem} className="btn btn--lime btn--lg">
+      <span className="btn__fill" aria-hidden="true" />
+      <span className="btn__ico" aria-hidden="true">
+        <span className="btn__ico-a">
+          <TelegramIcon size={18} />
+        </span>
+        <span className="btn__ico-b">
+          <TelegramIcon size={18} />
+        </span>
+      </span>
+      <span className="btn__label">
+        <span>{children}</span>
+        <span aria-hidden="true">{children}</span>
+      </span>
+    </GateLink>
+  );
+}
+
 /** Botão que leva direto pro grupo do nicho no Telegram. */
 export function BotaoEntrarNicho({ nicho, origem }: { nicho: Nicho; origem: string }) {
   return (
@@ -53,7 +74,26 @@ export function BotaoEntrarNicho({ nicho, origem }: { nicho: Nicho; origem: stri
   );
 }
 
-/** Cena "3D": orbe de vidro com o emoji do nicho, aura na cor e chips flutuando. */
+/** Modelo 3D real (embed do Sketchfab) dentro de um frame na cor do nicho. */
+export function Sketchfab3D({ uid, nome, cor }: { uid: string; nome: string; cor: string }) {
+  const src =
+    `https://sketchfab.com/models/${uid}/embed` +
+    "?autospin=0.2&autostart=1&preload=1&dnt=1&ui_theme=dark" +
+    "&ui_infos=0&ui_hint=0&ui_stop=0&ui_ar=0&ui_help=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0";
+  return (
+    <div className="sk" style={{ "--cor": cor } as React.CSSProperties}>
+      <span className="sk__ring" aria-hidden="true" />
+      <iframe
+        title={`Modelo 3D — ${nome}`}
+        src={src}
+        allow="autoplay; fullscreen; xr-spatial-tracking"
+        allowFullScreen
+      />
+    </div>
+  );
+}
+
+/** Cena "3D" em CSS (fallback quando o nicho não tem modelo no Sketchfab). */
 export function Cena3D({ nicho }: { nicho: Nicho }) {
   const chips = nicho.hero?.itens ?? [];
   return (
