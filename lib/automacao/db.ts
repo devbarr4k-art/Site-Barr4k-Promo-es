@@ -41,13 +41,16 @@ export async function lerConfig(): Promise<Config> {
   return data as Config;
 }
 
-/** Insere oferta; se a coluna "imagem" ainda não existir no banco, insere sem ela. */
+/** Insere oferta; colunas novas ("imagem", "nicho") que ainda não existirem no banco ficam de fora. */
 export async function inserirOferta(linha: Record<string, unknown>) {
-  const r = await db().from("auto_ofertas").insert(linha);
-  if (r.error && "imagem" in linha && /imagem/.test(r.error.message)) {
-    const { imagem: _fora, ...resto } = linha;
+  let dados = { ...linha };
+  for (let i = 0; i < 3; i++) {
+    const r = await db().from("auto_ofertas").insert(dados);
+    const falta = r.error && ["imagem", "nicho"].find((c) => c in dados && new RegExp(c).test(r.error!.message));
+    if (!falta) return r;
+    const { [falta]: _fora, ...resto } = dados;
     void _fora;
-    return db().from("auto_ofertas").insert(resto);
+    dados = resto;
   }
-  return r;
+  return db().from("auto_ofertas").insert(dados);
 }

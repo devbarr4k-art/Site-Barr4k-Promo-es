@@ -15,16 +15,21 @@ import { BotaoResetar } from "./BotaoResetar";
 import { GruposWhats } from "./GruposWhats";
 import { WhatsConexao } from "./WhatsConexao";
 import { whatsLigado } from "@/lib/automacao/whatsapp";
+import { NICHOS } from "@/lib/config";
 import {
   addCanal,
   addOferta,
   alternarAprovacaoAuto,
   alternarAtivo,
   alternarLinkAuto,
+  criarDestinosNichos,
+  definirNichoCanal,
   dispararOferta,
   enviarAgora,
   limparEnviadas,
+  mudarNicho,
   mudarStatus,
+  reclassificar,
   removerCanal,
   resetarTudo,
   rodarAgora,
@@ -58,7 +63,10 @@ function recente(iso: string | null) {
   return !!iso && new Date().getTime() - new Date(iso).getTime() < 3 * 60_000;
 }
 
-type SP = { aba?: string; s?: string; p?: string; ok?: string; erro?: string };
+type SP = { aba?: string; s?: string; p?: string; n?: string; ok?: string; erro?: string };
+
+const cssCor = (cor: string) => ({ "--cor": cor }) as React.CSSProperties;
+const nomeCurto = (nome: string) => nome.replace("ACHOU ", "");
 
 export default async function Automacao({ searchParams }: { searchParams: Promise<SP> }) {
   if (!(await isLoggedIn())) return <LoginForm />;
@@ -95,38 +103,47 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
   // tudo numa rodada só (config, canais, contagens e a página da fila)
   const sFila = STATUS.some(([x]) => x === sp.s) ? sp.s! : "pendente";
   const pFila = Math.max(1, Number(sp.p) || 1);
-  let cfg, canais, contagens, ofertas;
+  // seção do grupo: "" = todos, id do nicho, ou "sem" (ofertas que o robô não encaixou)
+  const nFila = sp.n === "sem" || NICHOS.some((x) => x.id === sp.n) ? sp.n! : "";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const doNicho = (q: any) => (nFila === "sem" ? q.is("nicho", null) : nFila ? q.eq("nicho", nFila) : q);
+  let cfg, canais, contagens, ofertas, fila;
   try {
-    [cfg, { data: canais }, { data: ofertas }, ...contagens] = await Promise.all([
+    const r = await Promise.all([
       lerConfig(),
       db().from("auto_grupos").select("*").order("criado_em"),
-      db()
-        .from("auto_ofertas")
-        .select("*")
-        .eq("status", sFila)
+      doNicho(db().from("auto_ofertas").select("*").eq("status", sFila))
         .order(sFila === "enviada" ? "enviado_em" : "criado_em", { ascending: sFila === "aprovada" })
         .range((pFila - 1) * POR_PAGINA, pFila * POR_PAGINA - 1),
-      ...STATUS.map(([s]) => db().from("auto_ofertas").select("id", { count: "exact", head: true }).eq("status", s)),
+      // o que está esperando ou na fila, por nicho (contadores da barra de grupos)
+      db().from("auto_ofertas").select("nicho").in("status", ["pendente", "aprovada"]).limit(5000),
+      ...STATUS.map(([s]) => doNicho(db().from("auto_ofertas").select("id", { count: "exact", head: true }).eq("status", s))),
     ]);
+    [cfg, { data: canais }, { data: ofertas }, { data: fila }, ...contagens] = r;
+    const erro = [r[1], r[2], r[3]].find((x) => x && "error" in x && x.error)?.error;
+    if (erro) throw new Error(erro.message);
   } catch (e) {
+    const msg = (e as Error).message;
     return (
       <main className="adm">
         {topo}
         <p className="adm__aviso">
-          {(e as Error).message}. Rode o arquivo <b>supabase/automacao.sql</b> no SQL Editor do Supabase.
+          {msg}. Rode o arquivo <b>{/nicho/.test(msg) ? "supabase/nichos.sql" : "supabase/automacao.sql"}</b> no SQL Editor do Supabase.
         </p>
       </main>
     );
   }
   const total = Object.fromEntries(STATUS.map(([s], i) => [s, (contagens[i] as { count: number | null }).count ?? 0]));
-  const origens = (canais ?? []).filter((c) => c.tipo === "origem");
-  const destinos = (canais ?? []).filter((c) => c.tipo === "destino");
+  const origens = ((canais ?? []) as Canal[]).filter((c) => c.tipo === "origem");
+  const destinos = ((canais ?? []) as Canal[]).filter((c) => c.tipo === "destino");
   const cicloRecente = recente(cfg.ultimo_ciclo);
+  const naFila: Record<string, number> = {};
+  for (const o of (fila ?? []) as { nicho: string | null }[]) naFila[o.nicho ?? "sem"] = (naFila[o.nicho ?? "sem"] ?? 0) + 1;
 
   const faltando = [
     !cfg.ml_matt_tool && "link de afiliado do Mercado Livre",
     !cfg.bot_token && "token do bot",
-    !destinos.length && "canal de destino",
+    !destinos.some((d) => d.nicho) && "grupos de destino por nicho",
     !origens.length && "canal pra monitorar",
   ].filter(Boolean) as string[];
 
@@ -222,7 +239,11 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
       <Abas
         inicial={aba}
         abas={[
-          { id: "fila", nome: "Fila", conteudo: <Fila s={sFila} pagina={pFila} data={ofertas ?? []} total={total} /> },
+          {
+            id: "fila",
+            nome: "Fila por grupo",
+            conteudo: <Fila s={sFila} pagina={pFila} n={nFila} data={ofertas ?? []} total={total} naFila={naFila} destinos={destinos} />,
+          },
           { id: "canais", nome: "Canais", conteudo: <Canais origens={origens} destinos={destinos} whats={whatsLigado()} /> },
           { id: "config", nome: "Configurar", conteudo: <Config cfg={cfg} /> },
         ]}
@@ -231,16 +252,126 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function Fila({ s, pagina, data, total }: { s: string; pagina: number; data: any[]; total: Record<string, number> }) {
+/** Barra de grupos: cada nicho é uma seção da fila, na cor dele, com o que está esperando ou na fila. */
+function BarraGrupos({ n, s, naFila, destinos }: { n: string; s: string; naFila: Record<string, number>; destinos: Canal[] }) {
+  const link = (x: string) => `/admin/automacao?aba=fila&s=${s}${x ? `&n=${x}` : ""}`;
+  const todos = Object.values(naFila).reduce((a, b) => a + b, 0);
+  return (
+    <nav className="nbar" aria-label="Grupos">
+      <Link href={link("")} className="nbar__chip nbar__chip--todos" aria-current={!n ? "page" : undefined}>
+        Todos os grupos {todos > 0 && <span>{todos}</span>}
+      </Link>
+      {NICHOS.map((x) => {
+        const q = naFila[x.id] ?? 0;
+        const semGrupo = !destinos.some((d) => d.nicho === x.id);
+        return (
+          <Link
+            key={x.id}
+            href={link(x.id)}
+            className={`nbar__chip ${semGrupo ? "is-semgrupo" : ""}`}
+            style={cssCor(x.cor)}
+            aria-current={n === x.id ? "page" : undefined}
+            title={semGrupo ? `${x.nome}: sem grupo de destino em Canais` : x.nome}
+          >
+            <i aria-hidden="true">{x.emoji}</i>
+            {nomeCurto(x.nome)}
+            {q > 0 && <span>{q}</span>}
+          </Link>
+        );
+      })}
+      <Link href={link("sem")} className="nbar__chip nbar__chip--sem" aria-current={n === "sem" ? "page" : undefined}>
+        Sem nicho {(naFila.sem ?? 0) > 0 && <span>{naFila.sem}</span>}
+      </Link>
+    </nav>
+  );
+}
+
+function Fila({
+  s,
+  pagina,
+  n,
+  data,
+  total,
+  naFila,
+  destinos,
+}: {
+  s: string;
+  pagina: number;
+  n: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: any[];
+  total: Record<string, number>;
+  naFila: Record<string, number>;
+  destinos: Canal[];
+}) {
   const paginas = Math.max(1, Math.ceil((total[s] ?? 0) / POR_PAGINA));
   const editavel = s !== "enviada";
+  const atual = NICHOS.find((x) => x.id === n);
+  const gruposDoNicho = atual ? destinos.filter((d) => d.nicho === atual.id) : [];
+  const volta = `${n ? `n=${n}&` : ""}s=${s}&p=${pagina}`;
+  const base = `/admin/automacao?aba=fila${n ? `&n=${n}` : ""}`;
 
   return (
     <section className="auto__secao">
+      <BarraGrupos n={n} s={s} naFila={naFila} destinos={destinos} />
+
+      {/* cabeçalho da seção do grupo */}
+      {atual ? (
+        <header className="nsec" style={cssCor(atual.cor)}>
+          <span className="nsec__emoji" aria-hidden="true">
+            {atual.emoji}
+          </span>
+          <div className="nsec__txt">
+            <h2>{atual.nome}</h2>
+            {gruposDoNicho.length ? (
+              <p>
+                Posta em <b>{gruposDoNicho.map((g) => g.chat.replace(/@g\.us$/, " (WhatsApp)")).join(", ")}</b> · só ofertas desse nicho
+              </p>
+            ) : (
+              <p className="nsec__alerta">
+                Sem grupo de destino: as ofertas daqui não saem. <Link href="/admin/automacao?aba=canais">Configurar em Canais</Link>
+              </p>
+            )}
+          </div>
+          <dl className="nsec__nums">
+            <div>
+              <dt>esperando</dt>
+              <dd>{total.pendente}</dd>
+            </div>
+            <div>
+              <dt>na fila</dt>
+              <dd>{total.aprovada}</dd>
+            </div>
+            <div>
+              <dt>enviadas</dt>
+              <dd>{total.enviada}</dd>
+            </div>
+          </dl>
+        </header>
+      ) : n === "sem" ? (
+        <header className="nsec nsec--sem">
+          <div className="nsec__txt">
+            <h2>Sem nicho</h2>
+            <p>O robô não conseguiu dizer de qual grupo é. Escolha o nicho em cada oferta (ela muda de seção) ou peça pra ele tentar de novo.</p>
+          </div>
+          <form action={reclassificar}>
+            <input type="hidden" name="volta" value={volta} />
+            <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Classificando…">
+              Classificar de novo
+            </BotaoEnviar>
+          </form>
+        </header>
+      ) : (
+        <p className="auto__ajuda">
+          Todas as ofertas, de todos os grupos. Clique num grupo acima pra ver só a seção dele. Cada oferta sai só no grupo do nicho dela.
+        </p>
+      )}
+
       <details className="auto__nova">
-        <summary>+ Adicionar oferta colando a mensagem</summary>
+        <summary>+ Adicionar oferta colando a mensagem{atual ? ` em ${atual.nome}` : ""}</summary>
         <form action={addOferta} className="auto__form">
+          {atual && <input type="hidden" name="nicho" value={atual.id} />}
+          <input type="hidden" name="volta" value={volta} />
           <textarea name="mensagem" className="auto__campo" rows={6} placeholder="Cole aqui a mensagem com o link meli.la ou do Mercado Livre" required />
           <BotaoEnviar className="adm__btn" carregando="Convertendo…">
             Adicionar à fila
@@ -250,7 +381,7 @@ function Fila({ s, pagina, data, total }: { s: string; pagina: number; data: any
 
       <nav className="auto__filtros" aria-label="Status">
         {STATUS.map(([x, nome]) => (
-          <Link key={x} href={`/admin/automacao?aba=fila&s=${x}`} aria-current={x === s ? "page" : undefined}>
+          <Link key={x} href={`${base}&s=${x}`} aria-current={x === s ? "page" : undefined}>
             {nome} <span>{total[x] ?? 0}</span>
           </Link>
         ))}
@@ -272,9 +403,12 @@ function Fila({ s, pagina, data, total }: { s: string; pagina: number; data: any
         </p>
       ) : (
         <ul className="auto__lista">
-          {(data ?? []).map((o) => (
-            <li key={o.id} className="auto__oferta">
+          {(data ?? []).map((o) => {
+            const ni = NICHOS.find((x) => x.id === o.nicho);
+            return (
+            <li key={o.id} className={`auto__oferta ${ni ? "tem-nicho" : "sem-nicho"}`} style={ni ? cssCor(ni.cor) : undefined}>
               <div className="auto__meta">
+                <span className="auto__nichotag">{ni ? `${ni.emoji} ${nomeCurto(ni.nome)}` : "Sem nicho"}</span>
                 <span>{o.origem ?? "manual"}</span>
                 <span>{hora(o.enviado_em ?? o.criado_em)}</span>
                 {o.link_afiliado && (
@@ -283,6 +417,26 @@ function Fila({ s, pagina, data, total }: { s: string; pagina: number; data: any
                   </a>
                 )}
               </div>
+              {editavel && (
+                <form action={mudarNicho} className="auto__mover">
+                  <input type="hidden" name="id" value={o.id} />
+                  <input type="hidden" name="volta" value={volta} />
+                  <label>
+                    <span>Grupo</span>
+                    <select name="nicho" defaultValue={o.nicho ?? ""} className="auto__campo" aria-label="Grupo (nicho) da oferta">
+                      <option value="">Sem nicho</option>
+                      {NICHOS.map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.emoji} {x.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Movendo…">
+                    Mover
+                  </BotaoEnviar>
+                </form>
+              )}
               {o.imagem && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={o.imagem} alt="" className="auto__thumb" loading="lazy" />
@@ -291,7 +445,7 @@ function Fila({ s, pagina, data, total }: { s: string; pagina: number; data: any
               <form action={mudarStatus} className="auto__form">
                 <input type="hidden" name="id" value={o.id} />
                 <input type="hidden" name="aba" value="fila" />
-                <input type="hidden" name="volta" value={`s=${s}&p=${pagina}`} />
+                <input type="hidden" name="volta" value={volta} />
                 <textarea
                   key={o.texto_final || o.texto_original}
                   name="texto"
@@ -320,7 +474,7 @@ function Fila({ s, pagina, data, total }: { s: string; pagina: number; data: any
                 {editavel && (
                   <div className="auto__botoes">
                     {o.texto_final && !/\/meli\.la\//.test(o.link_afiliado ?? "") && (
-                      <BotaoGerarMeli id={o.id} volta={`s=${s}&p=${pagina}`} status={s} />
+                      <BotaoGerarMeli id={o.id} volta={volta} status={s} />
                     )}
                     {s !== "aprovada" && o.texto_final && (
                       <button name="status" value="aprovada" className="adm__btn">
@@ -346,61 +500,160 @@ function Fila({ s, pagina, data, total }: { s: string; pagina: number; data: any
                 )}
               </form>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 
-      <Paginacao pagina={pagina} paginas={paginas} total={total[s] ?? 0} link={(p) => `/admin/automacao?aba=fila&s=${s}&p=${p}`} />
+      <Paginacao pagina={pagina} paginas={paginas} total={total[s] ?? 0} link={(p) => `${base}&s=${s}&p=${p}`} />
     </section>
   );
 }
 
-type Canal = { id: string; chat: string; tipo: string; ultimo_post: number };
+type Canal = { id: string; chat: string; tipo: string; ultimo_post: number; nicho?: string | null };
+
+function NomeCanal({ c }: { c: Canal }) {
+  return c.chat.startsWith("@") ? (
+    <a href={`https://t.me/${c.chat.replace(/^@/, "")}`} target="_blank" rel="noopener">
+      {c.chat}
+    </a>
+  ) : (
+    <span>📱 {c.chat.replace(/@g\.us$/, "")} (WhatsApp)</span>
+  );
+}
+
+function OpcoesNicho() {
+  return (
+    <>
+      <option value="">Sem nicho (não recebe nada)</option>
+      {NICHOS.map((x) => (
+        <option key={x.id} value={x.id}>
+          {x.emoji} {x.nome}
+        </option>
+      ))}
+    </>
+  );
+}
+
+function Remover({ c }: { c: Canal }) {
+  return (
+    <form action={removerCanal}>
+      <input type="hidden" name="id" value={c.id} />
+      <button className="auto__remover" aria-label={`Remover ${c.chat}`}>
+        Remover
+      </button>
+    </form>
+  );
+}
 
 function Canais({ origens, destinos, whats }: { origens: Canal[]; destinos: Canal[]; whats: boolean }) {
-  const lista = (titulo: string, ajuda: string, itens: Canal[]) => (
-    <div className="auto__bloco">
-      <h2>{titulo}</h2>
-      <p className="auto__ajuda">{ajuda}</p>
-      {itens.length === 0 ? (
-        <p className="auto__vazio">Nenhum ainda.</p>
-      ) : (
-        <ul className="auto__canais">
-          {itens.map((c) => (
-            <li key={c.id}>
-              {c.chat.startsWith("@") ? (
-                <a href={`https://t.me/${c.chat.replace(/^@/, "")}`} target="_blank" rel="noopener">
-                  {c.chat}
-                </a>
-              ) : (
-                <span>📱 {c.chat.replace(/@g\.us$/, "")} (WhatsApp)</span>
-              )}
-              <form action={removerCanal}>
-                <input type="hidden" name="id" value={c.id} />
-                <button className="auto__remover" aria-label={`Remover ${c.chat}`}>
-                  Remover
-                </button>
-              </form>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+  const semNicho = destinos.filter((d) => !d.nicho);
   return (
     <section className="auto__secao">
-      <form action={addCanal} className="auto__linha">
+      {/* mapa: cada nicho e o grupo onde ele posta */}
+      <div className="auto__bloco">
+        <div className="auto__blocohead">
+          <div>
+            <h2>Grupos de destino por nicho</h2>
+            <p className="auto__ajuda">
+              Cada oferta sai só no grupo do nicho dela. Não tem grupo geral. O bot precisa ser administrador de cada grupo do Telegram.
+            </p>
+          </div>
+          <form action={criarDestinosNichos}>
+            <BotaoEnviar className="adm__btn" carregando="Criando…">
+              Criar os {NICHOS.length} grupos (@achou_…)
+            </BotaoEnviar>
+          </form>
+        </div>
+        <ul className="ndest">
+          {NICHOS.map((x) => {
+            const gs = destinos.filter((d) => d.nicho === x.id);
+            return (
+              <li key={x.id} className={gs.length ? "" : "is-off"} style={cssCor(x.cor)}>
+                <span className="ndest__nome">
+                  <i aria-hidden="true">{x.emoji}</i>
+                  {x.nome}
+                </span>
+                <span className="ndest__chats">
+                  {gs.length ? gs.map((g) => <NomeCanal key={g.id} c={g} />) : <em>sem grupo, as ofertas daqui não saem</em>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <form action={addCanal} className="auto__linha auto__linha--4">
         <input name="chat" className="auto__campo" placeholder="@canal ou t.me/canal" required aria-label="Canal" />
         <select name="tipo" className="auto__campo" aria-label="Tipo">
           <option value="origem">Monitorar (pegar ofertas)</option>
           <option value="destino">Postar nele</option>
         </select>
+        <select name="nicho" className="auto__campo" aria-label="Nicho do grupo de destino" defaultValue="">
+          <option value="">Nicho (só pra &quot;Postar nele&quot;)</option>
+          {NICHOS.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.emoji} {x.nome}
+            </option>
+          ))}
+        </select>
         <BotaoEnviar className="adm__btn" carregando="Salvando…">
           Adicionar
         </BotaoEnviar>
       </form>
-      {lista("Canais monitorados", "Canais públicos de promoção. O robô lê os posts novos a cada minuto e pega os que têm link do Mercado Livre.", origens)}
-      {lista("Onde o robô posta", "Telegram (o bot precisa ser admin) e WhatsApp (abaixo). A mesma arte e o mesmo texto vão pros dois.", destinos)}
+
+      <div className="auto__bloco">
+        <h2>Onde o robô posta</h2>
+        <p className="auto__ajuda">Troque o nicho de um grupo aqui. Grupo sem nicho não recebe nada.</p>
+        {semNicho.length > 0 && (
+          <p className="auto__motivo">
+            {semNicho.length === 1 ? "1 grupo está" : `${semNicho.length} grupos estão`} sem nicho e parado{semNicho.length === 1 ? "" : "s"}: escolha
+            um nicho ou remova.
+          </p>
+        )}
+        {destinos.length === 0 ? (
+          <p className="auto__vazio">Nenhum ainda. Use &quot;Criar os {NICHOS.length} grupos&quot; acima.</p>
+        ) : (
+          <ul className="auto__canais">
+            {destinos.map((c) => (
+              <li key={c.id} className={c.nicho ? "" : "is-off"}>
+                <NomeCanal c={c} />
+                <form action={definirNichoCanal} className="auto__mover">
+                  <input type="hidden" name="id" value={c.id} />
+                  <select name="nicho" defaultValue={c.nicho ?? ""} className="auto__campo" aria-label={`Nicho de ${c.chat}`}>
+                    <OpcoesNicho />
+                  </select>
+                  <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Salvando…">
+                    Salvar
+                  </BotaoEnviar>
+                </form>
+                <Remover c={c} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="auto__bloco">
+        <h2>Canais monitorados</h2>
+        <p className="auto__ajuda">
+          Canais públicos de promoção. O robô lê os posts novos a cada minuto, pega os que têm link do Mercado Livre e descobre o nicho pelo nome do
+          produto.
+        </p>
+        {origens.length === 0 ? (
+          <p className="auto__vazio">Nenhum ainda.</p>
+        ) : (
+          <ul className="auto__canais">
+            {origens.map((c) => (
+              <li key={c.id}>
+                <NomeCanal c={c} />
+                <Remover c={c} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       <WhatsConexao ligado={whats} />
       <GruposWhats ligado={whats} />
     </section>

@@ -43,7 +43,7 @@ export function montar(template: string, v: Record<string, string>) {
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export type Resultado =
-  | { ok: true; texto: string; linkOriginal: string; linkAfiliado: string; imagem: string | null }
+  | { ok: true; texto: string; linkOriginal: string; linkAfiliado: string; imagem: string | null; titulo: string }
   | { ok: false; motivo: string; linkOriginal?: string };
 
 export async function processar(
@@ -91,5 +91,5 @@ export async function processar(
     loja: "Mercado Livre",
     fechamento: FECHAMENTOS[Math.floor(Math.random() * FECHAMENTOS.length)],
   });
-  return { ok: true, texto, linkOriginal: links[0], linkAfiliado: link, imagem: produto.imagem };
+  return { ok: true, texto, linkOriginal: links[0], linkAfiliado: link, imagem: produto.imagem, titulo };
 }

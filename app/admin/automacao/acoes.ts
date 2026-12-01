@@ -8,6 +8,14 @@ import { capturar, disparar } from "@/lib/automacao/ciclo";
 import { lerParamsAfiliado } from "@/lib/automacao/ml";
 import { nomeCanal } from "@/lib/automacao/telegram";
 import { processar, TEMPLATE_PADRAO } from "@/lib/automacao/oferta";
+import { canalDoNicho, classificar, nichoValido } from "@/lib/automacao/nicho";
+import { NICHOS } from "@/lib/config";
+
+/** nicho vindo do formulário: id válido ou null ("sem nicho") */
+const nichoDo = (f: FormData, k = "nicho") => {
+  const v = txt(f, k);
+  return nichoValido(v) ? v : null;
+};
 
 const AQUI = "/admin/automacao";
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -141,14 +149,17 @@ export async function addCanal(f: FormData) {
   const tipo = txt(f, "tipo") === "origem" ? "origem" : "destino";
   // grupo de WhatsApp: entra pelo JID (…@g.us), sem virar @canal do Telegram
   if (/@g\.us$/i.test(bruto)) {
-    const { error } = await db().from("auto_grupos").insert({ chat: bruto, tipo: "destino" });
+    const nichoW = nichoDo(f);
+    const { error } = await db().from("auto_grupos").insert({ chat: bruto, tipo: "destino", ...(nichoW ? { nicho: nichoW } : {}) });
     if (error) voltar(`Não salvou: ${error.message}`, "canais", true);
     voltar("Grupo do WhatsApp adicionado.", "canais");
   }
   const chat = nomeCanal(bruto);
   if (!chat) voltar("Coloque o @ do canal.", "canais", true);
-  const { error } = await db().from("auto_grupos").insert({ chat: `@${chat}`, tipo });
-  if (error) voltar(`Não salvou: ${error.message}`, "canais", true);
+  const nicho = tipo === "destino" ? nichoDo(f) : null;
+  if (tipo === "destino" && !nicho) voltar("Escolha de qual nicho é esse grupo de destino.", "canais", true);
+  const { error } = await db().from("auto_grupos").insert({ chat: `@${chat}`, tipo, ...(nicho ? { nicho } : {}) });
+  if (error) voltar(/nicho/.test(error.message) ? "Rode o arquivo supabase/nichos.sql no Supabase." : `Não salvou: ${error.message}`, "canais", true);
   voltar(`@${chat} adicionado.`, "canais");
 }
 
@@ -156,6 +167,68 @@ export async function removerCanal(f: FormData) {
   await guarda();
   await db().from("auto_grupos").delete().eq("id", txt(f, "id"));
   voltar("Canal removido.", "canais");
+}
+
+/** Muda o nicho de um grupo de destino (pra qual nicho ele posta). */
+export async function definirNichoCanal(f: FormData) {
+  await guarda();
+  const { error } = await db().from("auto_grupos").update({ nicho: nichoDo(f) }).eq("id", txt(f, "id"));
+  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "canais", true);
+  voltar("Nicho do grupo salvo.", "canais");
+}
+
+/** Cria os grupos de destino de todos os nichos (@achou_auto, @achou_tech…) a partir do site. */
+export async function criarDestinosNichos() {
+  await guarda();
+  const { data: atuais, error } = await db().from("auto_grupos").select("id, chat, nicho").eq("tipo", "destino");
+  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "canais", true);
+  let novos = 0;
+  for (const n of NICHOS) {
+    const chat = canalDoNicho(n.id);
+    if (!chat) continue;
+    const ja = (atuais ?? []).find((g) => g.chat.toLowerCase() === chat.toLowerCase());
+    if (ja) {
+      if (!ja.nicho) await db().from("auto_grupos").update({ nicho: n.id }).eq("id", ja.id);
+      continue;
+    }
+    await db().from("auto_grupos").insert({ chat, tipo: "destino", nicho: n.id });
+    novos++;
+  }
+  voltar(
+    `${novos ? `${novos} grupos criados` : "Os grupos já estavam aí"}. Coloque o bot como administrador em cada um pra ele conseguir postar.`,
+    "canais",
+  );
+}
+
+/** Troca o nicho de uma oferta (ela muda de seção e de grupo de destino). */
+export async function mudarNicho(f: FormData) {
+  await guarda();
+  const nicho = nichoDo(f);
+  const { error } = await db().from("auto_ofertas").update({ nicho }).eq("id", txt(f, "id")).neq("status", "enviada");
+  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "fila", true, txt(f, "volta"));
+  const nome = NICHOS.find((n) => n.id === nicho)?.nome ?? "Sem nicho";
+  voltar(`Oferta movida pra ${nome}.`, "fila", false, txt(f, "volta"));
+}
+
+/** Passa o classificador de novo nas ofertas que estão sem nicho. */
+export async function reclassificar(f: FormData) {
+  await guarda();
+  const { data, error } = await db()
+    .from("auto_ofertas")
+    .select("id, texto_final, texto_original")
+    .is("nicho", null)
+    .in("status", ["pendente", "aprovada", "erro"])
+    .limit(500);
+  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "fila", true, txt(f, "volta"));
+  let achou = 0;
+  for (const o of data ?? []) {
+    const nicho = classificar(`${o.texto_final || ""} ${o.texto_original || ""}`);
+    if (!nicho) continue;
+    await db().from("auto_ofertas").update({ nicho }).eq("id", o.id);
+    achou++;
+  }
+  const total = data?.length ?? 0;
+  voltar(total ? `${achou} de ${total} ofertas ganharam nicho. O resto você escolhe na mão.` : "Nenhuma oferta sem nicho.", "fila", false, txt(f, "volta"));
 }
 
 /** meli.la colado na oferta: confere se é da conta de afiliado configurada e troca o link no texto. */
@@ -190,7 +263,9 @@ export async function addOferta(f: FormData) {
   const msg = txt(f, "mensagem");
   const cfg = await lerConfig();
   const r = await processar(msg, [], cfg);
-  if (!r.ok) voltar(`Não entrou: ${r.motivo}.`, "fila", true);
+  if (!r.ok) voltar(`Não entrou: ${r.motivo}.`, "fila", true, txt(f, "volta"));
+  // colou dentro da seção de um nicho: entra nele; senão, o robô descobre pelo nome do produto
+  const nicho = nichoDo(f) ?? classificar(r.titulo);
   await inserirOferta({
     origem: "manual",
     imagem: r.imagem,
@@ -199,8 +274,9 @@ export async function addOferta(f: FormData) {
     link_original: r.linkOriginal,
     link_afiliado: r.linkAfiliado,
     status: !cfg.aprovacao_manual ? "aprovada" : "pendente",
+    nicho,
   });
-  voltar("Oferta adicionada.", "fila");
+  voltar(`Oferta adicionada${nicho ? ` em ${NICHOS.find((n) => n.id === nicho)?.nome}` : " (sem nicho: escolha um)"}.`, "fila", false, txt(f, "volta"));
 }
 
 export async function rodarAgora() {

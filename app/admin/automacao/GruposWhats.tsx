@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addCanal } from "./acoes";
+import { NICHOS } from "@/lib/config";
 
 type Grupo = { id: string; nome: string };
 
@@ -42,9 +43,17 @@ export function GruposWhats({ ligado }: { ligado: boolean }) {
           {grupos.map((g) => (
             <li key={g.id}>
               <span>{g.nome}</span>
-              <form action={addCanal}>
+              <form action={addCanal} className="auto__mover">
                 <input type="hidden" name="chat" value={g.id} />
                 <input type="hidden" name="tipo" value="destino" />
+                <select name="nicho" className="auto__campo" defaultValue="" aria-label={`Nicho do grupo ${g.nome}`}>
+                  <option value="">Escolha o nicho</option>
+                  {NICHOS.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.emoji} {x.nome}
+                    </option>
+                  ))}
+                </select>
                 <button className="adm__btn">Postar aqui</button>
               </form>
             </li>
