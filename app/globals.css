@@ -6354,3 +6354,28 @@ textarea.auto__campo {
 .hubposts .tgpost__foto { height: 118px; }
 .hubposts .tgpost__foto img { max-height: 98px; }
 .hubposts__frente { margin-top: 46px; }
+
+/* /grupos: posts reagem ao mouse — abrem em leque e o card apontado vem pra frente */
+.hubposts__tras,
+.hubposts__frente {
+  transition:
+    rotate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s ease;
+}
+.hubposts .tgpost { transition: border-color 0.4s ease, box-shadow 0.4s ease; }
+.hubposts .tgpost__foto img { transition: scale 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) {
+  .hubposts:hover .hubposts__tras { rotate: -10deg; translate: -34px 8px; opacity: 1; }
+  .hubposts:hover .hubposts__frente { rotate: 5deg; translate: 26px -4px; }
+  .hubposts__tras:hover { z-index: 2; rotate: -2deg !important; scale: 1.05; translate: -10px -10px !important; }
+  .hubposts__frente:hover { rotate: 0deg !important; scale: 1.05; translate: 10px -12px !important; }
+  .hubposts__tras:hover .tgpost,
+  .hubposts__frente:hover .tgpost {
+    border-color: rgba(198, 255, 0, 0.5);
+    box-shadow: 0 44px 90px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(198, 255, 0, 0.25);
+  }
+  .hubposts__tras:hover .tgpost__foto img,
+  .hubposts__frente:hover .tgpost__foto img { scale: 1.08; }
+}
