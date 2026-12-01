@@ -34,6 +34,7 @@ export function GrupoTopo({ nicho }: { nicho?: Nicho }) {
         <Logo size={26} />
       </Link>
       <nav className="nav__links" aria-label="Seções">
+        <Link href="/">Início</Link>
         <Link href="/grupos">Todos os grupos</Link>
         <Link href="/#como-funciona">Como funciona</Link>
         <Link href="/#duvidas">Dúvidas</Link>

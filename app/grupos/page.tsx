@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 
 const cor = (c: string, extra?: Record<string, string | number>) => ({ "--cor": c, ...extra }) as React.CSSProperties;
 const POST_TECH: PostOferta = { chamada: "🎮 PS5 COM DESCONTO DE VERDADE", titulo: "PlayStation 5 Digital", img: "/produtos/ps5-v1.webp", w: 474, h: 660, de: 3999, por: 3199, oficial: true, link: "achou.io/o/p5d8w", fechamento: "🏃 Estoque voando, garanta o seu!", hora: "10:47" };
+const POST_ESPORTES: PostOferta = { chamada: "🥤 WHEY NO MENOR PREÇO DO MÊS", titulo: "Whey protein concentrado 900g", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, de: 189, por: 119, link: "achou.io/o/w9h2y", fechamento: "⚡ Corre que é por tempo limitado!", hora: "10:39" };
 const POST_CASA: PostOferta = { chamada: "🍟 AIR FRYER NO MENOR PREÇO", titulo: "Air fryer 4L", img: "/produtos/casa-airfryer-v1.webp", w: 247, h: 280, de: 499, por: 299, link: "achou.io/o/a4f9r", fechamento: "⏳ O preço pode subir a qualquer momento.", hora: "10:31" };
 
 function NichoMedia({ n }: { n: (typeof NICHOS)[number] }) {
@@ -75,6 +76,9 @@ export default function Grupos() {
             <div className="hubposts" aria-label="Exemplos de posts nos grupos">
               <div className="hubposts__tras">
                 <PostTelegram cabecalho grupo={nichoPorId("casa")} o={POST_CASA} />
+              </div>
+              <div className="hubposts__dir">
+                <PostTelegram cabecalho grupo={nichoPorId("esportes")} o={POST_ESPORTES} />
               </div>
               <div className="hubposts__frente">
                 <PostTelegram cabecalho grupo={nichoPorId("tech")} o={POST_TECH} />

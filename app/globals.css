@@ -6379,3 +6379,32 @@ textarea.auto__campo {
   .hubposts__tras:hover .tgpost__foto img,
   .hubposts__frente:hover .tgpost__foto img { scale: 1.08; }
 }
+
+/* /grupos: três posts (Casa atrás à esquerda, Esportes atrás à direita, Tech na frente) */
+.hubposts__tras { left: -4%; rotate: -7deg; }
+.hubposts__dir {
+  position: absolute;
+  top: 18px;
+  right: -6%;
+  rotate: 7deg;
+  opacity: 0.55;
+  transition:
+    rotate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s ease;
+}
+.hubposts__frente { margin-left: 0; rotate: 1deg; }
+@media (hover: hover) {
+  .hubposts:hover .hubposts__tras { rotate: -12deg; translate: -42px 8px; opacity: 1; }
+  .hubposts:hover .hubposts__dir { rotate: 12deg; translate: 42px 8px; opacity: 1; }
+  .hubposts:hover .hubposts__frente { rotate: 0deg; translate: 0 -6px; }
+  .hubposts__dir:hover { z-index: 2; rotate: 2deg !important; scale: 1.05; translate: 12px -10px !important; }
+  .hubposts__frente:hover { translate: 0 -12px !important; }
+  .hubposts__dir:hover .tgpost {
+    border-color: rgba(198, 255, 0, 0.5);
+    box-shadow: 0 44px 90px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(198, 255, 0, 0.25);
+  }
+  .hubposts__dir:hover .tgpost__foto img { scale: 1.08; }
+}
+@media (max-width: 900px) { .hubposts__dir { display: none; } }
