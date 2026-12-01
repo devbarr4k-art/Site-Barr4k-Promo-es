@@ -6241,3 +6241,7 @@ textarea.auto__campo {
 .btn--nicho { box-shadow: none; }
 .hubchats,
 .hubwin__card { box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9) !important; }
+
+/* home: grupos vêm logo antes do PS5; sem o vão enorme entre os dois */
+.nichos { padding-bottom: clamp(16px, 2.5vw, 36px); }
+.nichos + .drop { margin-top: 0; }
