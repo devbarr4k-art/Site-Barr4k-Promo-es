@@ -6148,3 +6148,6 @@ textarea.auto__campo {
     grid-template-columns: 1fr;
   }
 }
+/* fila: faixa "todos os grupos" com o botão de reclassificar */
+.nsec--todos { --cor: var(--lime); justify-content: space-between; padding: 12px 16px; }
+.nsec--todos .auto__ajuda { flex: 1 1 320px; }

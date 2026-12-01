@@ -7,7 +7,7 @@ import { fotoComMarca, infoDoTexto } from "./imagem";
 import { ehGrupoWhats, postarWhats, whatsLigado } from "./whatsapp";
 import { processar } from "./oferta";
 import { ehLinkML, lerProduto } from "./ml";
-import { canalDoNicho, classificar } from "./nicho";
+import { canalDoNicho, classificar, nichoDoCanal } from "./nicho";
 
 const POR_CANAL = 6; // posts novos processados por canal a cada minuto
 
@@ -35,8 +35,8 @@ export async function capturar(cfg: Config) {
             status: r.ok ? (!cfg.aprovacao_manual ? "aprovada" : "pendente") : "erro",
             motivo: r.ok ? null : r.motivo,
             imagem: r.ok ? r.imagem : null,
-            // nicho pelo nome do produto (cai em "Sem nicho" no painel se não der pra saber)
-            nicho: classificar(r.ok ? r.titulo : p.texto),
+            // nicho pelo nome do produto + texto do post; o canal de origem desempata (nicho padrão dele ou o @)
+            nicho: classificar(r.ok ? r.titulo : "", p.texto, g.nicho ?? nichoDoCanal(g.chat)),
           });
         log.push(`${p.chave}: ${r.ok ? "ok" : r.motivo}`);
       }

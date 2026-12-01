@@ -1,38 +1,227 @@
 // Descobre o nicho (grupo) de uma oferta pelo nome do produto.
-// Palavras sem acento e em minúsculas. Expressões com espaço valem mais (são mais específicas).
-// Nada de palavras genéricas da loja ("mercado livre", "oferta", "cupom"): elas aparecem em todo post.
+//
+// Como funciona:
+//  - o texto vira só letras/números sem acento, separado por espaço;
+//  - palavra curta (até 4 letras) só vale se for a palavra inteira ("moto" não pega "motorola");
+//    palavra maior vale como começo de palavra ("pneu" pega "pneus");
+//  - expressão com espaço vale 2 pontos, palavra solta 1, padrão (regex) 3;
+//  - empate ou nada encontrado: vale a dica do canal de origem (nicho padrão do canal ou o @ dele).
+// Nada de palavras genéricas de loja ("mercado livre", "oferta", "cupom"): elas aparecem em todo post.
 import { NICHOS } from "@/lib/config";
 
 const PALAVRAS: Record<string, string[]> = {
-  legos: ["lego", "blocos de montar", "minifigura", "building blocks"],
-  perfumes: ["perfume", "eau de parfum", "eau de toilette", "parfum", "colonia", "body splash", "fragrancia"],
-  livros: ["livro", "box livros", "box de livros", "kindle", "manga", "hq ", "quadrinho", "romance", "biografia"],
-  pets: ["racao", "pet ", "cachorro", "caes", "gato", "petisco", "areia sanitaria", "coleira", "arranhador", "aquario", "comedouro"],
-  infantil: ["brinquedo", "bebe", "infantil", "fralda", "mamadeira", "chupeta", "boneca", "pelucia", "berco", "carrinho de bebe", "enxoval", "crianca", "kids", "mordedor"],
-  ferramentas: ["furadeira", "parafusadeira", "serra ", "ferramenta", "chave de fenda", "alicate", "martelo", "trena", "esmerilhadeira", "lixadeira", "compressor", "solda", "broca", "makita", "dewalt", "vonder", "tramontina pro"],
-  aventura: ["camping", "barraca", "saco de dormir", "trilha", "lanterna", "canivete", "pesca", "vara de pesca", "outdoor", "cooler", "fogareiro", "rede de descanso"],
-  viagens: ["mala de viagem", "mala ", "bagagem", "viagem", "necessaire", "travesseiro de pescoco", "adaptador de tomada", "organizador de mala", "cadeado de mala"],
-  beleza: ["maquiagem", "batom", "rimel", "skincare", "serum", "hidratante", "protetor solar", "shampoo", "condicionador", "mascara capilar", "secador", "chapinha", "prancha", "escova rotativa", "barbeador", "depilador", "esmalte", "creme facial", "base liquida"],
-  modafeminina: ["vestido", "blusa feminina", "saia", "cropped", "bolsa feminina", "sandalia", "salto", "sutia", "calcinha", "biquini", "feminino", "feminina"],
-  modamasculina: ["camisa masculina", "camiseta masculina", "bermuda", "cueca", "camisa polo", "jaqueta masculina", "masculino", "masculina"],
-  auto: ["pneu", "aro 1", "roda ", "carro", "automotiv", "veicul", "multimidia", "farol", "retrovisor", "para-choque", "oleo de motor", "calota", "tapete automotivo", "capa de banco", "suporte veicular", "cera automotiva", "moto", "capacete"],
-  esportes: ["tenis de corrida", "tenis ", "academia", "whey", "suplemento", "creatina", "pre-treino", "halter", "anilha", "bicicleta", "bike", "fitness", "futebol", "chuteira", "bola de", "corrida", "esteira", "yoga", "musculacao", "crossfit", "proteina", "legging"],
-  tech: ["celular", "smartphone", "iphone", "galaxy", "xiaomi", "redmi", "motorola", "notebook", "laptop", "fone", "headset", "earbuds", "monitor", "teclado", "mouse", "ssd", "memoria ram", "placa de video", "processador", "tablet", "ipad", "smartwatch", "relogio inteligente", "carregador", "power bank", "console", "playstation", "ps5", "xbox", "nintendo", "alexa", "echo dot", "smart tv", "televisao", " tv ", "roteador", "webcam", "camera", "drone", "gamer", "caixa de som", "jbl"],
-  casa: ["geladeira", "refrigerador", "fogao", "micro-ondas", "microondas", "air fryer", "airfryer", "fritadeira", "liquidificador", "batedeira", "cafeteira", "panela", "sofa", "cama ", "colchao", "travesseiro", "guarda-roupa", "armario", "mesa ", "cadeira", "luminaria", "cortina", "tapete", "ventilador", "ar condicionado", "ar-condicionado", "aspirador", "lava e seca", "maquina de lavar", "lavadora", "purificador", "jogo de cama", "toalha", "decoracao", "organizador", "ferro de passar", "panificadora"],
-  mercado: ["cerveja", "vinho", "whisky", "vodka", "refrigerante", "energetico", "agua mineral", "cafe ", "cafe em", "capsula", "arroz", "feijao", "azeite", "leite", "achocolatado", "biscoito", "chocolate", "sabao", "detergente", "amaciante", "papel higienico", "desinfetante", "alvejante", "multiuso", "kit limpeza", "fardo", "pack com", "caixa com"],
+  tech: [
+    // computador e peças
+    "computador", "pc gamer", "notebook", "laptop", "macbook", "chromebook", "desktop", "all in one",
+    "fonte", "fonte atx", "80 plus", "gabinete", "placa mae", "placa de video", "placa video", "processador",
+    "ryzen", "intel core", "core i3", "core i5", "core i7", "core i9", "athlon", "pentium", "celeron",
+    "geforce", "radeon", "rtx", "gtx", "rx", "nvidia", "memoria ram", "memoria", "ddr3", "ddr4", "ddr5",
+    "ssd", "nvme", "m2", "hd externo", "hd interno", "hdd", "pendrive", "pen drive", "cartao de memoria", "microsd",
+    "water cooler", "air cooler", "cooler", "pasta termica", "ventoinha", "fan", "rgb",
+    "monitor", "teclado", "mouse", "mousepad", "mouse pad", "webcam", "microfone", "headset", "gamer",
+    "impressora", "multifuncional", "cartucho", "toner", "scanner", "nobreak", "estabilizador", "filtro de linha",
+    "roteador", "repetidor", "mesh", "wifi", "wi fi", "modem", "switch de rede", "cabo de rede", "hub usb",
+    "adaptador usb", "cabo usb", "cabo hdmi", "hdmi", "displayport", "usb c", "type c", "dock", "kvm",
+    // celular e tablet
+    "celular", "smartphone", "iphone", "galaxy", "xiaomi", "redmi", "poco", "motorola", "moto g", "moto e",
+    "edge", "realme", "oneplus", "asus zenfone", "tablet", "ipad", "kindle", "carregador", "power bank",
+    "powerbank", "capinha", "pelicula", "suporte celular",
+    // áudio, vídeo e casa conectada
+    "fone", "fone de ouvido", "earbuds", "airpods", "headphone", "caixa de som", "caixa bluetooth", "soundbar",
+    "jbl", "bluetooth", "smart tv", "televisao", "tv", "projetor", "chromecast", "fire tv", "tv box", "roku",
+    "alexa", "echo dot", "echo show", "google nest", "smart plug", "tomada inteligente", "lampada inteligente",
+    "camera de seguranca", "camera ip", "camera wifi", "camera", "gopro", "drone", "smartwatch", "relogio inteligente",
+    "smartband", "mi band", "apple watch", "galaxy watch",
+    // games
+    "console", "playstation", "ps5", "ps4", "xbox", "nintendo", "switch oled", "joystick", "controle sem fio",
+    "controle ps5", "controle xbox", "dualsense", "jogo ps5", "jogo xbox", "steam deck", "cadeira gamer",
+  ],
+  casa: [
+    "geladeira", "refrigerador", "freezer", "frigobar", "fogao", "cooktop", "forno eletrico", "micro ondas",
+    "microondas", "air fryer", "airfryer", "fritadeira", "liquidificador", "batedeira", "mixer", "processador de alimentos",
+    "cafeteira", "chaleira", "sanduicheira", "grill", "panela", "jogo de panelas", "frigideira", "panela de pressao",
+    "panela eletrica", "torradeira", "espremedor", "purificador", "bebedouro", "lava loucas", "lava e seca",
+    "maquina de lavar", "lavadora", "secadora", "tanquinho", "ferro de passar", "vaporizador", "aspirador",
+    "robo aspirador", "mop", "ventilador", "ar condicionado", "climatizador", "aquecedor", "umidificador",
+    "sofa", "poltrona", "cama", "box", "colchao", "travesseiro", "guarda roupa", "armario", "comoda", "rack",
+    "painel para tv", "estante", "mesa", "cadeira", "escrivaninha", "luminaria", "lustre", "lampada", "cortina",
+    "persiana", "tapete", "edredom", "jogo de cama", "lencol", "toalha", "cobertor", "manta", "almofada",
+    "decoracao", "organizador", "pote", "potes", "talheres", "pratos", "copos", "jogo de jantar", "faqueiro",
+    "garrafa termica", "lixeira", "varal", "tabua", "escorredor", "utensilios", "panificadora",
+  ],
+  mercado: [
+    "cerveja", "chopp", "vinho", "espumante", "whisky", "vodka", "gin", "cachaca", "licor", "refrigerante",
+    "energetico", "agua mineral", "agua com gas", "suco", "cafe", "capsula", "capsulas", "nescafe", "dolce gusto",
+    "nespresso", "arroz", "feijao", "macarrao", "azeite", "oleo de soja", "leite", "leite em po", "achocolatado",
+    "nescau", "biscoito", "bolacha", "chocolate", "bombom", "sabao", "sabao em po", "lava roupas", "detergente",
+    "amaciante", "papel higienico", "papel toalha", "desinfetante", "agua sanitaria", "alvejante", "multiuso",
+    "limpador", "esponja", "saco de lixo", "kit limpeza", "fardo", "atacado",
+    "sabonete", "creme dental", "pasta de dente", "escova de dente", "enxaguante", "desodorante", "absorvente",
+    "acucar", "sal", "tempero", "molho", "atum", "sardinha", "granola", "aveia", "cha",
+  ],
+  auto: [
+    "pneu", "pneus", "aro", "roda", "rodas", "calota", "carro", "automotivo", "automotiva", "veicular", "veiculo",
+    "multimidia", "central multimidia", "som automotivo", "auto falante", "alto falante", "modulo", "subwoofer",
+    "farol", "lampada led", "kit xenon", "retrovisor", "para choque", "parachoque", "oleo de motor", "oleo motor",
+    "lubrificante", "filtro de oleo", "bateria automotiva", "bateria de carro", "auxiliar de partida", "jump starter",
+    "macaco hidraulico", "compressor de ar", "calibrador", "tapete automotivo", "capa de banco", "capa para carro",
+    "suporte veicular", "carregador veicular", "camera de re", "sensor de estacionamento", "dashcam", "dash cam",
+    "rastreador", "cera automotiva", "polidor", "politriz", "lava jato", "lavadora de alta pressao", "wap",
+    "shampoo automotivo", "aspirador automotivo", "palheta", "limpador de parabrisa", "moto", "motocicleta",
+    "capacete", "bau moto", "carplay", "android auto",
+  ],
+  esportes: [
+    "tenis", "tenis de corrida", "chuteira", "academia", "whey", "whey protein", "suplemento", "creatina",
+    "pre treino", "bcaa", "glutamina", "termogenico", "proteina", "barra de proteina", "halter", "halteres",
+    "anilha", "anilhas", "barra olimpica", "kettlebell", "elastico", "faixa elastica", "colchonete", "tapete de yoga",
+    "yoga", "pilates", "bicicleta", "bike", "ergometrica", "esteira", "transport", "spinning", "fitness", "futebol",
+    "bola", "camisa de time", "corrida", "running", "musculacao", "crossfit", "luva de boxe", "boxe", "legging",
+    "top fitness", "dry fit", "squeeze", "coqueteleira", "natacao", "oculos de natacao", "skate", "patins",
+  ],
+  pets: [
+    "racao", "pet", "pets", "cachorro", "caes", "cao", "gato", "gatos", "felino", "canino", "petisco", "sache",
+    "areia sanitaria", "areia para gato", "tapete higienico", "coleira", "peitoral", "guia", "arranhador",
+    "aquario", "comedouro", "bebedouro pet", "caminha pet", "casinha", "antipulgas", "vermifugo", "bravecto",
+    "nexgard", "simparic", "golden", "premier pet", "royal canin", "whiskas", "pedigree", "friskies",
+  ],
+  ferramentas: [
+    "furadeira", "parafusadeira", "serra", "serra circular", "serra tico tico", "ferramenta", "ferramentas",
+    "chave de fenda", "jogo de chaves", "kit ferramentas", "maleta de ferramentas", "alicate", "martelo", "trena",
+    "nivel a laser", "esmerilhadeira", "lixadeira", "tupia", "plaina", "compressor", "solda", "inversora",
+    "broca", "brocas", "soquete", "catraca", "torquimetro", "makita", "dewalt", "bosch", "black decker",
+    "vonder", "stanley", "tramontina pro", "mondial ferramentas", "escada", "multimetro", "morsa", "bancada",
+  ],
+  infantil: [
+    "brinquedo", "brinquedos", "bebe", "bebes", "infantil", "fralda", "fraldas", "lenco umedecido", "mamadeira",
+    "chupeta", "boneca", "boneco", "pelucia", "berco", "carrinho de bebe", "bebe conforto", "cadeirinha",
+    "enxoval", "crianca", "criancas", "kids", "mordedor", "andador", "banheira", "babá eletronica", "baba eletronica",
+    "hot wheels", "barbie", "fisher price", "massinha", "quebra cabeca", "jogo de tabuleiro", "patinete infantil",
+  ],
+  aventura: [
+    "camping", "barraca", "saco de dormir", "trilha", "lanterna", "lanterna tatica", "canivete", "faca tatica",
+    "pesca", "vara de pesca", "molinete", "carretilha", "isca", "outdoor", "cooler", "caixa termica", "fogareiro",
+    "rede de descanso", "mochila de trilha", "mochila cargueira", "cantil", "bussola", "binoculo", "acampamento",
+  ],
+  viagens: [
+    "mala", "mala de viagem", "malas", "bagagem", "mala de bordo", "viagem", "necessaire", "travesseiro de pescoco",
+    "adaptador de tomada", "adaptador universal", "organizador de mala", "cadeado de mala", "balanca de mala",
+    "porta passaporte", "mochila de viagem", "kit viagem",
+  ],
+  perfumes: [
+    "perfume", "perfumes", "eau de parfum", "eau de toilette", "parfum", "colonia", "body splash", "fragrancia",
+    "edp", "edt", "decant", "malbec", "lattafa", "carolina herrera", "dior", "chanel", "boticario", "natura",
+  ],
+  livros: [
+    "livro", "livros", "box livros", "box de livros", "box", "ebook", "manga", "hq", "quadrinho", "quadrinhos",
+    "romance", "biografia", "edicao", "volume", "capa dura", "colecao", "autoajuda", "editora",
+  ],
+  beleza: [
+    "maquiagem", "batom", "rimel", "mascara de cilios", "skincare", "serum", "hidratante", "protetor solar",
+    "shampoo", "condicionador", "mascara capilar", "leave in", "oleo capilar", "secador", "secador de cabelo",
+    "chapinha", "prancha", "babyliss", "escova rotativa", "escova secadora", "barbeador", "aparador", "depilador",
+    "esmalte", "creme facial", "base", "corretivo", "po compacto", "paleta de sombras", "delineador", "sabonete facial",
+    "vitamina c", "acido hialuronico", "retinol", "cerave", "la roche posay", "loreal", "nivea", "neutrogena",
+  ],
+  modafeminina: [
+    "vestido", "blusa feminina", "saia", "cropped", "bolsa feminina", "bolsa", "sandalia feminina", "salto",
+    "rasteirinha", "sutia", "calcinha", "biquini", "maio", "feminino", "feminina", "body feminino", "macacao feminino",
+    "lingerie", "pijama feminino", "calca feminina", "jaqueta feminina", "tenis feminino",
+  ],
+  modamasculina: [
+    "camisa masculina", "camiseta masculina", "camiseta", "bermuda", "cueca", "cuecas", "camisa polo", "polo",
+    "jaqueta masculina", "masculino", "masculina", "calca jeans masculina", "calca masculina", "moletom masculino",
+    "tenis masculino", "sapato masculino", "relogio masculino", "carteira masculina", "cinto masculino",
+  ],
+  legos: ["lego", "legos", "blocos de montar", "minifigura", "minifiguras", "building blocks", "kit de montar"],
 };
 
-const norm = (s: string) => ` ${s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()} `;
+// padrões fortes (valem 3): números e códigos que entregam o nicho
+const PADROES: Record<string, RegExp[]> = {
+  tech: [
+    /\b\d{3,4}\s?w\b.*\b80\s?plus\b|\b80\s?plus\b/, // fonte 500w 80 plus
+    /\b(rtx|gtx|rx)\s?\d{3,4}\b/,
+    /\bi[3579][\s-]?\d{4,5}\w*\b/, // i5-12400f
+    /\bryzen\s?[3579]\b/,
+    /\bddr[345]\b/,
+    /\b\d+\s?(gb|tb)\b/,
+    /\b\d{2,3}\s?(hz|polegadas|pol)\b/,
+    /\b(am4|am5|lga\s?\d{4})\b/,
+    /\b(usb|hdmi|bluetooth)\b/,
+  ],
+  auto: [/\baro\s?1[2-9]\b/, /\b\d{3}\s?\/\s?\d{2}\s?r\s?\d{2}\b/], // aro 15, 205/55 r16
+  mercado: [/\b\d+\s?(ml|l|litros)\b.*\b(pack|caixa|fardo|unidades|un)\b|\b(pack|caixa|fardo)\b.*\b\d+\s?(ml|l|un|unidades)\b/, /\b\d+\s?x\s?\d+\s?(ml|g)\b/],
+  esportes: [/\b\d{3,4}\s?g\b.*\b(whey|creatina|proteina)\b|\b(whey|creatina)\b/],
+  perfumes: [/\b\d{2,3}\s?ml\b.*\b(parfum|toilette|edp|edt|perfume)\b/],
+};
 
-/** Id do nicho com mais palavras batendo; null quando não dá pra saber (fica em "Sem nicho" no painel). */
-export function classificar(texto: string): string | null {
-  const t = norm(texto);
-  let melhor: string | null = null;
-  let pontos = 0;
+// @ do canal de origem → nicho (quando o canal é de um assunto só)
+const CANAIS: Record<string, string[]> = {
+  tech: ["tech", "tec", "game", "gamer", "hardware", "informatica", "pc", "celular", "eletronico", "pichau", "kabum", "terabyte"],
+  casa: ["casa", "lar", "cozinha", "decor", "moveis", "eletro"],
+  mercado: ["mercado", "super", "atacado", "bebida"],
+  auto: ["auto", "carro", "moto", "veicul"],
+  esportes: ["esporte", "fit", "academia", "suplemento", "bike"],
+  pets: ["pet", "cachorro", "gato"],
+  ferramentas: ["ferrament", "obra"],
+  infantil: ["infantil", "bebe", "kids", "brinquedo"],
+  aventura: ["aventura", "camping", "pesca", "outdoor"],
+  viagens: ["viage", "viaja", "mala", "milhas"],
+  perfumes: ["perfum"],
+  livros: ["livro", "leitura", "kindle"],
+  beleza: ["beleza", "make", "skin", "cosmet"],
+  modafeminina: ["moda", "fem", "look"],
+  modamasculina: ["masc"],
+  legos: ["lego"],
+};
+
+const limpar = (s: string) =>
+  ` ${s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()} `;
+
+// palavra curta = palavra inteira; maior = começo de palavra
+const bate = (t: string, w: string) => (w.replace(/ /g, "").length <= 4 ? t.includes(` ${w} `) : t.includes(` ${w}`));
+
+function pontuar(texto: string) {
+  const t = limpar(texto);
+  const pontos: Record<string, number> = {};
   for (const [id, lista] of Object.entries(PALAVRAS)) {
-    const p = lista.reduce((s, w) => s + (t.includes(w) ? (w.trim().includes(" ") ? 2 : 1) : 0), 0);
-    if (p > pontos) {
-      pontos = p;
+    let p = 0;
+    for (const w of lista) if (bate(t, w)) p += w.includes(" ") ? 2 : 1;
+    for (const re of PADROES[id] ?? []) if (re.test(t)) p += 3;
+    if (p) pontos[id] = p;
+  }
+  return pontos;
+}
+
+/** Nicho que o @ do canal indica (ex.: @techdealsbra → tech). */
+export function nichoDoCanal(chat: string | null | undefined): string | null {
+  if (!chat) return null;
+  const h = chat.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const [id, partes] of Object.entries(CANAIS)) if (partes.some((p) => h.includes(p))) return id;
+  return null;
+}
+
+/**
+ * Id do nicho da oferta. `titulo` é o nome do produto (o que mais vale), `extra` o texto do post,
+ * `dica` o nicho do canal de origem (desempata e cobre quando nada bate). null = "Sem nicho".
+ */
+export function classificar(titulo: string, extra = "", dica: string | null = null): string | null {
+  const pTitulo = pontuar(titulo);
+  const pExtra = extra ? pontuar(extra) : {};
+  const total: Record<string, number> = {};
+  for (const id of new Set([...Object.keys(pTitulo), ...Object.keys(pExtra)])) {
+    total[id] = (pTitulo[id] ?? 0) * 2 + (pExtra[id] ?? 0);
+  }
+  if (dica && nichoValido(dica)) total[dica] = (total[dica] ?? 0) + 1.5;
+  let melhor: string | null = null;
+  let max = 0;
+  for (const [id, p] of Object.entries(total)) {
+    if (p > max) {
+      max = p;
       melhor = id;
     }
   }
@@ -47,3 +236,6 @@ export const canalDoNicho = (id: string) => {
   const user = n?.href.match(/t\.me\/([\w]+)/)?.[1];
   return user ? `@${user}` : null;
 };
+
+/** Nome do produto dentro da legenda pronta ("🔥 *Nome*"). */
+export const tituloDaLegenda = (texto: string) => texto.match(/🔥\s*\*([^*\n]+)\*/)?.[1] ?? "";

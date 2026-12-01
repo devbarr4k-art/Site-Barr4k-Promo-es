@@ -8,7 +8,7 @@ import { capturar, disparar } from "@/lib/automacao/ciclo";
 import { lerParamsAfiliado } from "@/lib/automacao/ml";
 import { nomeCanal } from "@/lib/automacao/telegram";
 import { processar, TEMPLATE_PADRAO } from "@/lib/automacao/oferta";
-import { canalDoNicho, classificar, nichoValido } from "@/lib/automacao/nicho";
+import { canalDoNicho, classificar, nichoDoCanal, nichoValido, tituloDaLegenda } from "@/lib/automacao/nicho";
 import { NICHOS } from "@/lib/config";
 
 /** nicho vindo do formulário: id válido ou null ("sem nicho") */
@@ -210,25 +210,37 @@ export async function mudarNicho(f: FormData) {
   voltar(`Oferta movida pra ${nome}.`, "fila", false, txt(f, "volta"));
 }
 
-/** Passa o classificador de novo nas ofertas que estão sem nicho. */
+/** Passa o classificador de novo: nas ofertas sem nicho, ou (todas=1) em toda a fila que ainda não saiu. */
 export async function reclassificar(f: FormData) {
   await guarda();
-  const { data, error } = await db()
-    .from("auto_ofertas")
-    .select("id, texto_final, texto_original")
-    .is("nicho", null)
-    .in("status", ["pendente", "aprovada", "erro"])
-    .limit(500);
+  const todas = txt(f, "todas") === "1";
+  let q = db().from("auto_ofertas").select("id, texto_final, texto_original, origem, nicho").in("status", ["pendente", "aprovada", "erro"]).limit(1000);
+  if (!todas) q = q.is("nicho", null);
+  const { data, error } = await q;
   if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "fila", true, txt(f, "volta"));
-  let achou = 0;
+  // nicho padrão de cada canal de origem
+  const { data: origens } = await db().from("auto_grupos").select("chat, nicho").eq("tipo", "origem");
+  const dica = (origem: string | null) => {
+    if (!origem) return null;
+    const g = (origens ?? []).find((x) => x.chat === origem);
+    return g?.nicho ?? nichoDoCanal(origem);
+  };
+  let mudou = 0;
   for (const o of data ?? []) {
-    const nicho = classificar(`${o.texto_final || ""} ${o.texto_original || ""}`);
-    if (!nicho) continue;
+    const nicho = classificar(tituloDaLegenda(o.texto_final || ""), o.texto_original || "", dica(o.origem));
+    if (!nicho || nicho === o.nicho) continue;
     await db().from("auto_ofertas").update({ nicho }).eq("id", o.id);
-    achou++;
+    mudou++;
   }
   const total = data?.length ?? 0;
-  voltar(total ? `${achou} de ${total} ofertas ganharam nicho. O resto você escolhe na mão.` : "Nenhuma oferta sem nicho.", "fila", false, txt(f, "volta"));
+  voltar(
+    total
+      ? `${mudou} de ${total} ofertas ${todas ? "mudaram de grupo" : "ganharam nicho"}.${todas ? "" : " O resto você escolhe na mão."}`
+      : "Nenhuma oferta pra classificar.",
+    "fila",
+    false,
+    txt(f, "volta"),
+  );
 }
 
 /** meli.la colado na oferta: confere se é da conta de afiliado configurada e troca o link no texto. */
@@ -265,7 +277,7 @@ export async function addOferta(f: FormData) {
   const r = await processar(msg, [], cfg);
   if (!r.ok) voltar(`Não entrou: ${r.motivo}.`, "fila", true, txt(f, "volta"));
   // colou dentro da seção de um nicho: entra nele; senão, o robô descobre pelo nome do produto
-  const nicho = nichoDo(f) ?? classificar(r.titulo);
+  const nicho = nichoDo(f) ?? classificar(r.titulo, msg);
   await inserirOferta({
     origem: "manual",
     imagem: r.imagem,

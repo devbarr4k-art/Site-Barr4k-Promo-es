@@ -286,6 +286,19 @@ function BarraGrupos({ n, s, naFila, destinos }: { n: string; s: string; naFila:
   );
 }
 
+/** Refaz o nicho de toda a fila que ainda não saiu (pendentes, aprovadas e com erro). */
+function Reclassificar({ volta }: { volta: string }) {
+  return (
+    <form action={reclassificar}>
+      <input type="hidden" name="volta" value={volta} />
+      <input type="hidden" name="todas" value="1" />
+      <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Reclassificando…">
+        Reclassificar toda a fila
+      </BotaoEnviar>
+    </form>
+  );
+}
+
 function Fila({
   s,
   pagina,
@@ -356,15 +369,19 @@ function Fila({
           </div>
           <form action={reclassificar}>
             <input type="hidden" name="volta" value={volta} />
-            <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Classificando…">
-              Classificar de novo
+            <BotaoEnviar className="adm__btn" carregando="Classificando…">
+              Classificar as sem nicho
             </BotaoEnviar>
           </form>
+          <Reclassificar volta={volta} />
         </header>
       ) : (
-        <p className="auto__ajuda">
-          Todas as ofertas, de todos os grupos. Clique num grupo acima pra ver só a seção dele. Cada oferta sai só no grupo do nicho dela.
-        </p>
+        <div className="nsec nsec--todos">
+          <p className="auto__ajuda">
+            Todas as ofertas, de todos os grupos. Clique num grupo acima pra ver só a seção dele. Cada oferta sai só no grupo do nicho dela.
+          </p>
+          <Reclassificar volta={volta} />
+        </div>
       )}
 
       <details className="auto__nova">
@@ -522,10 +539,10 @@ function NomeCanal({ c }: { c: Canal }) {
   );
 }
 
-function OpcoesNicho() {
+function OpcoesNicho({ vazio = "Sem nicho (não recebe nada)" }: { vazio?: string }) {
   return (
     <>
-      <option value="">Sem nicho (não recebe nada)</option>
+      <option value="">{vazio}</option>
       {NICHOS.map((x) => (
         <option key={x.id} value={x.id}>
           {x.emoji} {x.nome}
@@ -638,7 +655,8 @@ function Canais({ origens, destinos, whats }: { origens: Canal[]; destinos: Cana
         <h2>Canais monitorados</h2>
         <p className="auto__ajuda">
           Canais públicos de promoção. O robô lê os posts novos a cada minuto, pega os que têm link do Mercado Livre e descobre o nicho pelo nome do
-          produto.
+          produto. Se o canal é de um assunto só (ex.: um canal de tech), escolha o nicho padrão dele: ele desempata e cobre quando o nome não diz
+          nada.
         </p>
         {origens.length === 0 ? (
           <p className="auto__vazio">Nenhum ainda.</p>
@@ -647,6 +665,15 @@ function Canais({ origens, destinos, whats }: { origens: Canal[]; destinos: Cana
             {origens.map((c) => (
               <li key={c.id}>
                 <NomeCanal c={c} />
+                <form action={definirNichoCanal} className="auto__mover">
+                  <input type="hidden" name="id" value={c.id} />
+                  <select name="nicho" defaultValue={c.nicho ?? ""} className="auto__campo" aria-label={`Nicho padrão de ${c.chat}`}>
+                    <OpcoesNicho vazio="Sem padrão (pelo nome do produto)" />
+                  </select>
+                  <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Salvando…">
+                    Salvar
+                  </BotaoEnviar>
+                </form>
                 <Remover c={c} />
               </li>
             ))}
