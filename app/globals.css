@@ -6408,3 +6408,7 @@ textarea.auto__campo {
   .hubposts__dir:hover .tgpost__foto img { scale: 1.08; }
 }
 @media (max-width: 900px) { .hubposts__dir { display: none; } }
+
+/* os três chats do mesmo tamanho (sem o zoom herdado da comparação antiga) */
+.nchats { align-items: stretch; }
+.nchats .chat--achou { scale: 1; }
