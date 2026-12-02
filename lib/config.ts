@@ -26,15 +26,28 @@ export type Oferta = {
 // Grupos por segmento. A cor é o sotaque de cada um (a marca segue sendo o lima).
 // Os que têm `hero` ganham landing page própria em /grupos/<id>.
 // Link de convite do grupo do WhatsApp de cada nicho (chat.whatsapp.com/…).
-// Vazio = o botão da landing vai direto pro Telegram. Preenchido = abre a escolha WhatsApp ou Telegram.
+// O botão da landing sempre abre a escolha WhatsApp ou Telegram. Vazio = a opção WhatsApp leva pra
+// comunidade geral da ACHOU (LINKS.whatsapp) até o grupo do nicho existir.
 export const WHATS_NICHO: Record<string, string> = {
   auto: "",
   esportes: "",
   games: "",
   casa: "",
   mercado: "",
+  tech: "",
+  pets: "",
+  ferramentas: "",
+  infantil: "",
+  aventura: "",
+  viagens: "",
+  perfumes: "",
+  livros: "",
+  beleza: "",
+  modafeminina: "",
+  modamasculina: "",
+  legos: "",
 };
-export const whatsDoNicho = (n: Pick<Nicho, "id">) => WHATS_NICHO[n.id] || undefined;
+export const whatsDoNicho = (n: Pick<Nicho, "id">) => WHATS_NICHO[n.id] || LINKS.whatsapp;
 
 export type Nicho = {
   id: string;
@@ -540,10 +553,8 @@ export const NICHOS: Nicho[] = [
   },
 ];
 
-// Só esses 5 têm página própria. Os outros vão direto pro Telegram
-// (o texto de landing deles fica guardado no "hero", desligado).
-export const COM_LANDING = ["auto", "esportes", "games", "casa", "mercado"];
-export const temLanding = (n: Pick<Nicho, "id" | "hero">) => !!n.hero && COM_LANDING.includes(n.id);
+// Todo nicho com "hero" tem página própria (/grupos/<id>). Sem foto, a landing usa o emoji (ico).
+export const temLanding = (n: Pick<Nicho, "id" | "hero">) => !!n.hero;
 export const NICHOS_LANDING = NICHOS.filter(temLanding);
 // Foto de perfil oficial do grupo no Telegram (quadrado lima com a seta).
 export const perfilDoNicho = (n: Pick<Nicho, "id">) => `/grupos/perfil/${n.id}.webp`;

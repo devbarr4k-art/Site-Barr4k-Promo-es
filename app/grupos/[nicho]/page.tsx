@@ -7,6 +7,7 @@ import { Check, Cross } from "@/components/Icons";
 import { Vitrine3D } from "@/components/Vitrine3D";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { CarrosselGrupos } from "@/components/CarrosselGrupos";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
 
@@ -32,7 +33,8 @@ export default async function Landing({ params }: Props) {
   const seg = n.nome.replace("ACHOU ", "");
   const destaque = h.vitrine[0];
   const i = NICHOS_LANDING.findIndex((x) => x.id === n.id);
-  const outros = [1, 2, 3, 4].map((k) => NICHOS_LANDING[(i + k) % NICHOS_LANDING.length]);
+  // todos os outros grupos, começando pelo seguinte a este
+  const outros = NICHOS_LANDING.map((_, k) => NICHOS_LANDING[(i + 1 + k) % NICHOS_LANDING.length]).filter((o) => o.id !== n.id);
 
   // o grupo bagunçado: o mesmo produto mais caro, link quebrado e spam no meio
   const spam = [
@@ -310,7 +312,7 @@ export default async function Landing({ params }: Props) {
           </div>
           <div className="landsec__in land__outros">
             <span className="land__tag">Conheça também</span>
-            <div className="hub__feat">
+            <CarrosselGrupos rotulo="Outros grupos da ACHOU">
               {outros.map((o) => {
                 const segO = o.nome.replace(/^ACHOU\s+/i, "");
                 return (
@@ -338,7 +340,7 @@ export default async function Landing({ params }: Props) {
                   </Link>
                 );
               })}
-            </div>
+            </CarrosselGrupos>
           </div>
         </section>
       </main>
