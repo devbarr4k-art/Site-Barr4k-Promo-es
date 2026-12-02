@@ -5,10 +5,14 @@ import { notFound } from "next/navigation";
 import { Bolt } from "@/components/Logo";
 import { Check, Cross } from "@/components/Icons";
 import { Vitrine3D } from "@/components/Vitrine3D";
+import { PostsNicho } from "@/components/PostsNicho";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
+
+// landings que já trocaram a vitrine 3D pelo leque de posts do canal
+const POSTS_NO_HERO = ["auto"];
 
 type Props = { params: Promise<{ nicho: string }> };
 
@@ -107,7 +111,7 @@ export default async function Landing({ params }: Props) {
               </div>
             </div>
             <div className="land__arte">
-              <Vitrine3D nicho={n} />
+              {POSTS_NO_HERO.includes(n.id) ? <PostsNicho nicho={n} /> : <Vitrine3D nicho={n} />}
             </div>
           </div>
         </section>

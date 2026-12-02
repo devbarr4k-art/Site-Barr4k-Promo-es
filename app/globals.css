@@ -6875,3 +6875,6 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .gmarq { overflow-x: auto; }
   .gmarq__track { animation: none; }
 }
+
+/* landing: leque de posts do canal no lugar da vitrine 3D (ocupa a coluna toda pra abrir o leque) */
+.land__arte .hubposts--land { width: 100%; max-width: 560px; justify-self: center; margin-inline: auto; }
