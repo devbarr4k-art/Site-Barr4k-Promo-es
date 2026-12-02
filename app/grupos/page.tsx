@@ -5,6 +5,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { NICHOS, nichoPorId, temLanding } from "@/lib/config";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
+import { Leque } from "@/components/Leque";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -61,17 +62,11 @@ export default function Grupos() {
             </div>
 
             {/* como a oferta chega no grupo: dois posts de verdade, um de cada grupo */}
-            <div className="hubposts" aria-label="Exemplos de posts nos grupos">
-              <div className="hubposts__tras">
-                <PostTelegram cabecalho grupo={nichoPorId("casa")} o={POST_CASA} />
-              </div>
-              <div className="hubposts__dir">
-                <PostTelegram cabecalho grupo={nichoPorId("esportes")} o={POST_ESPORTES} />
-              </div>
-              <div className="hubposts__frente">
-                <PostTelegram cabecalho grupo={nichoPorId("games")} o={POST_TECH} />
-              </div>
-            </div>
+            <Leque label="Exemplos de posts nos grupos">
+              <PostTelegram cabecalho grupo={nichoPorId("games")} o={POST_TECH} />
+              <PostTelegram cabecalho grupo={nichoPorId("casa")} o={POST_CASA} />
+              <PostTelegram cabecalho grupo={nichoPorId("esportes")} o={POST_ESPORTES} />
+            </Leque>
           </div>
         </section>
 

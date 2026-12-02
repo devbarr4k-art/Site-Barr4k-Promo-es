@@ -6934,3 +6934,17 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .hubposts__dir { top: 14px; right: 0; left: auto; rotate: 8deg; }
   .hubposts__frente { position: absolute; z-index: 1; top: 44px; left: 50%; margin: 0; translate: -50% 0; rotate: 1deg; }
 }
+
+/* celular: tocar num post de trás traz ele pra frente, deslizando */
+@media (max-width: 900px) {
+  .hubposts__tras, .hubposts__dir, .hubposts__frente {
+    position: absolute; right: auto;
+    transition: left 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+      translate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), rotate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.4s ease, scale 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .hubposts__tras { top: 0; left: 0; translate: 0 0; rotate: -8deg; z-index: 0; cursor: pointer; }
+  .hubposts__dir { top: 14px; left: 100%; translate: -100% 0; rotate: 8deg; z-index: 0; cursor: pointer; }
+  .hubposts__frente { top: 44px; left: 50%; translate: -50% 0; rotate: 1deg; z-index: 1; opacity: 1; }
+  .hubposts__tras:active, .hubposts__dir:active { scale: 0.97; }
+}

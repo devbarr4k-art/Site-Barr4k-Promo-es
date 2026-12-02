@@ -1,5 +1,6 @@
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import type { Nicho } from "@/lib/config";
+import { Leque } from "@/components/Leque";
 
 // Leque de 3 posts do canal do nicho (mesmo modelo do hero do /grupos), feito com a vitrine dele.
 const CHAMADAS = ["DESCONTO DE VERDADE", "NO MENOR PREÇO", "MENOR PREÇO DO MÊS"];
@@ -31,22 +32,11 @@ export function PostsNicho({ nicho }: { nicho: Nicho }) {
       hora: HORAS[i],
     }));
   if (posts.length === 0) return null;
-  const [frente, tras, dir] = posts;
   return (
-    <div className="hubposts hubposts--land" aria-label={`Exemplos de posts no ${nicho.nome}`}>
-      {tras && (
-        <div className="hubposts__tras">
-          <PostTelegram cabecalho grupo={nicho} o={tras} />
-        </div>
-      )}
-      {dir && (
-        <div className="hubposts__dir">
-          <PostTelegram cabecalho grupo={nicho} o={dir} />
-        </div>
-      )}
-      <div className="hubposts__frente">
-        <PostTelegram cabecalho grupo={nicho} o={frente} />
-      </div>
-    </div>
+    <Leque className="hubposts--land" label={`Exemplos de posts no ${nicho.nome}`}>
+      {posts.map((o) => (
+        <PostTelegram key={o.titulo} cabecalho grupo={nicho} o={o} />
+      ))}
+    </Leque>
   );
 }
