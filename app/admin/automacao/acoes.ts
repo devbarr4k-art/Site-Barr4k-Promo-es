@@ -33,6 +33,19 @@ function voltar(msg: string, aba = "", erro = false, extra = ""): never {
   redirect(`${AQUI}?${q}`);
 }
 
+/** aba de onde veio o formulário de canal (telegram ou whatsapp) */
+const abaCanal = (f: FormData) => (txt(f, "aba") === "whatsapp" ? "whatsapp" : "telegram");
+
+/** Token do bot do Telegram, salvo sozinho (fica na aba Telegram). */
+export async function salvarBot(f: FormData) {
+  await guarda();
+  const token = txt(f, "bot_token");
+  if (!/^\d+:[\w-]{20,}$/.test(token)) voltar("Esse token não parece do @BotFather (formato 123456789:AA…).", "telegram", true);
+  const { error } = await db().from("auto_config").update({ bot_token: token }).eq("id", 1);
+  if (error) voltar(`Não salvou: ${error.message}`, "telegram", true);
+  voltar("Token do bot salvo.", "telegram");
+}
+
 export async function salvarConfig(f: FormData) {
   await guarda();
   const atual = await lerConfig();
@@ -151,37 +164,37 @@ export async function addCanal(f: FormData) {
   if (/@g\.us$/i.test(bruto)) {
     const nichoW = nichoDo(f);
     const { error } = await db().from("auto_grupos").insert({ chat: bruto, tipo: "destino", ...(nichoW ? { nicho: nichoW } : {}) });
-    if (error) voltar(`Não salvou: ${error.message}`, "canais", true);
-    voltar("Grupo do WhatsApp adicionado.", "canais");
+    if (error) voltar(`Não salvou: ${error.message}`, "whatsapp", true);
+    voltar("Grupo do WhatsApp adicionado.", "whatsapp");
   }
   const chat = nomeCanal(bruto);
-  if (!chat) voltar("Coloque o @ do canal.", "canais", true);
+  if (!chat) voltar("Coloque o @ do canal.", "telegram", true);
   const nicho = tipo === "destino" ? nichoDo(f) : null;
-  if (tipo === "destino" && !nicho) voltar("Escolha de qual nicho é esse grupo de destino.", "canais", true);
+  if (tipo === "destino" && !nicho) voltar("Escolha de qual nicho é esse grupo de destino.", "telegram", true);
   const { error } = await db().from("auto_grupos").insert({ chat: `@${chat}`, tipo, ...(nicho ? { nicho } : {}) });
-  if (error) voltar(/nicho/.test(error.message) ? "Rode o arquivo supabase/nichos.sql no Supabase." : `Não salvou: ${error.message}`, "canais", true);
-  voltar(`@${chat} adicionado.`, "canais");
+  if (error) voltar(/nicho/.test(error.message) ? "Rode o arquivo supabase/nichos.sql no Supabase." : `Não salvou: ${error.message}`, "telegram", true);
+  voltar(`@${chat} adicionado.`, "telegram");
 }
 
 export async function removerCanal(f: FormData) {
   await guarda();
   await db().from("auto_grupos").delete().eq("id", txt(f, "id"));
-  voltar("Canal removido.", "canais");
+  voltar("Canal removido.", abaCanal(f));
 }
 
 /** Muda o nicho de um grupo de destino (pra qual nicho ele posta). */
 export async function definirNichoCanal(f: FormData) {
   await guarda();
   const { error } = await db().from("auto_grupos").update({ nicho: nichoDo(f) }).eq("id", txt(f, "id"));
-  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "canais", true);
-  voltar("Nicho do grupo salvo.", "canais");
+  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", abaCanal(f), true);
+  voltar("Nicho do grupo salvo.", abaCanal(f));
 }
 
 /** Cria os grupos de destino de todos os nichos (@achou_auto, @achou_tech…) a partir do site. */
 export async function criarDestinosNichos() {
   await guarda();
   const { data: atuais, error } = await db().from("auto_grupos").select("id, chat, nicho").eq("tipo", "destino");
-  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "canais", true);
+  if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "telegram", true);
   let novos = 0;
   for (const n of NICHOS) {
     const chat = canalDoNicho(n.id);
@@ -196,7 +209,7 @@ export async function criarDestinosNichos() {
   }
   voltar(
     `${novos ? `${novos} grupos criados` : "Os grupos já estavam aí"}. Coloque o bot como administrador em cada um pra ele conseguir postar.`,
-    "canais",
+    "telegram",
   );
 }
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 // Abas trocam na hora, sem ir ao servidor (o conteúdo das três já vem carregado).
-export function Abas({ inicial, abas }: { inicial: string; abas: { id: string; nome: string; conteudo: React.ReactNode }[] }) {
+export function Abas({ inicial, abas }: { inicial: string; abas: { id: string; nome: React.ReactNode; conteudo: React.ReactNode }[] }) {
   const [aba, setAba] = useState(inicial);
   const trocar = (id: string) => {
     setAba(id);

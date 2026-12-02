@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
-import { TelegramIcon } from "@/components/Icons";
-import { LINKS, type Nicho } from "@/lib/config";
+import { EntrarNicho } from "@/components/EntrarNicho";
+import { LINKS, whatsDoNicho, type Nicho } from "@/lib/config";
 
 /** Botão pílula só com texto: centralizado, e no hover enche de preto com o texto em lima (igual à home). */
 export function BtnTxt({
@@ -40,9 +40,7 @@ export function GrupoTopo({ nicho }: { nicho?: Nicho }) {
         <Link href="/#duvidas">Dúvidas</Link>
       </nav>
       {nicho ? (
-        <BtnTxt href={nicho.href} size="sm" externo>
-          Entrar no grupo
-        </BtnTxt>
+        <BotaoEntrarNicho nicho={nicho} variante="sm" />
       ) : (
         <BtnTxt href="/grupos#hub-todos" size="sm">
           Escolher grupo
@@ -52,31 +50,9 @@ export function GrupoTopo({ nicho }: { nicho?: Nicho }) {
   );
 }
 
-/** Botão que leva direto pro grupo do nicho no Telegram. */
-export function BotaoEntrarNicho({ nicho }: { nicho: Nicho }) {
-  return (
-    <a
-      className="btn btn--lime btn--lg btn--nicho"
-      href={nicho.href}
-      target="_blank"
-      rel="noopener"
-      style={{ "--cor": nicho.cor } as React.CSSProperties}
-    >
-      <span className="btn__fill" aria-hidden="true" />
-      <span className="btn__ico" aria-hidden="true">
-        <span className="btn__ico-a">
-          <TelegramIcon size={18} />
-        </span>
-        <span className="btn__ico-b">
-          <TelegramIcon size={18} />
-        </span>
-      </span>
-      <span className="btn__label">
-        <span>Entrar no {nicho.nome}</span>
-        <span aria-hidden="true">Entrar no {nicho.nome}</span>
-      </span>
-    </a>
-  );
+/** Botão "Entrar no ACHOU X": escolhe WhatsApp ou Telegram (ou vai direto pro Telegram se o nicho não tem WhatsApp). */
+export function BotaoEntrarNicho({ nicho, variante = "lg" }: { nicho: Nicho; variante?: "lg" | "sm" | "bloco" }) {
+  return <EntrarNicho nome={nicho.nome} cor={nicho.cor} telegram={nicho.href} whats={whatsDoNicho(nicho)} variante={variante} />;
 }
 
 /** Rodapé compartilhado. */

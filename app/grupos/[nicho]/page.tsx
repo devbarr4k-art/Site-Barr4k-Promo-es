@@ -199,9 +199,7 @@ export default async function Landing({ params }: Props) {
                     <strong>{brl(destaque.por)}</strong>
                   </p>
                   <p className="chat__note">Menor preço dos últimos 90 dias · conferido às 10:47</p>
-                  <a className="btn btn--block btn--nicho" href={n.href} target="_blank" rel="noopener">
-                    Entrar no grupo
-                  </a>
+                  <BotaoEntrarNicho nicho={n} variante="bloco" />
                 </article>
               </div>
               <ul className="chat__verdict chat__verdict--good">

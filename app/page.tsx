@@ -4,10 +4,10 @@ import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
 import { GateLink, LeadModal } from "@/components/LeadGate";
 import { BtnTxt } from "@/components/GruposUI";
-import { EntrarDuplo } from "@/components/EntrarDuplo";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Rastreio } from "@/components/Rastreio";
-import { Check, Cross, TelegramIcon } from "@/components/Icons";
+import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
+import Link from "next/link";
 import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho, temLanding } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
 
@@ -135,8 +135,22 @@ function Btn({
 }
 
 function CTAButtons({ origem }: { origem: string }) {
-  // um botão só: o popup deixa escolher WhatsApp ou Telegram
-  return <EntrarDuplo origem={origem} />;
+  // um botão só: leva pra página dos grupos, onde a pessoa escolhe o nicho (e lá, WhatsApp ou Telegram)
+  return (
+    <div className="ctas">
+      <Link href="/grupos" className="btn btn--lime btn--lg btn--duo" data-origem={origem}>
+        <span className="btn__fill" aria-hidden="true" />
+        <span className="btn__ico btn__ico--duo" aria-hidden="true">
+          <TelegramIcon size={16} />
+          <WhatsIcon size={16} />
+        </span>
+        <span className="btn__label">
+          <span>Entrar no grupo</span>
+          <span aria-hidden="true">Entrar no grupo</span>
+        </span>
+      </Link>
+    </div>
+  );
 }
 
 function Ticker() {

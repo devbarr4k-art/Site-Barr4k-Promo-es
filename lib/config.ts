@@ -25,6 +25,17 @@ export type Oferta = {
 
 // Grupos por segmento. A cor é o sotaque de cada um (a marca segue sendo o lima).
 // Os que têm `hero` ganham landing page própria em /grupos/<id>.
+// Link de convite do grupo do WhatsApp de cada nicho (chat.whatsapp.com/…).
+// Vazio = o botão da landing vai direto pro Telegram. Preenchido = abre a escolha WhatsApp ou Telegram.
+export const WHATS_NICHO: Record<string, string> = {
+  auto: "",
+  esportes: "",
+  games: "",
+  casa: "",
+  mercado: "",
+};
+export const whatsDoNicho = (n: Pick<Nicho, "id">) => WHATS_NICHO[n.id] || undefined;
+
 export type Nicho = {
   id: string;
   nome: string;

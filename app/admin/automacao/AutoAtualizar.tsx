@@ -11,12 +11,14 @@ export function AutoAtualizar({ segundos = 15 }: { segundos?: number }) {
   useEffect(() => {
     const alterados = new Set<EventTarget>();
     const marcar = (e: Event) => {
+      // selects que salvam sozinhos e os filtros não seguram a atualização
+      if ((e.target as HTMLElement | null)?.closest?.("[data-autosave], .afiltro")) return;
       if (e.target) alterados.add(e.target);
     };
     document.addEventListener("input", marcar);
     const editando = () => {
       const a = document.activeElement as HTMLInputElement | null;
-      if (a && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName) && a.type !== "hidden" && a.type !== "checkbox") return true;
+      if (a && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName) && a.type !== "hidden" && a.type !== "checkbox" && !a.closest("[data-autosave]")) return true;
       for (const el of alterados) if (!(el as Node).isConnected) alterados.delete(el);
       return alterados.size > 0;
     };
