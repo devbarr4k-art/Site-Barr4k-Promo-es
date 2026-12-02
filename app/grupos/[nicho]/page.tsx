@@ -264,6 +264,7 @@ export default async function Landing({ params }: Props) {
         </section>
 
         <Depoimentos
+          itens={h.provas}
           titulo={
             <>
               Quem entrou, <span className="land__cor">comprou.</span>

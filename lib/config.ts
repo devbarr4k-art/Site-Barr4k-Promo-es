@@ -42,6 +42,8 @@ export type Nicho = {
     // o que rola no grupo: categoria com ícone e um exemplo de oferta
     cats: { ico: string; img?: string; w?: number; h?: number; nome: string; ex: string }[];
     vitrine: { ico: string; img?: string; w?: number; h?: number; nome: string; de: number; por: number }[];
+    // depoimentos de membros desse grupo (sem isso, a landing mostra os da home)
+    provas?: Depoimento[];
   };
 };
 
@@ -121,6 +123,14 @@ export const NICHOS: Nicho[] = [
         { ico: "🎮", img: "/produtos/games-controle.webp", w: 479, h: 287, nome: "Controle DualSense", de: 499, por: 349 },
         { ico: "🖥️", img: "/produtos/games-monitor.webp", w: 512, h: 359, nome: "Monitor gamer 27” 180Hz", de: 1599, por: 1149 },
         { ico: "🎧", img: "/produtos/games-headset.webp", w: 341, h: 309, nome: "Headset gamer", de: 399, por: 229 },
+      ],
+      provas: [
+        { nome: "Pedro H.", cidade: "São Paulo, SP", produto: "Controle DualSense PS5", texto: "Controle DualSense original lacrado que peguei na oferta relâmpago do grupo! Nas lojas grandes tava absurdo de caro, com o cupom que soltaram aqui saiu muito em conta e chegou em 2 dias.", foto: "/depoimentos/games-dualsense.webp", foco: "50% 40%", economia: 160 },
+        { nome: "Lucas M.", cidade: "Curitiba, PR", produto: "Monitor Gamer 24\" 180Hz", texto: "Monitor 180Hz IPS pra jogar competitivo sem ghosting! Tava monitorando o preço há meses e consegui pegar no menor valor histórico pelo alerta do grupo. Outro nível de fluidez!", foto: "/depoimentos/games-monitor.webp", foco: "40% 50%", economia: 340 },
+        { nome: "Gabriel S.", cidade: "Belo Horizonte, MG", produto: "Headset Gamer Wireless", texto: "Headset sem fio com som absurdo e microfone limpo pra jogar em call! Peguei na madrugada com cupom acumulativo que mandaram aqui, bateria dura a semana inteira.", foto: "/depoimentos/games-headset.webp", foco: "55% 45%", economia: 210 },
+        { nome: "Matheus R.", cidade: "Campinas, SP", produto: "Placa de Vídeo RTX", texto: "Placa de vídeo que faltava pra fechar meu PC! Achei que não ia conseguir pegar no estoque porque acabou rápido, mas ativei as notificações do grupo e garanti o descontão!", foto: "/depoimentos/games-rtx.webp", foco: "50% 60%", economia: 580 },
+        { nome: "Rafael V.", cidade: "Rio de Janeiro, RJ", produto: "Kit Mouse + Mousepad Gamer", texto: "Mousepad speed gigante + mouse leve sem fio pelo link promocional do grupo. Mira ficou outra coisa no FPS, qualidade impecável e paguei quase metade do preço normal!", foto: "/depoimentos/games-mouse.webp", foco: "50% 60%", economia: 145 },
+        { nome: "Guilherme T.", cidade: "Porto Alegre, RS", produto: "Cadeira Gamer Ergonômica", texto: "Cadeira gamer ergonômica que salvou minha coluna nas jogatinas longas! Montei hoje mesmo, estrutura muito reforçada e saiu bem abaixo de qualquer outro site.", foto: "/depoimentos/games-cadeira.webp", foco: "50% 35%", economia: 310 },
       ],
     },
   },
