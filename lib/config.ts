@@ -290,12 +290,12 @@ export const NICHOS: Nicho[] = [
         { ico: "🦴", img: "/produtos/pets-racao.webp", w: 264, h: 496, nome: "Ração e petisco", ex: "Ração seca, úmida e sachê das marcas boas" },
         { ico: "🧻", img: "/produtos/pets-tapete.webp", w: 376, h: 401, nome: "Higiene", ex: "Areia, tapete higiênico e antipulgas" },
         { ico: "🎾", img: "/produtos/pets-passeio.webp", w: 322, h: 512, nome: "Passeio e brinquedo", ex: "Coleira, peitoral, guia e brinquedo" },
-        { ico: "🛏️", img: "/produtos/pets-caminha.webp", w: 512, h: 442, nome: "Caminha e acessórios", ex: "Cama, casinha, comedouro e arranhador" },
+        { ico: "🛏️", img: "/produtos/pets-caminha.webp", w: 512, h: 443, nome: "Caminha e acessórios", ex: "Cama, casinha, comedouro e arranhador" },
       ],
       vitrine: [
         { ico: "🦴", img: "/produtos/pets-racao.webp", w: 264, h: 496, nome: "Ração Golden 15kg", de: 239, por: 179 },
         { ico: "🧻", img: "/produtos/pets-tapete.webp", w: 376, h: 401, nome: "Tapete higiênico 30 un", de: 119, por: 79 },
-        { ico: "🐱", img: "/produtos/pets-caminha.webp", w: 512, h: 442, nome: "Toca arranhador pra gato", de: 299, por: 189 },
+        { ico: "🐱", img: "/produtos/pets-caminha.webp", w: 512, h: 443, nome: "Toca arranhador pra gato", de: 299, por: 189 },
       ],
       provas: [
         { nome: "Camila F.", cidade: "São Paulo, SP", produto: "Ração Super Premium 15kg", texto: "Saco de 15kg de ração Super Premium que saiu muito mais barato que no pet shop do bairro! Peguei no link do grupo com cupom recorrente e chegou no dia seguinte.", foto: "/depoimentos/pets-racao-super-premium-15kg.webp", foco: "50% 50%", economia: 95 },
