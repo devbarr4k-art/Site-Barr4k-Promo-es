@@ -116,16 +116,16 @@ export const NICHOS: Nicho[] = [
     desc: "Tênis, suplemento, equipamento e roupa fitness.",
     href: "https://t.me/achou_esportes",
     hero: {
-      frase: "Treino, tênis e suplemento mais barato.",
+      frase: "Seu treino não precisa custar caro!",
       sub: "Tênis, roupa, whey e equipamento. Do treino em casa ao futebol de domingo.",
       cats: [
-        { ico: "👟", img: "/produtos/esportes-tenis-v1.webp", w: 512, h: 237, nome: "Tênis e roupa esportiva", ex: "Tênis de corrida, chuteira, legging e dry fit" },
+        { ico: "👟", img: "/produtos/esportes-tenis-v2.webp", w: 512, h: 220, nome: "Tênis e roupa esportiva", ex: "Tênis de corrida, chuteira, legging e dry fit" },
         { ico: "🥤", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, nome: "Suplementos e whey", ex: "Whey, creatina, pré-treino e barrinha" },
         { ico: "🏋️", img: "/produtos/esportes-musculacao-v1.webp", w: 360, h: 489, nome: "Musculação e crossfit", ex: "Halteres, anilhas, elásticos e colchonete" },
         { ico: "🚴", img: "/produtos/esportes-bike-v1.webp", w: 512, h: 512, nome: "Bikes e acessórios", ex: "Bike, capacete, luz de segurança e garrafinha" },
       ],
       vitrine: [
-        { ico: "👟", img: "/produtos/esportes-tenis-v1.webp", w: 512, h: 237, nome: "Tênis de corrida", de: 599, por: 349 },
+        { ico: "👟", img: "/produtos/esportes-tenis-v2.webp", w: 512, h: 220, nome: "Tênis de corrida", de: 599, por: 349 },
         { ico: "🥤", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, nome: "Whey protein 900g", de: 189, por: 119 },
         { ico: "🏋️", img: "/produtos/esportes-musculacao-v1.webp", w: 360, h: 489, nome: "Kit halteres 20kg", de: 349, por: 229 },
       ],
