@@ -52,26 +52,12 @@ export default function Grupos() {
           <div className="hubsec__in hub__heroin">
             <div>
               <h1 className="mega">
-                Cada coisa <span className="lime">no seu grupo.</span>
+                Cada coisa <span className="lime">no seu lugar.</span>
               </h1>
               <p className="hub__sub">
-                Grupo que manda de tudo vira bagunça. Aqui cada assunto tem o seu: entrou no de tech, só recebe tech. E
-                toda oferta é conferida antes de sair.
+                Grupo que manda de tudo vira bagunça. Aqui cada assunto tem o seu: entrou no grupo de casa, só recebe
+                promoções de itens de casa. Simples assim!
               </p>
-              <div className="hub__stats">
-                <div>
-                  <b>{NICHOS.length}</b>
-                  <span>segmentos</span>
-                </div>
-                <div>
-                  <b>1 por 1</b>
-                  <span>oferta conferida</span>
-                </div>
-                <div>
-                  <b>R$ 0</b>
-                  <span>sempre de graça</span>
-                </div>
-              </div>
             </div>
 
             {/* como a oferta chega no grupo: dois posts de verdade, um de cada grupo */}
@@ -83,7 +69,7 @@ export default function Grupos() {
                 <PostTelegram cabecalho grupo={nichoPorId("esportes")} o={POST_ESPORTES} />
               </div>
               <div className="hubposts__frente">
-                <PostTelegram cabecalho grupo={nichoPorId("tech")} o={POST_TECH} />
+                <PostTelegram cabecalho grupo={nichoPorId("games")} o={POST_TECH} />
               </div>
             </div>
           </div>
@@ -122,8 +108,8 @@ export default function Grupos() {
         <section className="hubsec hubsec--todos" aria-labelledby="hub-todos" id="hub-todos">
           <div className="hubsec__in">
             <div className="hub__blockhead">
-              <h2>Os {NICHOS.length} grupos da ACHOU</h2>
-              <p>Entra em quantos quiser. Cada um só posta do próprio assunto.</p>
+              <h2>Grupos oficiais da ACHOU!</h2>
+              <p>Entre em quantos quiser, cada grupo só posta do próprio assunto.</p>
             </div>
             <div className="mais">
               {NICHOS.map((n) => {

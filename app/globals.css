@@ -6412,3 +6412,68 @@ textarea.auto__campo {
 /* os três chats do mesmo tamanho (sem o zoom herdado da comparação antiga) */
 .nchats { align-items: stretch; }
 .nchats .chat--achou { scale: 1; }
+
+/* /grupos: sem os números, a faixa dos grupos sobe */
+.hubsec--hero { padding-bottom: clamp(20px, 3vw, 40px); }
+.hubposts { min-height: 470px; }
+
+/* home: botão 2 em 1 (Telegram + WhatsApp) e popup de escolha */
+.btn--duo { border: 0; cursor: pointer; }
+.btn__ico--duo { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.btn__ico--duo svg { width: 15px; height: 15px; }
+.duo {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(460px, calc(100vw - 32px));
+  width: 100%;
+  color: var(--off);
+}
+.duo::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+.duo__box {
+  position: relative;
+  padding: 30px 26px 26px;
+  border-radius: 24px;
+  background: #111;
+  border: 1px solid var(--line-2);
+}
+.duo__x {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #1c1c1c;
+  color: var(--g1);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.duo h2 { font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.1; letter-spacing: -0.03em; padding-right: 36px; }
+.duo p { margin-top: 8px; color: var(--g1); font-size: 14.5px; }
+.duo__opcoes { display: grid; gap: 10px; margin-top: 20px; }
+.duo__op {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: #161616;
+  color: var(--off);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.duo__op:hover { transform: translateY(-2px); }
+.duo__op b { display: block; font-family: var(--display); font-size: 17px; }
+.duo__op small { font-size: 13px; color: var(--g1); }
+.duo__ico { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; color: #fff; }
+.duo__op--whats .duo__ico { background: #25d366; }
+.duo__op--tg .duo__ico { background: #2aabee; }
+.duo__op--whats:hover { border-color: #25d366; background: rgba(37, 211, 102, 0.08); }
+.duo__op--tg:hover { border-color: #2aabee; background: rgba(42, 171, 238, 0.08); }

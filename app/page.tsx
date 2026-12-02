@@ -4,9 +4,10 @@ import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
 import { GateLink, LeadModal } from "@/components/LeadGate";
 import { BtnTxt } from "@/components/GruposUI";
+import { EntrarDuplo } from "@/components/EntrarDuplo";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Rastreio } from "@/components/Rastreio";
-import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
+import { Check, Cross, TelegramIcon } from "@/components/Icons";
 import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho, temLanding } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
 
@@ -28,13 +29,11 @@ const BAGUNCA: Msg[] = [
   { t: "cupom não funciona 😭", h: "10:11", user: "Carla" },
 ];
 
-const POSTS_TECH: PostOferta[] = [
-  { chamada: "⌨️ TECLADO MECÂNICO NO MENOR PREÇO", titulo: "Teclado mecânico 75% RGB", img: "/produtos/teclado-v3.webp", w: 330, h: 203, de: 549, por: 389, link: "achou.io/o/k3x9q", fechamento: "⚡ Corre que é por tempo limitado!", hora: "10:02" },
-  { chamada: "🎧 CAIU O PREÇO DO FONE", titulo: "Fone Bluetooth com cancelamento de ruído", img: "/produtos/fone-bt-v1.webp", w: 347, h: 470, de: 899, por: 529, oficial: true, link: "achou.io/o/f7m2a", fechamento: "⏳ O preço pode subir a qualquer momento.", hora: "10:41" },
-  { chamada: "🎮 PS5 COM DESCONTO DE VERDADE", titulo: "PlayStation 5 Digital", img: "/produtos/ps5-v1.webp", w: 474, h: 660, de: 3999, por: 3199, oficial: true, link: "achou.io/o/p5d8w", fechamento: "🏃 Estoque voando, garanta o seu!", hora: "11:15" },
-  { chamada: "💻 OLHA ESSE PREÇO NO NOTEBOOK", titulo: "Notebook i5 16GB SSD 512GB", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, de: 4299, por: 3199, link: "achou.io/o/n8b4c", fechamento: "👀 Achou? Então aproveita!", hora: "12:03" },
-  { chamada: "⌚ SMARTWATCH QUASE PELA METADE", titulo: "Smartwatch com GPS", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, de: 699, por: 399, link: "achou.io/o/s4w1t", fechamento: "🔔 Ofertas assim acabam rápido.", hora: "13:20" },
-  { chamada: "🎧 FONE SEM FIO BARATINHO", titulo: "Fone sem fio TWS", img: "/produtos/earbuds-v3.webp", w: 352, h: 559, de: 199, por: 123, link: "achou.io/o/e2t9z", fechamento: "⚡ Corre que é por tempo limitado!", hora: "14:08" },
+const POSTS_GAMES: PostOferta[] = [
+  { chamada: "🎮 PS5 COM DESCONTO DE VERDADE", titulo: "PlayStation 5 Digital", img: "/produtos/ps5-v1.webp", w: 474, h: 660, de: 3999, por: 3199, oficial: true, link: "achou.io/o/p5d8w", fechamento: "🏃 Estoque voando, garanta o seu!", hora: "10:02" },
+  { chamada: "🕹️ SWITCH NO MENOR PREÇO DO ANO", titulo: "Console Nintendo Switch", img: "/produtos/switch-v1.webp", w: 900, h: 485, de: 2399, por: 1799, link: "achou.io/o/sw1tc", fechamento: "⏳ O preço pode subir a qualquer momento.", hora: "10:41" },
+  { chamada: "⌨️ TECLADO MECÂNICO NO MENOR PREÇO", titulo: "Teclado mecânico 75% RGB", img: "/produtos/teclado-v3.webp", w: 330, h: 203, de: 549, por: 389, link: "achou.io/o/k3x9q", fechamento: "⚡ Corre que é por tempo limitado!", hora: "11:15" },
+  { chamada: "🎧 CAIU O PREÇO DO HEADSET", titulo: "Headset sem fio com cancelamento de ruído", img: "/produtos/fone-bt-v1.webp", w: 347, h: 470, de: 899, por: 529, oficial: true, link: "achou.io/o/f7m2a", fechamento: "👀 Achou? Então aproveita!", hora: "12:03" },
 ];
 const POSTS_ESPORTES: PostOferta[] = [
   { chamada: "🥤 WHEY NO MENOR PREÇO DO MÊS", titulo: "Whey protein concentrado 900g", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, de: 189, por: 119, link: "achou.io/o/w9h2y", fechamento: "⚡ Corre que é por tempo limitado!", hora: "09:58" },
@@ -136,24 +135,8 @@ function Btn({
 }
 
 function CTAButtons({ origem }: { origem: string }) {
-  return (
-    <div className="ctas">
-      <Btn origem={origem} icon={<TelegramIcon size={18} />}>
-        Entrar no grupo do Telegram
-      </Btn>
-      {/* comunidade do WhatsApp ainda não abriu: botão desativado */}
-      <span className="btn btn--white btn--lg btn--breve" aria-disabled="true" title="A comunidade no WhatsApp abre em breve">
-        <span className="btn__ico" aria-hidden="true">
-          <span className="btn__ico-a">
-            <WhatsIcon size={18} />
-          </span>
-        </span>
-        <span className="btn__label">
-          <span>WhatsApp · em breve</span>
-        </span>
-      </span>
-    </div>
-  );
+  // um botão só: o popup deixa escolher WhatsApp ou Telegram
+  return <EntrarDuplo origem={origem} />;
 }
 
 function Ticker() {
@@ -308,7 +291,7 @@ function Nichos() {
         </p>
       </div>
       <div className="nchats">
-        <ChatNicho id="tech" sub="canal · só tecnologia" so="tecnologia" posts={POSTS_TECH} />
+        <ChatNicho id="games" sub="canal · só games" so="games" posts={POSTS_GAMES} />
         <ChatBagunca />
         <ChatNicho id="esportes" sub="canal · só academia e esporte" so="academia e esporte" posts={POSTS_ESPORTES} />
       </div>

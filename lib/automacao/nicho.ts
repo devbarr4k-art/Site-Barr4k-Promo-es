@@ -10,6 +10,12 @@
 import { NICHOS } from "@/lib/config";
 
 const PALAVRAS: Record<string, string[]> = {
+  games: [
+    "console", "playstation", "ps5", "ps4", "xbox", "nintendo", "nintendo switch", "switch oled", "joystick",
+    "controle sem fio", "controle ps5", "controle xbox", "dualsense", "jogo ps5", "jogo xbox", "jogo nintendo",
+    "steam deck", "cadeira gamer", "headset gamer", "mouse gamer", "teclado gamer", "pc gamer", "gabinete gamer",
+    "monitor gamer", "gamer", "game", "games",
+  ],
   tech: [
     // computador e peças
     "computador", "pc gamer", "notebook", "laptop", "macbook", "chromebook", "desktop", "all in one",
@@ -156,6 +162,7 @@ const PADROES: Record<string, RegExp[]> = {
 
 // @ do canal de origem → nicho (quando o canal é de um assunto só)
 const CANAIS: Record<string, string[]> = {
+  games: ["game", "gamer", "jogo", "console", "playstation", "xbox", "nintendo"],
   tech: ["tech", "tec", "game", "gamer", "hardware", "informatica", "pc", "celular", "eletronico", "pichau", "kabum", "terabyte"],
   casa: ["casa", "lar", "cozinha", "decor", "moveis", "eletro"],
   mercado: ["mercado", "super", "atacado", "bebida"],

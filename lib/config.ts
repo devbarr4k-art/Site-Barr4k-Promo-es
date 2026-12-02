@@ -99,31 +99,32 @@ export const NICHOS: Nicho[] = [
     },
   },
   {
-    id: "tech",
-    nome: "ACHOU Tech",
-    cor: "#3a8dff",
-    emoji: "💻",
-    img: "/grupos/tech.webp",
+    id: "games",
+    nome: "ACHOU Games",
+    cor: "#8b5cf6",
+    emoji: "🎮",
+    img: "/grupos/games.webp",
     w: 512,
-    h: 356,
-    desc: "Celular, notebook, fone e gadget conferidos.",
-    href: "https://t.me/achou_tech",
+    h: 512,
+    desc: "Console, PC gamer, periférico e jogo com desconto.",
+    href: "https://t.me/achou_games",
     hero: {
-      frase: "Tech com desconto de verdade.",
-      sub: "Celular, notebook, peça de PC e fone. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
+      frase: "Game bom sem pagar preço de lançamento.",
+      sub: "Console, PC gamer, periférico e jogo. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
       cats: [
-        { ico: "📱", img: "/produtos/tech-celular-v1.webp", w: 254, h: 296, nome: "Celulares e tablets", ex: "Lançamentos e intermediários com cupom" },
-        { ico: "💻", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, nome: "Notebooks e PCs", ex: "Notebook, SSD, memória e placa de vídeo" },
-        { ico: "🎧", img: "/produtos/tech-fone-v1.webp", w: 376, h: 512, nome: "Fones e áudio", ex: "Fone com cancelamento, headset e caixa de som" },
-        { ico: "⌚", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, nome: "Smart home e gadgets", ex: "Smartwatch, Alexa e lâmpada inteligente" },
+        { ico: "🎮", nome: "Consoles", ex: "PS5, Xbox e Nintendo Switch" },
+        { ico: "🖥️", nome: "PC gamer", ex: "Gabinete, placa de vídeo e processador" },
+        { ico: "🎧", nome: "Periféricos", ex: "Headset, mouse, teclado e cadeira gamer" },
+        { ico: "🕹️", nome: "Jogos", ex: "Lançamentos e clássicos em promoção" },
       ],
       vitrine: [
-        { ico: "🎧", img: "/produtos/tech-fone-v1.webp", w: 376, h: 512, nome: "Fone com cancelamento de ruído", de: 899, por: 529 },
-        { ico: "💻", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, nome: "Notebook i5 16GB", de: 4299, por: 3199 },
-        { ico: "⌚", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, nome: "Smartwatch", de: 699, por: 399 },
+        { ico: "🎮", nome: "Controle DualSense", de: 499, por: 349 },
+        { ico: "🖥️", nome: "Placa de vídeo RTX 4060", de: 2399, por: 1899 },
+        { ico: "🎧", nome: "Headset gamer", de: 399, por: 229 },
       ],
     },
   },
+
   {
     id: "casa",
     nome: "ACHOU Casa",
@@ -173,6 +174,31 @@ export const NICHOS: Nicho[] = [
         { ico: "🍺", img: "/produtos/mercado-bebidas-v1.webp", w: 143, h: 301, nome: "Cerveja lata 12 unidades", de: 59, por: 39 },
         { ico: "☕", img: "/produtos/mercado-despensa-v1.webp", w: 287, h: 512, nome: "Café torrado 1kg", de: 49, por: 32 },
         { ico: "🧴", img: "/produtos/mercado-limpeza-v1.webp", w: 184, h: 478, nome: "Kit limpeza da casa", de: 89, por: 54 },
+      ],
+    },
+  },  {
+    id: "tech",
+    nome: "ACHOU Informática",
+    cor: "#3a8dff",
+    emoji: "🖨️",
+    img: "/grupos/informatica.webp",
+    w: 396,
+    h: 343,
+    desc: "Notebook, impressora, peça de PC e acessório.",
+    href: "https://t.me/achou_tech",
+    hero: {
+      frase: "Tech com desconto de verdade.",
+      sub: "Celular, notebook, peça de PC e fone. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
+      cats: [
+        { ico: "📱", img: "/produtos/tech-celular-v1.webp", w: 254, h: 296, nome: "Celulares e tablets", ex: "Lançamentos e intermediários com cupom" },
+        { ico: "💻", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, nome: "Notebooks e PCs", ex: "Notebook, SSD, memória e placa de vídeo" },
+        { ico: "🎧", img: "/produtos/tech-fone-v1.webp", w: 376, h: 512, nome: "Fones e áudio", ex: "Fone com cancelamento, headset e caixa de som" },
+        { ico: "⌚", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, nome: "Smart home e gadgets", ex: "Smartwatch, Alexa e lâmpada inteligente" },
+      ],
+      vitrine: [
+        { ico: "🎧", img: "/produtos/tech-fone-v1.webp", w: 376, h: 512, nome: "Fone com cancelamento de ruído", de: 899, por: 529 },
+        { ico: "💻", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, nome: "Notebook i5 16GB", de: 4299, por: 3199 },
+        { ico: "⌚", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, nome: "Smartwatch", de: 699, por: 399 },
       ],
     },
   },
@@ -466,7 +492,7 @@ export const NICHOS: Nicho[] = [
 
 // Só esses 5 têm página própria. Os outros vão direto pro Telegram
 // (o texto de landing deles fica guardado no "hero", desligado).
-export const COM_LANDING = ["auto", "esportes", "tech", "casa", "mercado"];
+export const COM_LANDING = ["auto", "esportes", "games", "casa", "mercado"];
 export const temLanding = (n: Pick<Nicho, "id" | "hero">) => !!n.hero && COM_LANDING.includes(n.id);
 export const NICHOS_LANDING = NICHOS.filter(temLanding);
 // Foto de perfil oficial do grupo no Telegram (quadrado lima com a seta).

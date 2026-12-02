@@ -176,7 +176,7 @@ export function LeadModal() {
           <div className="gate__done">
             <span className="gate__selo">Acesso liberado</span>
             <h2>Tudo certo!</h2>
-            <p>Seu acesso ao {nomeCanal} está liberado.</p>
+            <p>Seu acesso {canal === "whatsapp" ? "à" : "ao"} {nomeCanal} está liberado.</p>
             <a className="gate__go" href={url} target="_blank" rel="noopener" onClick={() => rastrear("grupo", { c: canal, o: origem })}>
               {canal === "whatsapp" ? <WhatsIcon size={18} /> : <TelegramIcon size={18} />}
               Abrir {canal === "whatsapp" ? "o WhatsApp" : "o Telegram"}
@@ -212,7 +212,7 @@ export function LeadModal() {
             <span className="gate__selo">Acesso gratuito</span>
             <h2>Entre para a ACHOU!</h2>
             <p className="gate__lema">As melhores ofertas, direto no seu celular.</p>
-            <p>Cadastre-se gratuitamente e desbloqueie o nosso {nomeCanal}.</p>
+            <p>Cadastre-se gratuitamente e desbloqueie {canal === "whatsapp" ? "a nossa" : "o nosso"} {nomeCanal}.</p>
 
             <label className="gate__field">
               <span>Nome</span>
