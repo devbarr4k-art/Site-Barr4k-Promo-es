@@ -10,7 +10,7 @@ import { Leque } from "@/components/Leque";
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
   description:
-    "Os outros jogam tudo junto e vira bagunça. Na ACHOU é um grupo por segmento — você entra só no que te interessa e recebe só o que importa.",
+    "Outros grupos jogam tudo junto e vira bagunça. Na ACHOU é um grupo por segmento — você entra só no que te interessa e recebe só o que importa.",
 };
 
 const cor = (c: string, extra?: Record<string, string | number>) => ({ "--cor": c, ...extra }) as React.CSSProperties;

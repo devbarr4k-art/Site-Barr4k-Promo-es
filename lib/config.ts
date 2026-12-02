@@ -62,6 +62,8 @@ export type Nicho = {
   // vitrine: os cards de oferta (ilustrativos) da cena 3D da landing
   hero?: {
     frase: string;
+    // título grande do fim da página; sem ele repete a frase do topo
+    final?: string;
     sub: string;
     // o que rola no grupo: categoria com ícone e um exemplo de oferta
     cats: { ico: string; img?: string; w?: number; h?: number; nome: string; ex: string }[];
@@ -84,6 +86,7 @@ export const NICHOS: Nicho[] = [
     href: "https://t.me/achou_auto",
     hero: {
       frase: "Carro não precisa ser caro!",
+      final: "Seu carro merece. Seu bolso agradece!",
       sub: "Pneu, som, peça e acessório. Se não for o menor preço, nem vai pro grupo.",
       cats: [
         { ico: "🛞", img: "/produtos/auto-pneus-v1.webp", w: 512, h: 467, nome: "Pneus, rodas e suspensão", ex: "Jogo de pneus aro 14 a 17, rodas e amortecedores" },

@@ -324,7 +324,7 @@ export default async function Landing({ params }: Props) {
               </span>
             )}
             <h2 className="mega land__finaltitulo">
-              <TituloCor frase={h.frase} />
+              <TituloCor frase={h.final ?? h.frase} />
             </h2>
             <p>É de graça e você sai quando quiser.</p>
             <BotaoEntrarNicho nicho={n} />

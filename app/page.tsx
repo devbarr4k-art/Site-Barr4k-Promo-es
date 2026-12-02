@@ -300,7 +300,7 @@ function Nichos() {
           Um grupo pra <span className="lime">cada coisa.</span>
         </h2>
         <p>
-          Os outros jogam tudo junto e vira bagunça. Na ACHOU são <b>{NICHOS.length} grupos separados por assunto</b>: você entra só no
+          Outros grupos jogam tudo junto e vira bagunça. Na ACHOU são <b>{NICHOS.length} grupos separados por assunto</b>: você entra só no
           que te interessa.
         </p>
       </div>
