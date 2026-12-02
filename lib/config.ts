@@ -114,15 +114,15 @@ export const NICHOS: Nicho[] = [
       frase: "Game bom sem pagar preço de lançamento.",
       sub: "Console, PC gamer, periférico e jogo. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
       cats: [
-        { ico: "🎮", img: "/produtos/games-ps5.webp", w: 360, h: 333, nome: "Consoles", ex: "PS5, Xbox e Nintendo Switch" },
-        { ico: "🖥️", img: "/produtos/games-gabinete.webp", w: 413, h: 512, nome: "PC gamer", ex: "Gabinete, placa de vídeo e processador" },
-        { ico: "🎧", img: "/produtos/games-perifericos.webp", w: 341, h: 347, nome: "Periféricos", ex: "Headset, mouse, teclado e cadeira gamer" },
+        { ico: "🎮", img: "/produtos/games-ps5.webp", w: 240, h: 302, nome: "Consoles", ex: "PS5, Xbox e Nintendo Switch" },
+        { ico: "🖥️", img: "/produtos/games-gabinete.webp", w: 405, h: 508, nome: "PC gamer", ex: "Gabinete, placa de vídeo e processador" },
+        { ico: "🎧", img: "/produtos/games-perifericos.webp", w: 298, h: 336, nome: "Periféricos", ex: "Headset, mouse, teclado e cadeira gamer" },
         { ico: "🕹️", img: "/produtos/games-jogo.webp", w: 400, h: 512, nome: "Jogos", ex: "Lançamentos e clássicos em promoção" },
       ],
       vitrine: [
-        { ico: "🎮", img: "/produtos/games-controle.webp", w: 479, h: 287, nome: "Controle DualSense", de: 499, por: 349 },
-        { ico: "🖥️", img: "/produtos/games-monitor.webp", w: 512, h: 359, nome: "Monitor gamer 27” 180Hz", de: 1599, por: 1149 },
-        { ico: "🎧", img: "/produtos/games-headset.webp", w: 341, h: 309, nome: "Headset gamer", de: 399, por: 229 },
+        { ico: "🎮", img: "/produtos/games-controle.webp", w: 358, h: 236, nome: "Controle DualSense", de: 499, por: 349 },
+        { ico: "🖥️", img: "/produtos/games-monitor.webp", w: 403, h: 317, nome: "Monitor gamer 27” 180Hz", de: 1599, por: 1149 },
+        { ico: "🎧", img: "/produtos/games-headset.webp", w: 331, h: 280, nome: "Headset gamer", de: 399, por: 229 },
       ],
       provas: [
         { nome: "Pedro H.", cidade: "São Paulo, SP", produto: "Controle DualSense PS5", texto: "Controle DualSense original lacrado que peguei na oferta relâmpago do grupo! Nas lojas grandes tava absurdo de caro, com o cupom que soltaram aqui saiu muito em conta e chegou em 2 dias.", foto: "/depoimentos/games-dualsense.webp", foco: "50% 40%", economia: 160 },
