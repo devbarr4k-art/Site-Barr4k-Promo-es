@@ -25,7 +25,7 @@ function TituloCor({ frase }: { frase: string }) {
   }
   return (
     <>
-      {a} <span className="land__cor">{b}</span>
+      {a} <span className="land__hl">{b}</span>
     </>
   );
 }
