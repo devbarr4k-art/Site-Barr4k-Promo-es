@@ -6861,8 +6861,6 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 .gmarq__track { display: flex; width: max-content; animation: nichosMarquee 80s linear infinite; }
-.gmarq:hover .gmarq__track,
-.gmarq:focus-within .gmarq__track { animation-play-state: paused; }
 .gmarq__set { display: flex; }
 .gmarq .feat { width: 270px; flex: none; margin-right: 16px; }
 .gmarq .feat__frase {
@@ -6920,4 +6918,19 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   /* faixas e letreiros rodando na GPU */
   .ticker__track, .gmarq__track, .chat__scroll { will-change: transform; transform: translateZ(0); }
   .tgpost { box-shadow: none !important; }
+}
+
+/* "Conheça também": roda sempre, nada pausa */
+.gmarq .gmarq__track { animation-play-state: running !important; }
+
+/* celular: os 3 posts em leque (menores), igual ao PC */
+@media (max-width: 900px) {
+  .hubposts, .land__arte .hubposts--land { position: relative; min-height: 440px; padding-top: 0; display: block; width: 100% !important; max-width: 380px; margin-inline: auto; justify-self: stretch; }
+  .hubposts .tgpost { width: 230px; font-size: 10.5px; }
+  .hubposts .tgpost__foto { height: 96px; }
+  .hubposts .tgpost__foto img { max-height: 80px; }
+  .hubposts__tras, .hubposts__dir { display: block !important; position: absolute; opacity: 0.6; }
+  .hubposts__tras { top: 0; left: 0; rotate: -8deg; }
+  .hubposts__dir { top: 14px; right: 0; left: auto; rotate: 8deg; }
+  .hubposts__frente { position: absolute; z-index: 1; top: 44px; left: 50%; margin: 0; translate: -50% 0; rotate: 1deg; }
 }
