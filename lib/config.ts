@@ -149,7 +149,7 @@ export const NICHOS: Nicho[] = [
     desc: "Console, PC gamer, periférico e jogo com desconto.",
     href: "https://t.me/achou_games",
     hero: {
-      frase: "Setup dos sonhos pagando menos!",
+      frase: "Dê um upgrade no setup, não nos gastos!",
       sub: "Console, PC gamer, periférico e jogo. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
       cats: [
         { ico: "🎮", img: "/produtos/games-ps5.webp", w: 240, h: 302, nome: "Consoles", ex: "PS5, Xbox e Nintendo Switch" },

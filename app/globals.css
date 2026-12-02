@@ -6948,3 +6948,6 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .hubposts__frente { top: 44px; left: 50%; translate: -50% 0; rotate: 1deg; z-index: 1; opacity: 1; }
   .hubposts__tras:active, .hubposts__dir:active { scale: 0.97; }
 }
+
+/* landing: título do hero em maiúsculo, no estilo do "CADA COISA NO SEU LUGAR" do /grupos */
+.land__titulo { text-transform: uppercase; line-height: 0.88; font-size: clamp(2.3rem, 4.8vw, 4.8rem); }
