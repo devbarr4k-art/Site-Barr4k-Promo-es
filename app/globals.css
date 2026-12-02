@@ -6853,37 +6853,25 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .hero__copy { margin-bottom: -18vw; }
 }
 
-/* carrossel "Conheça também" das landings */
-.gcar { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.gcar__trilho {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 3 * 16px) / 4);
-  gap: 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 4px 0;
+/* letreiro "Conheça também" das landings (igual ao carrossel da home) */
+.gmarq {
+  overflow: hidden;
+  padding: 6px 0;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
-.gcar__trilho::-webkit-scrollbar { display: none; }
-.gcar__trilho > * { scroll-snap-align: start; }
-.gcar__seta {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid var(--line-2);
-  background: #151515;
-  color: var(--off);
-  font-size: 18px;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, opacity 0.2s;
+.gmarq__track { display: flex; width: max-content; animation: nichosMarquee 80s linear infinite; }
+.gmarq:hover .gmarq__track,
+.gmarq:focus-within .gmarq__track { animation-play-state: paused; }
+.gmarq__set { display: flex; }
+.gmarq .feat { width: 270px; flex: none; margin-right: 16px; }
+.gmarq .feat__frase {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.gcar__seta:hover:not(:disabled) { background: var(--lime); color: #050505; }
-.gcar__seta:disabled { opacity: 0.25; cursor: default; }
-@media (max-width: 1000px) { .gcar__trilho { grid-auto-columns: calc((100% - 2 * 16px) / 3); } }
-@media (max-width: 760px) {
-  .gcar { grid-template-columns: minmax(0, 1fr); }
-  .gcar__seta { display: none; }
-  .gcar__trilho { grid-auto-columns: 72%; scroll-snap-type: x mandatory; }
+@media (prefers-reduced-motion: reduce) {
+  .gmarq { overflow-x: auto; }
+  .gmarq__track { animation: none; }
 }

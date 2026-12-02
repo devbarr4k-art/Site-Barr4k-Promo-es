@@ -7,7 +7,6 @@ import { Check, Cross } from "@/components/Icons";
 import { Vitrine3D } from "@/components/Vitrine3D";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { CarrosselGrupos } from "@/components/CarrosselGrupos";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
 
@@ -312,11 +311,15 @@ export default async function Landing({ params }: Props) {
           </div>
           <div className="landsec__in land__outros">
             <span className="land__tag">Conheça também</span>
-            <CarrosselGrupos rotulo="Outros grupos da ACHOU">
+            {/* letreiro: os outros grupos passam sozinhos; pausa quando o mouse encosta */}
+            <div className="gmarq" aria-label="Outros grupos da ACHOU">
+              <div className="gmarq__track">
+                {[0, 1].map((set) => (
+                  <div key={set} className="gmarq__set" aria-hidden={set === 1 ? true : undefined}>
               {outros.map((o) => {
                 const segO = o.nome.replace(/^ACHOU\s+/i, "");
                 return (
-                  <Link key={o.id} href={`/grupos/${o.id}`} className="feat" style={{ "--cor": o.cor } as React.CSSProperties}>
+                  <Link key={`${set}-${o.id}`} tabIndex={set === 1 ? -1 : undefined} href={`/grupos/${o.id}`} className="feat" style={{ "--cor": o.cor } as React.CSSProperties}>
                     {o.img ? (
                       <span className="feat__media" aria-hidden="true">
                         <Image
@@ -340,7 +343,10 @@ export default async function Landing({ params }: Props) {
                   </Link>
                 );
               })}
-            </CarrosselGrupos>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       </main>
