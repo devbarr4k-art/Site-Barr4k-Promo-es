@@ -95,7 +95,7 @@ export const NICHOS: Nicho[] = [
         { ico: "🧽", img: "/produtos/auto-limpeza-v1.webp", w: 512, h: 405, nome: "Limpeza automotiva", ex: "Cera, shampoo, aspirador portátil e microfibra" },
       ],
       vitrine: [
-        { ico: "🛞", img: "/produtos/auto-pneus-v1.webp", w: 512, h: 467, nome: "4 pneus Michelin aro 15", de: 1899, por: 1349 },
+        { ico: "🛞", img: "/produtos/auto-pneus-v1.webp", w: 512, h: 467, nome: "4 pneus Michelin", de: 1899, por: 1349 },
         { ico: "📻", img: "/produtos/auto-multimidia-v1.webp", w: 512, h: 451, nome: "Central multimídia 7”", de: 899, por: 549 },
         { ico: "🧽", img: "/produtos/auto-limpeza-v1.webp", w: 512, h: 405, nome: "Kit lavagem automotiva", de: 189, por: 109 },
       ],
