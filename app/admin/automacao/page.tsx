@@ -28,6 +28,7 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
         <Link href="/admin/automacao" aria-current="page">
           Automação
         </Link>
+        <Link href="/admin/landings">Landing Pages</Link>
       </nav>
       <div className="adm__actions">
         <Sair />

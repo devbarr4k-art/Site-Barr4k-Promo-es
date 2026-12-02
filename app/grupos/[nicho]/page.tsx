@@ -5,27 +5,13 @@ import { notFound } from "next/navigation";
 import { Bolt } from "@/components/Logo";
 import { Check, Cross } from "@/components/Icons";
 import { PostsNicho } from "@/components/PostsNicho";
+import { TituloCor } from "@/components/TituloCor";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
+import { aplicarLanding, lerLandings } from "@/lib/landings";
 
-
-// Título em duas partes: a segunda vai na cor do nicho (como o "NO SEU LUGAR" do /grupos).
-// Corta na vírgula/ponto do meio; sem isso, pinta a metade final das palavras.
-function TituloCor({ frase }: { frase: string }) {
-  const p = frase.split(" ");
-  // depois da vírgula/ponto do meio (até 3 palavras); senão as 2 últimas (3 se a penúltima for "o", "de"...)
-  const m = frase.match(/^(.+?[,.])\s+(.+)$/);
-  const depois = m && m[1].split(" ").length >= 2 ? m[2].split(" ").length : 0;
-  let n = depois >= 2 && depois <= 3 ? depois : p.length >= 3 && p[p.length - 2].length <= 2 ? 3 : 2;
-  n = Math.min(n, p.length - 1);
-  return (
-    <>
-      {p.slice(0, -n).join(" ")} <span className="land__hl">{p.slice(-n).join(" ")}</span>
-    </>
-  );
-}
 
 type Props = { params: Promise<{ nicho: string }> };
 
@@ -42,8 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Landing({ params }: Props) {
   const { nicho } = await params;
-  const n = nichoPorId(nicho);
-  if (!n || !temLanding(n)) notFound();
+  const base = nichoPorId(nicho);
+  if (!base || !temLanding(base)) notFound();
+  // título e posts do leque podem ter sido trocados no painel (/admin/landings)
+  const n = aplicarLanding(base, (await lerLandings())[base.id]);
 
   const h = n.hero!;
   const seg = n.nome.replace("ACHOU ", "");

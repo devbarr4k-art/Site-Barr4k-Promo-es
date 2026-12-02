@@ -67,7 +67,7 @@ export type Nicho = {
     sub: string;
     // o que rola no grupo: categoria com ícone e um exemplo de oferta
     cats: { ico: string; img?: string; w?: number; h?: number; nome: string; ex: string }[];
-    vitrine: { ico: string; img?: string; w?: number; h?: number; nome: string; de: number; por: number }[];
+    vitrine: { ico: string; img?: string; w?: number; h?: number; nome: string; de: number; por: number; chamada?: string; fechamento?: string }[];
     // depoimentos de membros desse grupo (sem isso, a landing mostra os da home)
     provas?: Depoimento[];
   };

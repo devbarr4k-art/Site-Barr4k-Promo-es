@@ -14,12 +14,15 @@ function slug(s: string) {
   return h.toString(36).slice(-5).padStart(5, "a");
 }
 
-export function PostsNicho({ nicho }: { nicho: Nicho }) {
-  const posts: PostOferta[] = (nicho.hero?.vitrine ?? [])
+export const CHAMADAS_PADRAO = CHAMADAS;
+export const FECHAMENTOS_PADRAO = FECHAMENTOS;
+
+export function postsDoNicho(nicho: Nicho): PostOferta[] {
+  return (nicho.hero?.vitrine ?? [])
     .filter((v) => v.img)
     .slice(0, 3)
     .map((v, i) => ({
-      chamada: `${v.ico} ${CHAMADAS[i]}`,
+      chamada: v.chamada?.trim() || `${v.ico} ${CHAMADAS[i]}`,
       titulo: v.nome,
       img: v.img!,
       w: v.w ?? 512,
@@ -28,14 +31,18 @@ export function PostsNicho({ nicho }: { nicho: Nicho }) {
       por: v.por,
       oficial: i === 0,
       link: `achou.io/o/${slug(v.nome)}`,
-      fechamento: FECHAMENTOS[i],
+      fechamento: v.fechamento?.trim() || FECHAMENTOS[i],
       hora: HORAS[i],
     }));
+}
+
+export function PostsNicho({ nicho }: { nicho: Nicho }) {
+  const posts = postsDoNicho(nicho);
   if (posts.length === 0) return null;
   return (
     <Leque className="hubposts--land" label={`Exemplos de posts no ${nicho.nome}`}>
       {posts.map((o) => (
-        <PostTelegram key={o.titulo} cabecalho grupo={nicho} o={o} />
+        <PostTelegram key={o.link + o.hora} cabecalho grupo={nicho} o={o} />
       ))}
     </Leque>
   );
