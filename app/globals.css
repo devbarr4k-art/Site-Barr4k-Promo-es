@@ -6910,3 +6910,14 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .hubposts, .land__arte .hubposts--land { min-height: 0; padding-top: 0; }
   .hubposts__frente { margin-top: 0; translate: none; }
 }
+
+/* ── Celular: menos trabalho pra GPU (animações sem engasgar) ── */
+@media (max-width: 900px), (hover: none) {
+  /* granulado animado em tela cheia redesenha tudo a cada quadro: some no celular */
+  .grain { display: none; }
+  /* sombras com filtro são caras; troca por nada */
+  .feat__img, .feat__emoji, .storm__item img, .drop__product img, .tg__media img, .chat__dealimg img, .landcat__ico img { filter: none !important; }
+  /* faixas e letreiros rodando na GPU */
+  .ticker__track, .gmarq__track, .chat__scroll { will-change: transform; transform: translateZ(0); }
+  .tgpost { box-shadow: none !important; }
+}
