@@ -10,6 +10,26 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
 
+
+// Título em duas partes: a segunda vai na cor do nicho (como o "NO SEU LUGAR" do /grupos).
+// Corta na vírgula/ponto do meio; sem isso, pinta a metade final das palavras.
+function TituloCor({ frase }: { frase: string }) {
+  const m = frase.match(/^(.+?[,.])\s+(.+)$/);
+  let a: string, b: string;
+  if (m && m[1].split(" ").length >= 2 && m[2].split(" ").length >= 2) {
+    [a, b] = [m[1], m[2]];
+  } else {
+    const p = frase.split(" ");
+    const k = p.length - Math.max(1, Math.floor(p.length / 2));
+    [a, b] = [p.slice(0, k).join(" "), p.slice(k).join(" ")];
+  }
+  return (
+    <>
+      {a} <span className="land__cor">{b}</span>
+    </>
+  );
+}
+
 type Props = { params: Promise<{ nicho: string }> };
 
 export function generateStaticParams() {
@@ -92,7 +112,9 @@ export default async function Landing({ params }: Props) {
                 )}
                 {n.nome}
               </span>
-              <h1 className="land__titulo">{h.frase}</h1>
+              <h1 className="land__titulo">
+                <TituloCor frase={h.frase} />
+              </h1>
               <p className="land__sub">{h.sub}</p>
               <ul className="land__bullets">
                 {h.cats.map((c) => (
@@ -305,7 +327,9 @@ export default async function Landing({ params }: Props) {
                 {n.emoji}
               </span>
             )}
-            <h2 className="mega land__finaltitulo">{h.frase}</h2>
+            <h2 className="mega land__finaltitulo">
+              <TituloCor frase={h.frase} />
+            </h2>
             <p>É de graça e você sai quando quiser.</p>
             <BotaoEntrarNicho nicho={n} />
           </div>
