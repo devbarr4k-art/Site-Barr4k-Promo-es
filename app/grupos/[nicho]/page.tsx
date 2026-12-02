@@ -112,7 +112,6 @@ export default async function Landing({ params }: Props) {
               <h1 className="land__titulo">
                 <TituloCor frase={h.frase} />
               </h1>
-              <p className="land__sub">{h.sub}</p>
               <ul className="land__bullets">
                 {h.cats.map((c) => (
                   <li key={c.nome}>
