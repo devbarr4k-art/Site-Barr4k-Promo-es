@@ -185,6 +185,13 @@ export const NICHOS: Nicho[] = [
         { ico: "☕", img: "/produtos/mercado-despensa-v1.webp", w: 287, h: 512, nome: "Café torrado 1kg", de: 49, por: 32 },
         { ico: "🧴", img: "/produtos/mercado-limpeza-v1.webp", w: 184, h: 478, nome: "Kit limpeza da casa", de: 89, por: 54 },
       ],
+      provas: [
+        { nome: "Eduardo M.", cidade: "São Paulo, SP", produto: "Kit Massa Konjac MF", texto: "Caixa fechada de massa Konjac Fettuccine (só 9 calorias!) que peguei no achado do grupo. Saiu muito mais barato que em loja de produtos naturais, salvou a dieta!", foto: "/depoimentos/mercado-konjac.webp", foco: "50% 55%", economia: 65 },
+        { nome: "Rafael C.", cidade: "Belo Horizonte, MG", produto: "Pack Cerveja Roleta Russa", texto: "Pack com 6 cervejas extremas Roleta Russa direto no cupom relâmpago que soltaram aqui! Chegou super bem embalado e saiu metade do preço do empório.", foto: "/depoimentos/mercado-roleta.webp", foco: "50% 45%", economia: 80 },
+        { nome: "Fernanda L.", cidade: "Curitiba, PR", produto: "Pack 3 Veja Multiuso", texto: "Pack com 3 Veja Mistura Poderosa no link promocional do grupo. Aproveitei o frete grátis e garanti o estoque de limpeza da casa pagando bem menos que no mercado!", foto: "/depoimentos/mercado-veja.webp", foco: "50% 55%", economia: 25 },
+        { nome: "Lucas P.", cidade: "Campinas, SP", produto: "Caixa Beef Crispy Protein", texto: "Caixa fechada com 10 unidades de Beef Crispy Protein da Shark Pro sabor churrasco! Melhor snack proteico pro pós-treino, peguei no alerta do grupo com desconto absurdo.", foto: "/depoimentos/mercado-beef.webp", foco: "60% 40%", economia: 55 },
+        { nome: "Beatriz A.", cidade: "Rio de Janeiro, RJ", produto: "Combo Higiene & Banho", texto: "Fiz a compra de higiene do mês pelo link que mandaram aqui! Papel higiênico Zapel, sabonetes, Oral-B e esponjas saíram muito mais em conta do que no atacarejo perto de casa.", foto: "/depoimentos/mercado-higiene.webp", foco: "50% 60%", economia: 70 },
+      ],
     },
   },  {
     id: "tech",
