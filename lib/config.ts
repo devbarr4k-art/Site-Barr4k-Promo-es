@@ -85,8 +85,7 @@ export const NICHOS: Nicho[] = [
     desc: "Pneu, som, acessório e peça automotiva no menor preço.",
     href: "https://t.me/achou_auto",
     hero: {
-      frase: "Carro não precisa ser caro!",
-      final: "Seu carro merece. Seu bolso agradece!",
+      frase: "Seu carro merece. Seu bolso agradece!",
       sub: "Pneu, som, peça e acessório. Se não for o menor preço, nem vai pro grupo.",
       cats: [
         { ico: "🛞", img: "/produtos/auto-pneus-v1.webp", w: 512, h: 467, nome: "Pneus, rodas e suspensão", ex: "Jogo de pneus aro 14 a 17, rodas e amortecedores" },
