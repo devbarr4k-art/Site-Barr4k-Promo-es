@@ -159,6 +159,14 @@ export const NICHOS: Nicho[] = [
         { ico: "☕", img: "/produtos/casa-cozinha-v1.webp", w: 260, h: 308, nome: "Cafeteira expresso", de: 799, por: 549 },
         { ico: "🛋️", img: "/produtos/casa-moveis-v1.webp", w: 512, h: 270, nome: "Sofá retrátil 3 lugares", de: 2499, por: 1699 },
       ],
+      provas: [
+        { nome: "Mariana S.", cidade: "Belo Horizonte, MG", produto: "Air Fryer Black+Decker", texto: "Namorando essa air fryer da Black+Decker faz tempo! Peguei na oferta relâmpago do grupo com cupom de desconto. Chegou lacrada em 3 dias e já estreei hoje, super prática!", foto: "/depoimentos/casa-airfryer.webp", foco: "50% 40%", economia: 150 },
+        { nome: "Rodrigo T.", cidade: "São Paulo, SP", produto: "Kit 2 Estantes Organizadoras", texto: "Peguei logo duas estantes organizadoras pro quarto/lavanderia. Preço imbatível no link do grupo, bem firmes e super fáceis de encaixar. No comércio local tava quase o dobro do preço.", foto: "/depoimentos/casa-estantes.webp", foco: "50% 40%", economia: 120 },
+        { nome: "Cláudia M.", cidade: "Campinas, SP", produto: "Jogo de Panelas Tramontina", texto: "Jogo de panelas Tramontina antiaderente novo! Chegou tudo bem embalado, sem nenhum risco. Peguei na promoção que postaram de madrugada aqui, descontão top!", foto: "/depoimentos/casa-panelas.webp", foco: "50% 40%", economia: 140 },
+        { nome: "Patrícia K.", cidade: "Curitiba, PR", produto: "Jogo de Cama Premium", texto: "Jogo de cama verde oliva completo com detalhe bordado, super macio! O preço tava tão bom que achei que fosse erro, mas chegou perfeito e lacrado. Vale muito ativar as notificações!", foto: "/depoimentos/casa-cama.webp", foco: "50% 30%", economia: 110 },
+        { nome: "Bruno G.", cidade: "Rio de Janeiro, RJ", produto: "Robô Aspirador Velds", texto: "Robô aspirador Velds que peguei pelo link promocional do grupo! Chegou agora na caixa e o preço saiu muito abaixo de qualquer site que eu vinha monitorando.", foto: "/depoimentos/casa-robo.webp", foco: "50% 45%", economia: 220 },
+        { nome: "Juliana R.", cidade: "Porto Alegre, RS", produto: "Kit Potes Herméticos Vidro", texto: "Kit de potes herméticos de vidro com trava na tampa. Estava louca pra organizar a geladeira e a despensa e esse cupom veio na hora certa. Qualidade impecável!", foto: "/depoimentos/casa-potes.webp", foco: "50% 50%", economia: 75 },
+      ],
     },
   },
   {
