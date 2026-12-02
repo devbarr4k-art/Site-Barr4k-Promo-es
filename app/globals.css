@@ -6847,3 +6847,8 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .auto__canais li .auto__campo { width: min(260px, 100%); min-height: 36px; padding: 6px 10px; margin-left: auto; font-size: 13.5px; }
 .auto__canais li > a, .auto__canais li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .auto__nova > summary.adm__btn { color: #050505; font-size: 14px; }
+
+/* hero: o texto usa a mesma margem negativa do celular, assim os dois ficam centralizados juntos */
+@media (min-width: 900px) {
+  .hero__copy { margin-bottom: -18vw; }
+}

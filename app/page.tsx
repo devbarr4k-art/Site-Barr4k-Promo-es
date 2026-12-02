@@ -145,8 +145,8 @@ function CTAButtons({ origem }: { origem: string }) {
           <WhatsIcon size={16} />
         </span>
         <span className="btn__label">
-          <span>Entrar no grupo</span>
-          <span aria-hidden="true">Entrar no grupo</span>
+          <span>Ver todos os grupos</span>
+          <span aria-hidden="true">Ver todos os grupos</span>
         </span>
       </Link>
     </div>
