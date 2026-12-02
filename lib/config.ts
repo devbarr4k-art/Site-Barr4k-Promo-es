@@ -72,6 +72,13 @@ export const NICHOS: Nicho[] = [
         { ico: "📻", img: "/produtos/auto-multimidia-v1.webp", w: 512, h: 451, nome: "Central multimídia 7”", de: 899, por: 549 },
         { ico: "🧽", img: "/produtos/auto-limpeza-v1.webp", w: 512, h: 405, nome: "Kit lavagem automotiva", de: 189, por: 109 },
       ],
+      provas: [
+        { nome: "Henrique B.", cidade: "São José dos Campos, SP", produto: "CarPlay Sem Fio", texto: "Adaptador CarPlay sem fio direto no MediaNav do carro! Peguei no cupom do grupo, conectou sozinho assim que liguei a chave e roda Waze e Spotify liso sem nenhum cabo pendurado.", foto: "/depoimentos/auto-carplay.webp", foco: "50% 45%", economia: 175 },
+        { nome: "Vinícius A.", cidade: "Londrina, PR", produto: "Kit LED Automotivo", texto: "Kit de lâmpadas LED com projetor que peguei na promoção do grupo. Acabamento todo em alumínio, chegou bem protegido na caixa e deu outra cara pra iluminação noturna do carro!", foto: "/depoimentos/auto-led.webp", foco: "50% 50%", economia: 130 },
+        { nome: "Camila M.", cidade: "Ribeirão Preto, SP", produto: "Lava Jato Portátil", texto: "Lavadora de alta pressão Mondial compacta pra lavar o carro e o quintal em casa! Peguei na oferta relâmpago que soltaram aqui, super leve de carregar e já veio com as lanças completas.", foto: "/depoimentos/auto-lavadora.webp", foco: "50% 55%", economia: 240 },
+        { nome: "Daniel F.", cidade: "Florianópolis, SC", produto: "Dashcam Veicular", texto: "Dashcam DDPAI discreta instalada atrás do retrovisor! Qualidade de gravação absurda de dia e à noite. Peguei pelo alerta do grupo bem abaixo do preço normal, segurança total no trânsito.", foto: "/depoimentos/auto-dashcam.webp", foco: "50% 50%", economia: 195 },
+        { nome: "Ramon S.", cidade: "Rio de Janeiro, RJ", produto: "Auxiliar de Partida", texto: "Auxiliar de partida com compressor de ar integrado! Acabou de chegar no pacote do Mercado Livre com o cupom do grupo. Item indispensável pra deixar no porta-malas e nunca passar perrengue.", foto: "/depoimentos/auto-partida.webp", foco: "50% 70%", economia: 210 },
+      ],
     },
   },
   {
@@ -97,6 +104,13 @@ export const NICHOS: Nicho[] = [
         { ico: "👟", img: "/produtos/esportes-tenis-v1.webp", w: 512, h: 237, nome: "Tênis de corrida", de: 599, por: 349 },
         { ico: "🥤", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, nome: "Whey protein 900g", de: 189, por: 119 },
         { ico: "🏋️", img: "/produtos/esportes-musculacao-v1.webp", w: 360, h: 489, nome: "Kit halteres 20kg", de: 349, por: 229 },
+      ],
+      provas: [
+        { nome: "Camila R.", cidade: "Curitiba, PR", produto: "Tênis de Corrida", texto: "Tava de olho nesse tênis pra correr faz tempo, mas o preço nas lojas físicas tava absurdo. Peguei no link do grupo com o cupom e economizei quase 200 reais! Conforto absurdo.", foto: "/depoimentos/esportes-tenis.webp", foco: "50% 50%", economia: 180 },
+        { nome: "Guilherme S.", cidade: "São Paulo, SP", produto: "Kit Corta-Vento & Shorts", texto: "Kit corta-vento + short de treino chegou hoje! Tecido super leve, acabamento impecável. No site oficial tava bem mais caro, vale muito a pena ativar as notificações aqui.", foto: "/depoimentos/esportes-jaqueta.webp", foco: "50% 40%", economia: 110 },
+        { nome: "Rodrigo M.", cidade: "Belo Horizonte, MG", produto: "Combo Whey + Creatina", texto: "Whey 100% + Creatina saiu preço de banana no cupom relâmpago que postaram aqui semana passada! Chegou rápido, lacrado e com validade longa. Salvou o bolso do mês!", foto: "/depoimentos/esportes-suplementos.webp", foco: "50% 60%", economia: 130 },
+        { nome: "Felipe T.", cidade: "Rio de Janeiro, RJ", produto: "Kit Crossfit Grip + Corda", texto: "Grip de couro e corda rápida de rolamento. Comprei na oferta que soltaram aqui, chegou em 3 dias. Qualidade top pra mandar os double unders sem gastar uma fortuna.", foto: "/depoimentos/esportes-corda.webp", foco: "50% 45%", economia: 85 },
+        { nome: "Juliana F.", cidade: "Porto Alegre, RS", produto: "Kit Treino Funcional", texto: "Kit de elásticos e acessórios pra treinar em casa quando a academia fecha. Material bem reforçado, as travas são ótimas. Peguei na promoção do grupo e saiu metade do preço!", foto: "/depoimentos/esportes-cones.webp", foco: "50% 50%", economia: 90 },
       ],
     },
   },
