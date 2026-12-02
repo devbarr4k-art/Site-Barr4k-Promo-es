@@ -37,10 +37,7 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
         ? `btn btn--lime btn--sm btn--txt${whats ? " btn--duo" : ""}`
         : `btn btn--block btn--nicho${whats ? " btn--duo" : ""}`;
 
-  const miolo =
-    variante === "bloco" ? (
-      texto
-    ) : (
+  const miolo = (
       <>
         <span className="btn__fill" aria-hidden="true" />
         {variante === "lg" &&

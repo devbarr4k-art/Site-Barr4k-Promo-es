@@ -6969,3 +6969,7 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 
 /* lista do hero com um respiro depois do título (a descrição saiu) */
 .land__bullets { margin-top: 28px; }
+
+/* botão "Entrar no grupo" do card: mesma animação do botão grande (preenche e o texto rola) */
+.btn--block .btn__fill { top: 0; bottom: 0; left: 0; width: 0; }
+.btn--block:hover .btn__fill, .btn--block:focus-visible .btn__fill { width: 100%; }
