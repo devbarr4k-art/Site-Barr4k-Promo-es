@@ -6892,3 +6892,21 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 /* landing: foto da categoria sempre inteira dentro do quadrado (sem corte em cima/embaixo) */
 .landcat__ico { position: relative; overflow: visible; border-radius: 0; }
 .landcat__ico img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; }
+
+/* ── Landing no celular (no fim do arquivo pra valer por cima das regras gerais) ── */
+@media (max-width: 900px) {
+  .landcmp__grid { grid-template-columns: minmax(0, 420px); }
+  .landcats { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  /* botão do topo não encolhe nem corta o texto */
+  .nav--sub > .btn { flex-shrink: 0; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+  .nav--sub .btn__label { white-space: nowrap; }
+  .landcat { padding: 20px; column-gap: 16px; }
+  .landcat__ico { width: 60px; height: 60px; }
+}
+@media (max-width: 900px) {
+  /* hero: só o post da frente, sem o vão em cima/embaixo */
+  .hubposts, .land__arte .hubposts--land { min-height: 0; padding-top: 0; }
+  .hubposts__frente { margin-top: 0; translate: none; }
+}
