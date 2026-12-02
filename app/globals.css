@@ -6888,3 +6888,7 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
     box-shadow: 0 44px 90px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px color-mix(in srgb, var(--cor) 30%, transparent);
   }
 }
+
+/* landing: foto da categoria sempre inteira dentro do quadrado (sem corte em cima/embaixo) */
+.landcat__ico { position: relative; overflow: visible; border-radius: 0; }
+.landcat__ico img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; }
