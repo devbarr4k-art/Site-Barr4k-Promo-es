@@ -6966,3 +6966,6 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .land__titulo { line-height: 0.98; }
 .land__titulo .land__hl { background-position: left 55%; background-size: 0% 86%; }
 @keyframes selecionarNicho { to { background-size: 100% 86%; color: #050505; } }
+
+/* lista do hero com um respiro depois do título (a descrição saiu) */
+.land__bullets { margin-top: 28px; }
