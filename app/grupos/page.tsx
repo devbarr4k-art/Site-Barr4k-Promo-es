@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { NICHOS, nichoPorId, temLanding } from "@/lib/config";
+import { NICHOS, nichoPorId, temLanding, destinoDoNicho } from "@/lib/config";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Leque } from "@/components/Leque";
 
@@ -71,12 +71,19 @@ export default function Grupos() {
         </section>
 
         {/* faixa com todos os grupos (igual ao ticker da home) */}
-        <div className="ticker ticker--grupos" aria-hidden="true">
+        <nav className="ticker ticker--grupos" aria-label="Todos os grupos">
           <div className="ticker__track">
             {[0, 1].map((c) => (
               <div key={c} className="ticker__set">
                 {NICHOS.map((n) => (
-                  <span key={`${n.id}-${c}`} className="ticker__item">
+                  <Link
+                    key={`${n.id}-${c}`}
+                    href={destinoDoNicho(n)}
+                    {...(temLanding(n) ? {} : { target: "_blank", rel: "noopener" })}
+                    className="ticker__item ticker__item--link"
+                    tabIndex={c === 1 ? -1 : undefined}
+                    aria-hidden={c === 1 ? true : undefined}
+                  >
                     <i>
                       {n.img ? (
                         <Image
@@ -92,12 +99,12 @@ export default function Grupos() {
                       )}
                     </i>
                     <span>{n.nome}</span>
-                  </span>
+                  </Link>
                 ))}
               </div>
             ))}
           </div>
-        </div>
+        </nav>
 
         {/* TODOS OS GRUPOS numa lista só: os que têm página abrem a landing, os outros vão direto pro Telegram */}
         <section className="hubsec hubsec--todos" aria-labelledby="hub-todos" id="hub-todos">

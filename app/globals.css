@@ -6978,3 +6978,7 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .land .dep__produto { color: var(--cor); border-color: color-mix(in srgb, var(--cor) 40%, transparent); }
 .land .dep__eco { color: var(--cor); }
 .land .dep:hover { border-color: color-mix(in srgb, var(--cor) 45%, transparent); }
+
+/* faixa de grupos do /grupos: cada nome leva pra landing */
+.ticker__item--link { color: inherit; text-decoration: none; cursor: pointer; transition: opacity .2s; }
+.ticker__item--link:hover { opacity: .65; }
