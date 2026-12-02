@@ -149,7 +149,7 @@ export const NICHOS: Nicho[] = [
     desc: "Console, PC gamer, periférico e jogo com desconto.",
     href: "https://t.me/achou_games",
     hero: {
-      frase: "Game bom sem pagar preço de lançamento.",
+      frase: "Setup dos sonhos pagando menos!",
       sub: "Console, PC gamer, periférico e jogo. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
       cats: [
         { ico: "🎮", img: "/produtos/games-ps5.webp", w: 240, h: 302, nome: "Consoles", ex: "PS5, Xbox e Nintendo Switch" },
@@ -184,7 +184,7 @@ export const NICHOS: Nicho[] = [
     desc: "Eletro, móvel, cozinha e decoração.",
     href: "https://t.me/achou_casa",
     hero: {
-      frase: "Sua casa mais barata.",
+      frase: "Casa bonita não custa caro!",
       sub: "Eletro, móvel, cozinha e decoração. Só entra o que tá barato de verdade.",
       cats: [
         { ico: "🧊", img: "/produtos/casa-eletro-v1.webp", w: 161, h: 308, nome: "Eletrodomésticos", ex: "Geladeira, air fryer, micro-ondas e lava e seca" },
@@ -218,7 +218,7 @@ export const NICHOS: Nicho[] = [
     desc: "Bebida, limpeza, higiene e item de mercado.",
     href: "https://t.me/achou_mercado",
     hero: {
-      frase: "O mercado do mês com desconto.",
+      frase: "Compra do mês com desconto!",
       sub: "Bebida, limpeza, higiene e despensa. Poucas mensagens por dia, só as que valem.",
       cats: [
         { ico: "🍺", img: "/produtos/mercado-bebidas-v1.webp", w: 143, h: 301, nome: "Bebidas e adega", ex: "Cerveja, vinho e refrigerante em caixa" },
@@ -284,7 +284,7 @@ export const NICHOS: Nicho[] = [
     desc: "Ração, petisco e acessório pro seu bicho.",
     href: "https://t.me/achou_pets",
     hero: {
-      frase: "Seu bicho bem cuidado gastando menos.",
+      frase: "Seu pet feliz gastando menos!",
       sub: "Ração, petisco, areia e acessório. Ração em promoção acaba rápido, então a gente avisa na hora.",
       cats: [
         { ico: "🦴", img: "/produtos/pets-racao.webp", w: 264, h: 496, nome: "Ração e petisco", ex: "Ração seca, úmida e sachê das marcas boas" },
@@ -318,7 +318,7 @@ export const NICHOS: Nicho[] = [
     desc: "Furadeira, kit e ferramenta pra obra e casa.",
     href: "https://t.me/achou_ferramentas",
     hero: {
-      frase: "Ferramenta boa pelo preço certo.",
+      frase: "Ferramenta boa pelo preço justo!",
       sub: "Furadeira, parafusadeira, kit e acessório. Pra obra, pra oficina ou pra pendurar um quadro.",
       cats: [
         { ico: "🔌", img: "/produtos/ferramentas-eletricas.webp", w: 382, h: 279, nome: "Elétricas", ex: "Furadeira, parafusadeira, serra e lixadeira" },
@@ -352,7 +352,7 @@ export const NICHOS: Nicho[] = [
     desc: "Brinquedo, enxoval e tudo pros pequenos.",
     href: "https://t.me/achou_infantil",
     hero: {
-      frase: "Tudo pros pequenos, mais barato.",
+      frase: "Tudo pros pequenos, mais barato!",
       sub: "Brinquedo, fralda, enxoval e passeio. Fralda em promoção some rápido, então a gente manda na hora.",
       cats: [
         { ico: "🧸", img: "/produtos/infantil-brinquedo.webp", w: 329, h: 447, nome: "Brinquedos", ex: "Boneca, carrinho, pelúcia e jogo educativo" },
@@ -386,7 +386,7 @@ export const NICHOS: Nicho[] = [
     desc: "Camping, trilha e equipamento outdoor.",
     href: "https://t.me/achou_aventura",
     hero: {
-      frase: "Pé na trilha sem gastar muito.",
+      frase: "Aventure-se sem pagar caro!",
       sub: "Camping, pesca, trilha e equipamento outdoor. Barraca, lanterna e tudo que cabe na mochila.",
       cats: [
         { ico: "⛺", img: "/produtos/aventura-barraca.webp", w: 512, h: 316, nome: "Camping", ex: "Barraca, saco de dormir, colchão inflável e fogareiro" },
@@ -488,7 +488,7 @@ export const NICHOS: Nicho[] = [
     desc: "Livro, box e leitura em oferta.",
     href: "https://t.me/achou_livros",
     hero: {
-      frase: "Livro bom, preço melhor ainda.",
+      frase: "Mais livros, menos gastos!",
       sub: "Lançamento, clássico, box, mangá e HQ. Preço de livro muda toda hora, a gente avisa quando cai.",
       cats: [
         { ico: "📖", img: "/produtos/livros-romance.webp", w: 419, h: 392, nome: "Ficção e romance", ex: "Lançamentos, clássicos e os mais vendidos" },
@@ -522,7 +522,7 @@ export const NICHOS: Nicho[] = [
     desc: "Skincare, maquiagem e cuidado pessoal.",
     href: "https://t.me/achou_beleza",
     hero: {
-      frase: "Skincare e make sem pagar caro.",
+      frase: "Você mais bonita pagando menos!",
       sub: "Maquiagem, skincare, cabelo e cuidado pessoal. Da marca de farmácia à importada.",
       cats: [
         { ico: "💄", img: "/produtos/beleza-maquiagem.webp", w: 355, h: 244, nome: "Maquiagem", ex: "Base, batom, máscara e paleta" },
