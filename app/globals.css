@@ -6878,3 +6878,13 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 
 /* landing: leque de posts do canal no lugar da vitrine 3D (ocupa a coluna toda pra abrir o leque) */
 .land__arte .hubposts--land { width: 100%; max-width: 560px; justify-self: center; margin-inline: auto; }
+/* landing: borda dos posts na cor do nicho (no lugar do verde-lima) */
+.hubposts--land .tgpost { border-color: color-mix(in srgb, var(--cor) 22%, transparent); }
+@media (hover: hover) {
+  .hubposts--land .hubposts__tras:hover .tgpost,
+  .hubposts--land .hubposts__dir:hover .tgpost,
+  .hubposts--land .hubposts__frente:hover .tgpost {
+    border-color: color-mix(in srgb, var(--cor) 60%, transparent);
+    box-shadow: 0 44px 90px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px color-mix(in srgb, var(--cor) 30%, transparent);
+  }
+}
