@@ -6967,3 +6967,10 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 @media (prefers-reduced-motion: reduce) {
   .land__hl { animation: none; background-size: 100% 100%; color: #050505; }
 }
+/* título grande do fim: sem a faixa (fica enorme); só a cor do nicho */
+.land__finaltitulo .land__hl { background: none; animation: none; color: var(--cor); padding: 0; margin: 0; }
+/* título do topo: faixa mais baixa que a linha, sem invadir a linha de cima */
+.land__titulo { line-height: 0.98; }
+.land__titulo .land__hl { background-position: left 55%; background-size: 0% 86%; }
+@keyframes selecionarNicho { to { background-size: 100% 86%; color: #050505; } }
+@media (prefers-reduced-motion: reduce) { .land__titulo .land__hl { background-size: 100% 86%; } }

@@ -14,18 +14,15 @@ import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/con
 // Título em duas partes: a segunda vai na cor do nicho (como o "NO SEU LUGAR" do /grupos).
 // Corta na vírgula/ponto do meio; sem isso, pinta a metade final das palavras.
 function TituloCor({ frase }: { frase: string }) {
+  const p = frase.split(" ");
+  // depois da vírgula/ponto do meio (até 3 palavras); senão as 2 últimas (3 se a penúltima for "o", "de"...)
   const m = frase.match(/^(.+?[,.])\s+(.+)$/);
-  let a: string, b: string;
-  if (m && m[1].split(" ").length >= 2 && m[2].split(" ").length >= 2) {
-    [a, b] = [m[1], m[2]];
-  } else {
-    const p = frase.split(" ");
-    const k = p.length - Math.max(1, Math.floor(p.length / 2));
-    [a, b] = [p.slice(0, k).join(" "), p.slice(k).join(" ")];
-  }
+  const depois = m && m[1].split(" ").length >= 2 ? m[2].split(" ").length : 0;
+  let n = depois >= 2 && depois <= 3 ? depois : p.length >= 3 && p[p.length - 2].length <= 2 ? 3 : 2;
+  n = Math.min(n, p.length - 1);
   return (
     <>
-      {a} <span className="land__hl">{b}</span>
+      {p.slice(0, -n).join(" ")} <span className="land__hl">{p.slice(-n).join(" ")}</span>
     </>
   );
 }
