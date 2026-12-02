@@ -77,7 +77,7 @@ export const NICHOS: Nicho[] = [
   {
     id: "auto",
     nome: "ACHOU Auto",
-    cor: "#ff4d4d",
+    cor: "#1fd1c1",
     emoji: "🚗",
     img: "/grupos/auto.webp",
     w: 512,
