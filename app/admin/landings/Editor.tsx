@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CardDepoimento } from "@/components/Depoimentos";
 import { Bolt } from "@/components/Logo";
 import { NICHOS_LANDING, brl, perfilDoNicho, type Nicho } from "@/lib/config";
@@ -64,6 +64,10 @@ function formDe(n: Nicho, e?: LandingEdit): Form {
   };
 }
 
+// fotos subindo agora: o "Salvar" espera, senão a landing salva sem a foto nova e pede pra salvar de novo
+const SUBIDA = "lped:subida";
+const avisarSubida = (d: number) => window.dispatchEvent(new CustomEvent(SUBIDA, { detail: d }));
+
 /** Reduz a foto no navegador (lado maior 900px, webp) antes de subir: envio rápido e leve. */
 async function reduzir(f: File): Promise<{ blob: Blob; w: number; h: number }> {
   const bmp = await createImageBitmap(f);
@@ -87,6 +91,7 @@ function Avatar({ nicho, src, nome, onFoto, onErro }: { nicho: string; src: stri
   const subir = async (f?: File | null) => {
     if (!f) return;
     setSubindo(true);
+    avisarSubida(1);
     try {
       const r0 = await reduzir(f);
       const fd = new FormData();
@@ -99,6 +104,7 @@ function Avatar({ nicho, src, nome, onFoto, onErro }: { nicho: string; src: stri
       onErro(e instanceof Error ? e.message : "Não deu pra enviar o avatar.");
     } finally {
       setSubindo(false);
+      avisarSubida(-1);
       if (input.current) input.current.value = "";
     }
   };
@@ -141,6 +147,7 @@ function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro }: { nicho: string;
   const subir = async (f?: File | null) => {
     if (!f) return;
     setSubindo(true);
+    avisarSubida(1);
     try {
       const r0 = await reduzir(f);
       const fd = new FormData();
@@ -153,6 +160,7 @@ function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro }: { nicho: string;
       onErro(e instanceof Error ? e.message : "Não deu pra enviar a foto.");
     } finally {
       setSubindo(false);
+      avisarSubida(-1);
       if (input.current) input.current.value = "";
     }
   };
@@ -265,6 +273,12 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const [secao, setSecao] = useState<Secao>("leque");
   const [prova, setProva] = useState(0);
   const [pagProvas, setPagProvas] = useState(0);
+  const [subindo, setSubindo] = useState(0);
+  useEffect(() => {
+    const f = (e: Event) => setSubindo((n) => Math.max(0, n + ((e as CustomEvent).detail as number)));
+    window.addEventListener(SUBIDA, f);
+    return () => window.removeEventListener(SUBIDA, f);
+  }, []);
 
   const lista = useMemo(() => organizar(NICHOS_LANDING, cfg, true), [cfg]);
   const original = useMemo(() => JSON.stringify(formDe(nicho, salvos[id])), [nicho, salvos, id]);
@@ -478,8 +492,8 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
                 Restaurar padrão
               </button>
             )}
-            <button type="button" className="adm__btn lped__salvar" onClick={salvar} disabled={salvando || !mudou}>
-              {salvando ? "Salvando…" : mudou ? "Salvar alterações" : "Tudo salvo"}
+            <button type="button" className="adm__btn lped__salvar" onClick={salvar} disabled={salvando || subindo > 0 || !mudou}>
+              {salvando ? "Salvando…" : subindo > 0 ? "Esperando a foto subir…" : mudou ? "Salvar alterações" : "Tudo salvo"}
             </button>
           </div>
         </div>
