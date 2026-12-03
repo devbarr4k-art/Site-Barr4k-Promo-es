@@ -60,8 +60,11 @@ async function conferirCadastro() {
   }
 }
 
-export function abrirCadastro(canal: Canal, origem: string) {
-  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { canal, origem } }));
+// destino: link do grupo do nicho (landing). Só aceita link de convite do Telegram/WhatsApp.
+const destinoOk = (u?: string) => (u && /^https:\/\/(t\.me|whatsapp\.com|chat\.whatsapp\.com)\//.test(u) ? u : null);
+
+export function abrirCadastro(canal: Canal, origem: string, destino?: string, grupo?: string) {
+  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { canal, origem, destino: destinoOk(destino), grupo } }));
 }
 
 /** Quem já se cadastrou vai direto pro grupo; quem não, vê o cadastro */
@@ -128,6 +131,8 @@ export function LeadModal() {
   const [url, setUrl] = useState<string | null>(null);
   const [interesses, setInteresses] = useState<string[]>([]);
   const [salvo, setSalvo] = useState(false);
+  const [destino, setDestino] = useState<string | null>(null);
+  const [grupo, setGrupo] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const primeiro = useRef<HTMLInputElement>(null);
 
@@ -137,8 +142,10 @@ export function LeadModal() {
 
   useEffect(() => {
     const abrir = (e: Event) => {
-      const d = (e as CustomEvent).detail as { canal: Canal; origem: string };
+      const d = (e as CustomEvent).detail as { canal: Canal; origem: string; destino?: string | null; grupo?: string };
       setCanal(d.canal);
+      setDestino(d.destino ?? null);
+      setGrupo(d.grupo ?? "");
       setOrigem(d.origem);
       setErro("");
       setUrl(null);
@@ -173,8 +180,9 @@ export function LeadModal() {
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Não deu pra enviar. Tente de novo.");
-      guardarLink(canal, j.url, typeof j.k === "string" ? j.k : null);
-      setUrl(j.url);
+      const final = destino ?? j.url;
+      if (!destino) guardarLink(canal, j.url, typeof j.k === "string" ? j.k : null);
+      setUrl(final);
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -182,7 +190,7 @@ export function LeadModal() {
     }
   };
 
-  const nomeCanal = canal === "whatsapp" ? "comunidade do WhatsApp" : "grupo do Telegram";
+  const nomeCanal = grupo ? `${grupo} no ${canal === "whatsapp" ? "WhatsApp" : "Telegram"}` : canal === "whatsapp" ? "comunidade do WhatsApp" : "grupo do Telegram";
 
   const alternar = (c: string) => setInteresses((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]));
   const salvarInteresses = async () => {
@@ -215,7 +223,7 @@ export function LeadModal() {
           <div className="gate__done">
             <span className="gate__selo">Acesso liberado</span>
             <h2>Tudo certo!</h2>
-            <p>Seu acesso {canal === "whatsapp" ? "à" : "ao"} {nomeCanal} está liberado.</p>
+            <p>Seu acesso {grupo ? "ao" : canal === "whatsapp" ? "à" : "ao"} {nomeCanal} está liberado.</p>
             <a className="gate__go" href={url} target="_blank" rel="noopener" onClick={() => rastrear("grupo", { c: canal, o: origem })}>
               {canal === "whatsapp" ? <WhatsIcon size={18} /> : <TelegramIcon size={18} />}
               Abrir {canal === "whatsapp" ? "o WhatsApp" : "o Telegram"}
@@ -251,7 +259,7 @@ export function LeadModal() {
             <span className="gate__selo">Acesso gratuito</span>
             <h2>Entre para a ACHOU!</h2>
             <p className="gate__lema">As melhores ofertas, direto no seu celular.</p>
-            <p>Cadastre-se gratuitamente e desbloqueie {canal === "whatsapp" ? "a nossa" : "o nosso"} {nomeCanal}.</p>
+            <p>Cadastre-se gratuitamente e desbloqueie {grupo ? "o" : canal === "whatsapp" ? "a nossa" : "o nosso"} {nomeCanal}.</p>
 
             <label className="gate__field">
               <span>Nome</span>

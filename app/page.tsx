@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Bolt, Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
-import { GateLink, LeadModal } from "@/components/LeadGate";
+import { GateLink } from "@/components/LeadGate";
 import { BtnTxt } from "@/components/GruposUI";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Rastreio } from "@/components/Rastreio";
@@ -335,7 +335,6 @@ export default async function Home() {
   return (
     <>
       <Motion />
-      <LeadModal />
       <Rastreio />
       <div className="grain" aria-hidden="true" />
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, Inter_Tight, Poppins } from "next/font/google";
 import "./globals.css";
+import { LeadModal } from "@/components/LeadGate";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const interTight = Inter_Tight({ variable: "--font-tight", subsets: ["latin"] });
@@ -25,7 +26,11 @@ export const viewport: Viewport = { themeColor: "#050505" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" translate="no" className={`${inter.variable} ${interTight.variable} ${poppins.variable} ${archivo.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* cadastro antes de entrar em qualquer grupo (home, landings, /grupos) */}
+        <LeadModal />
+      </body>
     </html>
   );
 }

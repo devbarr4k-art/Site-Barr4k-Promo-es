@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TelegramIcon, WhatsIcon } from "./Icons";
+import { abrirCadastro } from "./LeadGate";
 
 type Props = {
   nome: string;
@@ -63,11 +64,17 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
       </>
     );
 
+  // sempre passa pelo formulário; depois do cadastro o botão leva pro grupo deste nicho
+  const cadastro = (canal: "telegram" | "whatsapp") => {
+    setAberto(false);
+    abrirCadastro(canal, `nicho:${nome}`, canal === "whatsapp" ? whats : telegram, nome);
+  };
+
   if (!whats) {
     return (
-      <a className={classe} href={telegram} target="_blank" rel="noopener" style={estilo}>
+      <button type="button" className={classe} style={estilo} onClick={() => cadastro("telegram")}>
         {miolo}
-      </a>
+      </button>
     );
   }
 
@@ -90,7 +97,7 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
           <h2>Onde você quer receber as ofertas do {nome}?</h2>
           <p>Escolha o app. As ofertas são as mesmas nos dois.</p>
           <div className="duo__opcoes">
-            <a className="duo__op duo__op--whats" href={whats} target="_blank" rel="noopener" onClick={() => setAberto(false)}>
+            <button type="button" className="duo__op duo__op--whats" onClick={() => cadastro("whatsapp")}>
               <span className="duo__ico">
                 <WhatsIcon size={26} />
               </span>
@@ -98,8 +105,8 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
                 <b>WhatsApp</b>
                 <small>Mais prático, já tá no seu celular</small>
               </span>
-            </a>
-            <a className="duo__op duo__op--tg" href={telegram} target="_blank" rel="noopener" onClick={() => setAberto(false)}>
+            </button>
+            <button type="button" className="duo__op duo__op--tg" onClick={() => cadastro("telegram")}>
               <span className="duo__ico">
                 <TelegramIcon size={26} />
               </span>
@@ -107,7 +114,7 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
                 <b>Telegram</b>
                 <small>Chega uns segundos antes e dá pra buscar ofertas antigas</small>
               </span>
-            </a>
+            </button>
           </div>
         </div>
       </dialog>
