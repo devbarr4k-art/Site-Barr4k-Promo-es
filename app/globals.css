@@ -7950,7 +7950,7 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .rk-premios { position: relative; overflow: visible; padding-top: 26px; }
 .rk-premios { margin-top: 40px; }
 .rk-premios__topo { display: flex; align-items: center; gap: 12px; padding-right: clamp(120px, 12vw, 160px); min-height: 64px; }
-.rk-premios__ico { width: 52px; height: auto; flex: none; filter: drop-shadow(0 8px 12px rgb(0 0 0 / .5)); animation: rk-flutua 5s ease-in-out infinite; }
+.rk-premios__ico { width: 52px; height: auto; flex: none; filter: drop-shadow(0 8px 12px rgb(0 0 0 / .5)); }
 .rk-premios__sup { display: block; margin-bottom: 2px; color: var(--g1); font: 700 12px var(--body); text-transform: uppercase; letter-spacing: .08em; }
 .rk-trofeu { position: absolute; z-index: 2; top: -78px; right: -22px; width: clamp(150px, 15vw, 206px); pointer-events: none; filter: drop-shadow(0 26px 30px rgb(0 0 0 / .6)); animation: rk-flutua 4.5s ease-in-out infinite; }
 .rk-trofeu::before { content: ""; position: absolute; inset: 8% 0 10%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgb(255 196 0 / .38), rgb(198 255 0 / .1) 55%, transparent 72%); filter: blur(20px); }
@@ -7966,7 +7966,7 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .rk-lista__chamada a { color: var(--lime); font-weight: 700; }
 .rka-mini__tit { margin: 6px 0 0; font: 800 12px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--lime); }
 .rka-mais .rka-mini--col + .rka-mini--col { padding-top: 10px; border-top: 1px solid var(--line); }
-@media (prefers-reduced-motion: reduce) { .rk-trofeu, .rk-premios__ico { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rk-trofeu { animation: none; } }
 @media (max-width: 560px) {
   .rk-trofeu { width: 122px; top: -58px; right: -6px; }
   .rk-premios__topo { padding-right: 96px; }
