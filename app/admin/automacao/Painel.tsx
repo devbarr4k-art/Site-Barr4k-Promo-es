@@ -60,7 +60,7 @@ const hora = (iso: string | null | undefined) =>
     : "—";
 const cssCor = (cor: string) => ({ "--cor": cor }) as React.CSSProperties;
 const nomeCurto = (nome: string) => nome.replace("ACHOU ", "");
-export const ehWhats = (c: Pick<Canal, "chat">) => /@g\.us$/i.test(c.chat);
+export const ehWhats = (c: Pick<Canal, "chat">) => /@(g\.us|newsletter)$/i.test(c.chat);
 
 /** O agendador chamou nos últimos 3 minutos? */
 const recente = (iso: string | null) => !!iso && Date.now() - new Date(iso).getTime() < 3 * 60_000;
@@ -501,7 +501,7 @@ function CardOferta({ o, s, volta, editavel }: { o: Oferta; s: string; volta: st
 
 /* ───────────────────────── Canais ───────────────────────── */
 
-const nomeChat = (c: Canal) => (ehWhats(c) ? c.chat.replace(/@g\.us$/, "") : c.chat);
+const nomeChat = (c: Canal) => (/@newsletter$/i.test(c.chat) ? "📢 canal" : ehWhats(c) ? c.chat.replace(/@g\.us$/, "") : c.chat);
 
 function Remover({ c, aba }: { c: Canal; aba: string }) {
   return (
