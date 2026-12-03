@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { db, dbPronto } from "@/lib/automacao/db";
 import { gerarMeli } from "@/lib/automacao/meli";
+import { dentroDoLimite, ipDe, MUITAS } from "@/lib/limite";
+import { timingSafeEqual } from "crypto";
+
+const igual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +22,7 @@ export function OPTIONS() {
 
 export async function POST(req: Request) {
   if (!dbPronto()) return NextResponse.json({ erro: "banco não configurado" }, { status: 503, headers: cors });
+  if (!(await dentroDoLimite(`sessao:${ipDe(req)}`, 10, 900))) return NextResponse.json({ ok: false, erro: MUITAS }, { status: 429, headers: cors });
   const b = (await req.json().catch(() => null)) as { token?: string; cookies?: string } | null;
   const token = (b?.token ?? "").trim();
   const cookies = (b?.cookies ?? "").trim();
@@ -25,7 +30,7 @@ export async function POST(req: Request) {
 
   const { data } = await db().from("auto_config").select("extensao_token, ml_matt_word").eq("id", 1).maybeSingle();
   const cfg = data as { extensao_token?: string; ml_matt_word?: string } | null;
-  if (!cfg?.extensao_token || token !== cfg.extensao_token) {
+  if (!cfg?.extensao_token || !igual(token, cfg.extensao_token)) {
     return NextResponse.json({ ok: false, erro: "Token inválido. Copie o token do painel de novo." }, { status: 401, headers: cors });
   }
   if (!cfg.ml_matt_word) {

@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { blobPronto, limparEmail, limparNome, limparTelefone, salvarLead, type Canal } from "@/lib/leads";
 import { LINKS } from "@/lib/config";
 import { dispositivo, registrar } from "@/lib/eventos";
+import { dentroDoLimite, ipDe, MUITAS } from "@/lib/limite";
 
 // Recebe o cadastro e só então devolve o link do grupo (o link não fica no HTML da página).
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   if (body.site) return NextResponse.json({ ok: true, url: "/" }); // campo isca contra robô
+
+  // anti-spam: até 10 cadastros por hora do mesmo IP
+  if (!(await dentroDoLimite(`lead:${ipDe(req)}`, 10, 3600))) return NextResponse.json({ error: MUITAS }, { status: 429 });
 
   const nome = limparNome(body.nome);
   if (!nome) return NextResponse.json({ error: "Diz seu nome." }, { status: 400 });
