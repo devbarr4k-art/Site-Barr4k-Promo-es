@@ -94,6 +94,14 @@ export async function versaoEvolution(): Promise<string | null> {
   }
 }
 
+/** Procura em qualquer nível da mensagem um { newsletterJid, newsletterName } (postagem de canal encaminhada). */
+function achaCanais(v: unknown, achou: (id: string, nome?: string) => void, fundo = 0) {
+  if (!v || typeof v !== "object" || fundo > 12) return;
+  const o = v as Record<string, unknown>;
+  if (typeof o.newsletterJid === "string") achou(o.newsletterJid, typeof o.newsletterName === "string" ? o.newsletterName : undefined);
+  for (const x of Object.values(o)) achaCanais(x, achou, fundo + 1);
+}
+
 export type DestinoWhats = { id: string; nome: string; canal?: boolean; ultima?: string };
 
 /**
@@ -124,12 +132,15 @@ export async function listarGruposWhats(): Promise<DestinoWhats[]> {
   const ch = await postarEvo<{ records?: { remoteJid?: string }[] } | { remoteJid?: string }[]>("chat/findChannels", { page: 1, limit: 100 });
   const lista = Array.isArray(ch) ? ch : (ch?.records ?? []);
   for (const c of lista) somar(c.remoteJid || "");
-  // 3) mensagens recentes (pega canal que não virou "conversa")
-  const msgs = await postarEvo<{ messages?: { records?: { key?: { remoteJid?: string }; message?: NonNullable<ChatEvo["lastMessage"]>["message"] }[] } }>(
-    "chat/findMessages",
-    { where: {}, page: 1, offset: 500 },
-  );
-  for (const m of msgs?.messages?.records ?? []) somar(m.key?.remoteJid || "", undefined, textoDe({ message: m.message }));
+  // 3) mensagens recentes. A Evolution descarta o que chega DE um canal, mas guarda as conversas normais:
+  //    uma postagem de canal ENCAMINHADA pro número do robô traz o id e o nome do canal
+  //    (forwardedNewsletterMessageInfo). É assim que o painel descobre os canais.
+  const msgs = await postarEvo<{ messages?: { records?: unknown[] } }>("chat/findMessages", { where: {}, page: 1, offset: 1000 });
+  for (const m of msgs?.messages?.records ?? []) {
+    achaCanais(m, (id, nome) => somar(id, nome));
+    const r = m as { key?: { remoteJid?: string }; message?: NonNullable<ChatEvo["lastMessage"]>["message"] };
+    somar(r.key?.remoteJid || "", undefined, textoDe({ message: r.message }));
+  }
 
   return [...canais.values(), ...grupos];
 }
