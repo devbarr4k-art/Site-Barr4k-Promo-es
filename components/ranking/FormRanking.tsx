@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
-// Formulário do ranking: nome, e-mail, telefone, ID do pedido e o print.
-// Lembra nome/e-mail/telefone neste aparelho (a pessoa só troca o pedido e o print da próxima vez).
+// Formulário do ranking: nome, e-mail, telefone e ID do pedido.
+// Lembra nome/e-mail/telefone neste aparelho (a pessoa só troca o pedido da próxima vez).
 const CHAVE = "achou_rk_v1";
 
 const mascara = (v: string) => {
@@ -15,23 +15,6 @@ const mascara = (v: string) => {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 };
 
-/** Reduz a foto (máx. 1600 px, WEBP) pra caber no limite do envio. PDF e HEIC vão como estão. */
-async function reduzir(f: File): Promise<File> {
-  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 900_000) return f;
-  try {
-    const bmp = await createImageBitmap(f);
-    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(bmp.width * k);
-    c.height = Math.round(bmp.height * k);
-    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.85));
-    return blob && blob.size < f.size ? new File([blob], "comprovante.webp", { type: "image/webp" }) : f;
-  } catch {
-    return f;
-  }
-}
-
 type Resposta = { ok: boolean; erro?: string; status?: "pendente" | "aprovado" | "recusado"; chances?: number; motivo?: string | null };
 
 export function FormRanking({ sorteio }: { sorteio: string }) {
@@ -39,12 +22,9 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
   const [email, setEmail] = useState("");
   const [tel, setTel] = useState("");
   const [pedido, setPedido] = useState("");
-  const [arquivo, setArquivo] = useState<File | null>(null);
-  const [previa, setPrevia] = useState<string | null>(null);
   const [aceite, setAceite] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [res, setRes] = useState<Resposta | null>(null);
-  const input = useRef<HTMLInputElement>(null);
 
   // dados guardados neste aparelho
   useEffect(() => {
@@ -58,19 +38,10 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
     } catch {}
   }, []);
 
-  const escolher = (f: File | null) => {
-    setArquivo(f);
-    setPrevia((antiga) => {
-      if (antiga) URL.revokeObjectURL(antiga);
-      return f && f.type.startsWith("image/") ? URL.createObjectURL(f) : null;
-    });
-  };
-
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (enviando) return;
     setRes(null);
-    if (!arquivo) return setRes({ ok: false, erro: "Mande o print do comprovante." });
     setEnviando(true);
     try {
       const f = new FormData();
@@ -80,7 +51,6 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
       f.set("telefone", tel);
       f.set("pedido", pedido);
       if (aceite) f.set("aceite", "on");
-      f.set("comprovante", await reduzir(arquivo));
       const r = await fetch("/api/ranking/enviar", { method: "POST", body: f });
       const j = (await r.json().catch(() => ({ ok: false, erro: "Não deu pra enviar agora. Tente de novo." }))) as Resposta;
       setRes(j);
@@ -89,8 +59,6 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
           localStorage.setItem(CHAVE, JSON.stringify({ nome, email, tel }));
         } catch {}
         setPedido("");
-        escolher(null);
-        if (input.current) input.current.value = "";
         // avisa o "Meus pontos" pra atualizar
         window.dispatchEvent(new CustomEvent("achou:rk-enviado", { detail: { tel } }));
       }
@@ -137,23 +105,6 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
           No app do Mercado Livre: <b>Minhas compras</b> › abra a compra › o número aparece como <b>#2000…</b>
         </small>
       </label>
-
-      <div className="rk-campo">
-        <span>Print do comprovante</span>
-        <label className={`rk-up ${arquivo ? "is-ok" : ""}`}>
-          <input ref={input} type="file" accept="image/*,application/pdf" onChange={(e) => escolher(e.target.files?.[0] ?? null)} />
-          {previa ? (
-            // eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:)
-            <img src={previa} alt="Prévia do comprovante" />
-          ) : (
-            <span className="rk-up__ico" aria-hidden="true">
-              {arquivo ? "📄" : "📸"}
-            </span>
-          )}
-          <span className="rk-up__txt">{arquivo ? arquivo.name : "Toque pra escolher o print da compra"}</span>
-          {arquivo && <span className="rk-up__trocar">Trocar</span>}
-        </label>
-      </div>
 
       <label className="rk-aceite">
         <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />

@@ -12,7 +12,7 @@ const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png",
 const MAX = 4 * 1024 * 1024;
 const erro = (msg: string, status = 400) => NextResponse.json({ ok: false, erro: msg }, { status });
 
-// Formulário do /ranking: nome, e-mail, telefone, ID do pedido e o print do comprovante.
+// Formulário do /ranking: nome, e-mail, telefone e ID do pedido (print opcional).
 export async function POST(req: Request) {
   if (!dbPronto()) return erro("O ranking ainda não está ligado.", 503);
   if (!(await dentroDoLimite(`rk-envio:${ipDe(req)}`, 8, 600))) return erro(MUITAS, 429);
@@ -32,10 +32,11 @@ export async function POST(req: Request) {
   if (!telefone) return erro("Confira o telefone (com DDD).");
   if (!pedido) return erro("Confira o ID do pedido: são só números (ex.: 2000019878014632).");
   if (f.get("aceite") !== "on") return erro("Marque que leu e aceita as regras do ranking.");
-  if (!(arquivo instanceof File) || arquivo.size === 0) return erro("Mande o print do comprovante.");
-  if (arquivo.size > MAX) return erro("O arquivo passou de 4 MB. Mande uma imagem menor.");
-  const ext = TIPOS[arquivo.type];
-  if (!ext) return erro("O comprovante tem que ser imagem (JPG, PNG, WEBP) ou PDF.");
+  // o print é opcional (o formulário não pede mais; a conferência é pelo painel do ML)
+  const temArquivo = arquivo instanceof File && arquivo.size > 0;
+  if (temArquivo && arquivo.size > MAX) return erro("O arquivo passou de 4 MB. Mande uma imagem menor.");
+  const ext = temArquivo ? TIPOS[arquivo.type] : null;
+  if (temArquivo && !ext) return erro("O comprovante tem que ser imagem (JPG, PNG, WEBP) ou PDF.");
 
   const { data: s } = await db().from("rk_sorteios").select("id, status, fim").eq("id", sorteioId).maybeSingle();
   if (!s) return erro("Ranking não encontrado. Recarregue a página.");
@@ -57,9 +58,12 @@ export async function POST(req: Request) {
   }
   if (!pessoa) return erro("Não deu pra salvar agora. Tente de novo em instantes.", 500);
 
-  const caminho = `${s.id}/${randomUUID()}.${ext}`;
-  const up = await db().storage.from(BUCKET).upload(caminho, await arquivo.arrayBuffer(), { contentType: arquivo.type, upsert: false });
-  if (up.error) return erro("Não deu pra enviar o print. Tente de novo.", 500);
+  let caminho: string | null = null;
+  if (temArquivo && ext) {
+    caminho = `${s.id}/${randomUUID()}.${ext}`;
+    const up = await db().storage.from(BUCKET).upload(caminho, await arquivo.arrayBuffer(), { contentType: arquivo.type, upsert: false });
+    if (up.error) return erro("Não deu pra enviar o print. Tente de novo.", 500);
+  }
 
   const { data: envio, error: ee } = await db()
     .from("rk_envios")
@@ -67,7 +71,7 @@ export async function POST(req: Request) {
     .select("id")
     .single();
   if (ee || !envio) {
-    await db().storage.from(BUCKET).remove([caminho]);
+    if (caminho) await db().storage.from(BUCKET).remove([caminho]);
     if (ee?.code === "23505") return erro("Esse pedido já foi enviado. Cada pedido vale uma vez só.");
     return erro("Não deu pra salvar agora. Tente de novo em instantes.", 500);
   }

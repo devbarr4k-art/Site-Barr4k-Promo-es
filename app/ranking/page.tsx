@@ -150,7 +150,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               <li>
                 <b>2</b>
                 <p className="rk-passos__t">Mande o ID do pedido</p>
-                <p>Com nome, e-mail, telefone e o print da compra, no formulário aqui embaixo.</p>
+                <p>Com nome, e-mail e telefone, no formulário aqui embaixo. Só isso, sem print.</p>
               </li>
               <li>
                 <b>3</b>
