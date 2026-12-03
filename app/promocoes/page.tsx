@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { GrupoTopo, GrupoRodape } from "@/components/GruposUI";
 import { CardPromo } from "@/components/promo/CardPromo";
@@ -7,6 +8,7 @@ import { Paginacao } from "@/app/admin/Paginacao";
 import { NICHOS } from "@/lib/config";
 import { buscarPromos, todasPromos } from "@/lib/promocoes";
 import { ehOrdem } from "@/lib/promo-ordem";
+import { nichosDoSite } from "@/lib/landings";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,9 @@ export default async function Promocoes({ searchParams }: { searchParams: Promis
   const todas = await todasPromos();
   const conta = (id: string) => todas.filter((p) => p.nichos.includes(id)).length;
   const agora = Date.now();
+  // categorias na ordem do painel, com o ícone 3D de cada grupo (e o que foi trocado em Landing Pages)
+  const { todos: doSite } = await nichosDoSite();
+  const cats = [...doSite, ...NICHOS.filter((n) => !doSite.some((x) => x.id === n.id))];
 
   // monta o link mantendo os filtros (paginação, chips, categoria)
   const link = (mudar: Partial<Params>) => {
@@ -109,11 +114,15 @@ export default async function Promocoes({ searchParams }: { searchParams: Promis
                     <i aria-hidden="true">✨</i> Todas <small>{todas.length}</small>
                   </span>
                 </label>
-                {NICHOS.map((n) => (
+                {cats.map((n) => (
                   <label key={n.id} className="pz-cat" style={{ "--cor": n.cor } as React.CSSProperties}>
                     <input type="radio" name="cat" value={n.id} defaultChecked={cat === n.id} />
                     <span>
-                      <i aria-hidden="true">{n.emoji}</i> {n.nome.replace(/^ACHOU\s*/i, "")} <small>{conta(n.id)}</small>
+                      {n.img ? (
+                        <Image className="pz-cat__ico" src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="28px" />
+                      ) : (
+                        <i aria-hidden="true">{n.emoji}</i>
+                      )} {n.nome.replace(/^ACHOU\s*/i, "")} <small>{conta(n.id)}</small>
                     </span>
                   </label>
                 ))}

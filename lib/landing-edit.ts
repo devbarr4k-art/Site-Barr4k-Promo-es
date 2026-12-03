@@ -19,7 +19,11 @@ export type DestaqueEdit = { nome: string; img: string; w: number; h: number; de
 // avaliação de membro ("Quem entrou, comprou.")
 export type ProvaEdit = Pick<Depoimento, "nome" | "cidade" | "produto" | "texto" | "avatar" | "foto" | "foco" | "economia">;
 
+// ícone 3D do grupo (cards de /grupos, home, filtro das Promoções)
+export type IconeEdit = { img: string; w: number; h: number };
+
 export type LandingEdit = {
+  icone?: IconeEdit;
   frase?: string;
   final?: string;
   posts?: PostEdit[];
@@ -35,7 +39,8 @@ export type Landings = Record<string, LandingEdit>;
 export type ConfigLandings = { landings: Landings; ordem?: string[] };
 
 /** Nicho com as edições do painel por cima do padrão. */
-export function aplicarLanding(n: Nicho, e?: LandingEdit): Nicho {
+export function aplicarLanding(n0: Nicho, e?: LandingEdit): Nicho {
+  const n = e?.icone?.img ? { ...n0, img: e.icone.img, w: e.icone.w, h: e.icone.h } : n0;
   if (!e || !n.hero) return n;
   const vitrine = n.hero.vitrine.map((v, i) => {
     const p = e.posts?.[i];

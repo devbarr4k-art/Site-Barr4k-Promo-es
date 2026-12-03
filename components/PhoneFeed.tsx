@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 // Grupo como aparece na lista de chats do celular (vem da home, na ordem do painel).
-export type ChatGrupo = { id: string; nome: string; emoji: string; foto: string; oferta: string; preco: string };
+export type ChatGrupo = { id: string; nome: string; emoji: string; foto: string; oferta: string; preco: string; ico?: string };
 
 const SOMA = [10, 30, 40, 20, 30, 10, 40]; // "+10", "+30"... a cada oferta nova
 const INICIAL = [4, 27, 12, 41, 8, 19, 33, 6, 15, 22, 9, 37, 14, 25, 11, 30];
@@ -164,7 +164,7 @@ export function PhoneFeed({ grupos }: { grupos: ChatGrupo[] }) {
                     </span>
                     <span className="tgl__linha">
                       <span className="tgl__prev">
-                        🔥 {g.oferta} por {g.preco}
+                        {g.ico || "🔥"} {g.oferta} por {g.preco}
                       </span>
                       <span className="tgl__badge" key={`${g.id}-${e.lidas[g.id]}`}>
                         {e.lidas[g.id]}

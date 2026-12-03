@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { brl, desconto, perfilDoNicho, type Nicho } from "@/lib/config";
+import { emojiPorNome } from "@/lib/automacao/emoji";
 
 // Post de oferta igual ao que o robô manda no Telegram: foto do produto + a legenda no
 // formato do painel (lib/automacao/oferta.ts → TEMPLATE_PADRAO). Ilustrativo.
@@ -36,7 +37,7 @@ export function PostTelegram({ o, grupo, cabecalho = false }: { o: PostOferta; g
       <div className="tgpost__cap">
         <p>{o.chamada}</p>
         <p className="tgpost__gap">
-          🔥 <b>{o.titulo}</b>
+          {emojiPorNome(o.titulo) ?? "🔥"} <b>{o.titulo}</b>
         </p>
         <p>
           De: <s>{brl(o.de)}</s>

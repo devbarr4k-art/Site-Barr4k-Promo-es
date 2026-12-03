@@ -7410,3 +7410,9 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .pz-chip, .pz-chips__rot { flex: none; }
   .pz-card .pz-cupom { max-width: 100%; padding: 4px 7px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 }
+
+/* Landing Pages: ícone 3D do grupo */
+.lped__icone { display: grid; gap: 10px; }
+.lped__icone .lped__foto img { object-fit: contain; }
+.lped__padrao { justify-self: start; }
+.pz-cat__ico { flex: none; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45)); }

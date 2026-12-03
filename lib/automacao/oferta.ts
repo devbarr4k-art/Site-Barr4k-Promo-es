@@ -45,6 +45,32 @@ export function montar(template: string, v: Record<string, string>) {
     .trim();
 }
 
+const GENERICAS = new Set(["gamer", "para", "com", "sem", "preto", "preta", "branco", "branca", "original", "novo", "nova", "kit", "unidades", "pro", "max", "plus", "mercado", "livre", "frete", "gratis", "cor", "tamanho"]);
+const palavras = (s: string) =>
+  new Set(norm(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !GENERICAS.has(w)));
+
+const slugDe = (url: string) => {
+  try {
+    return new URL(url).pathname.split("/").filter(Boolean).find((x) => x.includes("-") && !/^MLB/i.test(x)) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+/** "monitor-gamer-samsung-odyssey-g5" → "Monitor gamer samsung odyssey g5" */
+export function tituloDoLink(url: string) {
+  const t = slugDe(url).replace(/-/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+  return t.split(" ").length >= 2 ? t[0].toUpperCase() + t.slice(1) : "";
+}
+
+/** O nome no endereço do produto (mercadolivre.com.br/<nome-do-produto>/p/MLB…) tem que ter alguma palavra do título. */
+export function linkBateComTitulo(url: string, titulo: string) {
+  const doLink = palavras(slugDe(url).replace(/-/g, " "));
+  const doTitulo = palavras(titulo);
+  if (doLink.size < 2 || doTitulo.size < 2) return true; // sem nome no link (ou título curto): não dá pra conferir
+  return [...doLink].some((w) => doTitulo.has(w));
+}
+
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export type Resultado =
@@ -79,7 +105,15 @@ export async function processar(
   // "De": o do post; se não tiver, o preço riscado que o Mercado Livre mostra
   const antigo = [ex.precoAntigo, produto.precoAntigo].find((v) => v && preco && v > preco) ?? null;
   const off = desconto(preco, antigo);
-  const titulo = produto.titulo || ex.titulo || "Oferta no Mercado Livre";
+  let titulo = produto.titulo || ex.titulo || "";
+  // sem nome da página do ML e a 1ª linha do post não é o produto ("NOVO CUPOM NO MELI"): usa o nome do link
+  const doLink = tituloDoLink(produto.url);
+  if (!produto.titulo && doLink && !linkBateComTitulo(produto.url, titulo)) titulo = doLink;
+  // trava: a página de compartilhar do ML às vezes não diz qual é o produto e o robô pegava outro da página
+  // (ex.: post de memória RAM com link do monitor). Se o link não tem nada a ver com o título, não posta.
+  if (!linkBateComTitulo(produto.url, titulo))
+    return { ok: false, motivo: "o link leva pra outro produto (confira o link da oferta)", linkOriginal: links[0] };
+  titulo ||= "Oferta no Mercado Livre";
   // chamada própria (não copia a frase do canal de origem)
   const chamada = criarChamada({ titulo, preco, desconto: off, cupom: ex.cupom, pix: /\bpix\b/i.test(mensagem) });
   const texto = montar(cfg.template || TEMPLATE_PADRAO, {

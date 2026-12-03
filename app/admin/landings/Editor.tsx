@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CardDepoimento } from "@/components/Depoimentos";
 import { Bolt } from "@/components/Logo";
 import { NICHOS_LANDING, brl, perfilDoNicho, type Nicho } from "@/lib/config";
-import { aplicarLanding, organizar, type CatEdit, type ConfigLandings, type DestaqueEdit, type LandingEdit, type PostEdit, type ProvaEdit } from "@/lib/landing-edit";
+import { aplicarLanding, organizar, type CatEdit, type ConfigLandings, type DestaqueEdit, type IconeEdit, type LandingEdit, type PostEdit, type ProvaEdit } from "@/lib/landing-edit";
 import { postsDoNicho, CHAMADAS_PADRAO, FECHAMENTOS_PADRAO } from "@/components/PostsNicho";
 import { PostTelegram } from "@/components/PostTelegram";
 import { Leque } from "@/components/Leque";
@@ -14,7 +14,7 @@ import { definirOculta, enviarFoto, restaurarLanding, salvarLanding, salvarOrdem
 
 const NOMES_POST = ["Post da frente", "Post de trás", "Post da direita"];
 
-type Form = { frase: string; final: string; posts: PostEdit[]; cats: CatEdit[]; destaque: DestaqueEdit; provas: ProvaEdit[] };
+type Form = { icone?: IconeEdit; frase: string; final: string; posts: PostEdit[]; cats: CatEdit[]; destaque: DestaqueEdit; provas: ProvaEdit[] };
 type Secao = "titulos" | "topicos" | "card" | "leque" | "provas";
 const POR_PAGINA_PROVAS = 6;
 
@@ -24,6 +24,7 @@ function formDe(n: Nicho, e?: LandingEdit): Form {
   const d0 = h.destaque ?? h.vitrine[0];
   const d = e?.destaque;
   return {
+    icone: e?.icone ?? { img: n.img ?? "", w: n.w ?? 512, h: n.h ?? 512 },
     frase: e?.frase ?? h.frase,
     final: e?.final ?? h.final ?? "",
     posts: h.vitrine.slice(0, 3).map((x, i) => {
@@ -542,6 +543,25 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
             {msg.t}
           </p>
         )}
+
+        <Bloco titulo="Ícone do grupo" dica="A imagem 3D do grupo nos cards de /grupos, na home e no filtro das Promoções. PNG com fundo transparente fica melhor." aberto={false}>
+          <div className="lped__icone">
+            <Foto
+              nicho={id}
+              src={form.icone?.img || nicho.img || ""}
+              w={form.icone?.w || nicho.w || 512}
+              h={form.icone?.h || nicho.h || 512}
+              alto={170}
+              onFoto={(img, w, h) => setForm((f) => ({ ...f, icone: { img, w, h } }))}
+              onErro={erro}
+            />
+            {form.icone?.img && form.icone.img !== nicho.img && (
+              <button type="button" className="adm__btn adm__btn--ghost lped__padrao" onClick={() => setForm((f) => ({ ...f, icone: { img: nicho.img ?? "", w: nicho.w ?? 512, h: nicho.h ?? 512 } }))}>
+                Voltar pro ícone padrão
+              </button>
+            )}
+          </div>
+        </Bloco>
 
         <Bloco titulo="Títulos" dica="Escolha a parte colorida e onde quebra a linha" ativo={secao === "titulos"} onAtivar={() => setSecao("titulos")}>
           <CampoTitulo rotulo="Título do topo" valor={form.frase} onChange={(v) => setForm((f) => ({ ...f, frase: v }))} extra={<small>{form.frase.length}/80</small>} />

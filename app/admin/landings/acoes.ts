@@ -116,6 +116,9 @@ export async function salvarLanding(id: string, e: LandingEdit, base?: string | 
       });
     }
 
+    // ícone do grupo: vazio = volta pro padrão
+    const icone = e.icone?.img && imagem(e.icone.img) ? { img: imagem(e.icone.img), w: medida(e.icone.w), h: medida(e.icone.h) } : undefined;
+
     const cfg = await lerConfigLandings(true);
     // alguém salvou essa landing depois que esta tela abriu: não sobrescreve o que a outra pessoa fez
     const atual = cfg.landings[id]?.em ?? null;
@@ -124,7 +127,7 @@ export async function salvarLanding(id: string, e: LandingEdit, base?: string | 
       throw new Error(`Outra pessoa salvou essa landing às ${hora}, depois que você abriu. Copie o que mudou, recarregue a página (F5) e salve de novo, senão o que ela fez se perde.`);
     }
     const em = new Date().toISOString();
-    cfg.landings[id] = { frase, final: final || undefined, posts, cats, destaque, provas, oculta: cfg.landings[id]?.oculta, em };
+    cfg.landings[id] = { icone, frase, final: final || undefined, posts, cats, destaque, provas, oculta: cfg.landings[id]?.oculta, em };
     await gravarConfigLandings(cfg);
     atualizarSite();
     return { ok: true, em };

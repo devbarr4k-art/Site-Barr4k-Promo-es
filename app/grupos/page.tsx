@@ -57,7 +57,15 @@ export default async function Grupos() {
           <div className="hubsec__in hub__heroin">
             <div>
               <h1 className="mega">
-                Cada coisa <span className="lime">no seu lugar.</span>
+                Cada
+                <br />
+                coisa
+                <br />
+                <span className="lime">
+                  no&nbsp;seu
+                  <br />
+                  lugar.
+                </span>
               </h1>
               <p className="hub__sub">
                 Grupo que manda de tudo vira bagunça. Aqui cada assunto tem o seu: entrou no grupo de casa, só recebe

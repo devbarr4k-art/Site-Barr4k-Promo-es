@@ -78,10 +78,20 @@ const MAPA: [RegExp, string][] = [
   [/\b(mala de viagem|passagem|hotel)\b/, "✈️"],
 ];
 
+// aceita o plural de todos os termos: "livro" pega "livros", "fone" pega "fones", "colchao" pega "colchoes" não (ok)
+const COM_PLURAL: [RegExp, string][] = MAPA.map(([re, e]) => [new RegExp(re.source.replace(/\\b$/, "(?:e?s)?\\b")), e]);
+
+/** Só pelo nome do produto (null se nenhum termo bater). */
+export function emojiPorNome(titulo: string): string | null {
+  const t = semAcento(titulo);
+  for (const [re, e] of COM_PLURAL) if (re.test(t)) return e;
+  return null;
+}
+
 /** Emoji pelo nome do produto; se nenhum termo bater, o emoji do grupo da oferta; senão 🔥. */
 export function emojiDoProduto(titulo: string, nicho?: string | null) {
-  const t = semAcento(titulo);
-  for (const [re, e] of MAPA) if (re.test(t)) return e;
+  const e = emojiPorNome(titulo);
+  if (e) return e;
   const n = NICHOS.find((x) => x.id === nichosDe(nicho ?? null)[0]);
   return n?.emoji ?? "🔥";
 }

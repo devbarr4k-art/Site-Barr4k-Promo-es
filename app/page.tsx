@@ -9,6 +9,7 @@ import { Rastreio } from "@/components/Rastreio";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
 import Link from "next/link";
 import { nichosDoSite } from "@/lib/landings";
+import { emojiPorNome } from "@/lib/automacao/emoji";
 import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho, temLanding } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
 
@@ -34,7 +35,7 @@ const POSTS_GAMES: PostOferta[] = [
   { chamada: "🎮 PS5 COM DESCONTO DE VERDADE", titulo: "PlayStation 5 Digital", img: "/produtos/ps5-v1.webp", w: 474, h: 660, de: 3999, por: 3199, oficial: true, link: "achou.io/o/p5d8w", fechamento: "🏃 Estoque voando, garanta o seu!", hora: "10:02" },
   { chamada: "🕹️ SWITCH NO MENOR PREÇO DO ANO", titulo: "Console Nintendo Switch", img: "/produtos/switch-v1.webp", w: 900, h: 485, de: 2399, por: 1799, link: "achou.io/o/sw1tc", fechamento: "⏳ O preço pode subir a qualquer momento.", hora: "10:41" },
   { chamada: "⌨️ TECLADO MECÂNICO NO MENOR PREÇO", titulo: "Teclado mecânico 75% RGB", img: "/produtos/teclado-v3.webp", w: 330, h: 203, de: 549, por: 389, link: "achou.io/o/k3x9q", fechamento: "⚡ Corre que é por tempo limitado!", hora: "11:15" },
-  { chamada: "🎧 CAIU O PREÇO DO HEADSET", titulo: "Headset sem fio com cancelamento de ruído", img: "/produtos/fone-bt-v1.webp", w: 347, h: 470, de: 899, por: 529, oficial: true, link: "achou.io/o/f7m2a", fechamento: "👀 Achou? Então aproveita!", hora: "12:03" },
+  { chamada: "🎧 CAIU O PREÇO DO FONE BLUETOOTH", titulo: "Fone de ouvido sem fio com cancelamento de ruído", img: "/produtos/fone-bt-v1.webp", w: 347, h: 470, de: 349, por: 199, oficial: true, link: "achou.io/o/f7m2a", fechamento: "👀 Achou? Então aproveita!", hora: "12:03" },
 ];
 const POSTS_ESPORTES: PostOferta[] = [
   { chamada: "🥤 WHEY NO MENOR PREÇO DO MÊS", titulo: "Whey protein concentrado 900g", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, de: 189, por: 119, link: "achou.io/o/w9h2y", fechamento: "⚡ Corre que é por tempo limitado!", hora: "09:58" },
@@ -344,9 +345,9 @@ export default async function Home() {
           <a href="#como-funciona">Como funciona</a>
           <a href="#grupos">Grupos</a>
           <a href="#duvidas">Dúvidas</a>
-          <a href="/promocoes" className="is-promo">Promoções</a>
+          <Link href="/promocoes" className="is-promo">Promoções</Link>
         </nav>
-        <a className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></a>
+        <Link className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></Link>
         <Btn origem="navbar" icon={<TelegramIcon size={14} />} size="sm">
           Entrar
         </Btn>
@@ -375,7 +376,7 @@ export default async function Home() {
               <PhoneFeed
                 grupos={grupos.map((g) => {
                   const v = g.hero?.vitrine[0];
-                  return { id: g.id, nome: g.nome, emoji: g.emoji, foto: perfilDoNicho(g), oferta: v?.nome ?? "Oferta nova conferida", preco: v ? brl(v.por) : "" };
+                  return { id: g.id, nome: g.nome, emoji: g.emoji, foto: perfilDoNicho(g), oferta: v?.nome ?? "Oferta nova conferida", preco: v ? brl(v.por) : "", ico: v ? (emojiPorNome(v.nome) ?? v.ico) : undefined };
                 })}
               />
             </div>
