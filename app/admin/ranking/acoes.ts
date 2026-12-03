@@ -26,6 +26,17 @@ function voltar(f: FormData, msg: string, erro = false): never {
   redirect(`${AQUI}?${q}`);
 }
 
+/**
+ * Lê valor em real aceitando "34,99", "34.99", "1.234,56", "1,234.56" e "R$ 1234".
+ * O último separador seguido de 1 ou 2 dígitos é o dos centavos; os outros são milhar.
+ */
+function lerValor(v: string) {
+  const t = v.replace(/[^\d.,]/g, "");
+  const m = t.match(/^(.*)[.,](\d{1,2})$/);
+  const n = m ? `${m[1].replace(/[.,]/g, "")}.${m[2]}` : t.replace(/[.,]/g, "");
+  return n ? Number(n) : NaN;
+}
+
 /** "2026-12-01T10:00" (horário de Brasília, do input datetime-local) → ISO */
 const dataBr = (v: string) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? new Date(`${v}:00-03:00`).toISOString() : null);
 
@@ -87,7 +98,7 @@ export async function excluirRanking(f: FormData) {
 /** Aprova com o valor do campo (vem preenchido com o valor do ML; o Barr4k pode corrigir). */
 export async function aprovarEnvio(f: FormData) {
   await guarda();
-  const valor = Number(txt(f, "valor", 20).replace(/\./g, "").replace(",", "."));
+  const valor = lerValor(txt(f, "valor", 20));
   if (!Number.isFinite(valor) || valor <= 0) voltar(f, "Coloque o valor da compra pra aprovar.", true);
   const { error } = await db()
     .from("rk_envios")
@@ -126,7 +137,7 @@ export async function editarEnvio(f: FormData) {
   const dados: Record<string, unknown> = { pedido };
   const v = txt(f, "valor", 20);
   if (v) {
-    const valor = Number(v.replace(/\./g, "").replace(",", "."));
+    const valor = lerValor(v);
     if (!Number.isFinite(valor) || valor < 0) voltar(f, "Valor inválido.", true);
     dados.valor = valor;
     const { data: e } = await db().from("rk_envios").select("status").eq("id", id).maybeSingle();

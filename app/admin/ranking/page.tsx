@@ -13,6 +13,8 @@ import { aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Ranking · ACHOU", robots: { index: false, follow: false } };
 
+/** 34.99 → "34,99" pro campo de valor (vazio se não tem) */
+const reais = (v: number | string | null | undefined) => (v == null || v === "" ? "" : Number(v).toFixed(2).replace(".", ","));
 type SP = { aba?: string; r?: string; s?: string; q?: string; p?: string; ok?: string; erro?: string; editar?: string };
 const POR_PAGINA = 20;
 const STATUS = [
@@ -294,7 +296,7 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
                       <input type="hidden" name="volta" value={volta} />
                       <input
                         name="valor"
-                        defaultValue={v?.valor ?? e.valor ?? ""}
+                        defaultValue={reais(v?.valor ?? e.valor)}
                         inputMode="decimal"
                         className="auto__campo"
                         placeholder="Valor R$"
@@ -350,7 +352,7 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
                       </label>
                       <label>
                         Valor (R$)
-                        <input name="valor" defaultValue={e.valor ?? ""} className="auto__campo" inputMode="decimal" />
+                        <input name="valor" defaultValue={reais(e.valor)} className="auto__campo" inputMode="decimal" />
                       </label>
                       <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Salvando…">
                         Salvar pedido
