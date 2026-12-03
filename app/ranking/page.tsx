@@ -13,7 +13,7 @@ import { MinhasChances } from "@/components/ranking/MinhasChances";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Ranking de compradores · ACHOU",
-  description: "Comprou pelos links da ACHOU? Mande o ID do pedido: cada R$ 1 vale 1 ponto. Top 1, 2 e 3 do ranking levam prêmio.",
+  description: "Compre e ganhe prêmios: comprou no Mercado Livre pelos links da ACHOU, cada R$ 1 vira 1 ponto. Top 3 do ranking leva prêmio.",
 };
 
 const POR_PAGINA = 10;
@@ -57,13 +57,14 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
           <div className="rk-in rk-hero__in">
             <div className="rk-hero__txt">
               <h1 className="mega rk-hero__tit">
-                Quem compra mais,
+                Compre e
                 <br />
-                <span className="lime">leva prêmio.</span>
+                <span className="hl">ganhe prêmios!</span>
               </h1>
               <p className="rk-hero__sub">
-                Comprou no Mercado Livre pelos links da ACHOU? Mande o ID do pedido: <b>cada R$ 1 vira 1 ponto</b>. Quem fechar no <b>top 3</b> do ranking leva
-                prêmio.
+                Comprou no Mercado Livre pelos links da ACHOU?
+                <br />
+                Participe agora mesmo: <b>cada R$ 1 vira 1 ponto</b>. Quem fechar no <b>top 3</b> do ranking leva prêmio.
               </p>
               {s && (
                 <p className="rk-hero__periodo">
@@ -141,24 +142,24 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
             </h2>
             <ol className="rk-passos">
               <li>
-                <b>1</b>
+                <b>01</b>
                 <p className="rk-passos__t">Compre pelos links da ACHOU</p>
                 <p>
                   Qualquer produto do Mercado Livre que a ACHOU postar nos <Link href="/grupos">grupos</Link>.
                 </p>
               </li>
               <li>
-                <b>2</b>
+                <b>02</b>
                 <p className="rk-passos__t">Mande o ID do pedido</p>
                 <p>Com nome, e-mail e telefone, no formulário aqui embaixo. Só isso, sem print.</p>
               </li>
               <li>
-                <b>3</b>
+                <b>03</b>
                 <p className="rk-passos__t">A gente confere</p>
                 <p>O pedido é conferido no Mercado Livre. Bateu? Cada R$ 1 da compra vira 1 ponto.</p>
               </li>
               <li>
-                <b>4</b>
+                <b>04</b>
                 <p className="rk-passos__t">Top 3 leva prêmio</p>
                 <p>No fim do período, quem estiver em 1º, 2º e 3º no ranking recebe o prêmio.</p>
               </li>
@@ -249,14 +250,26 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
                 Regras
               </h2>
               <ul className="rk-regras">
-                <li>
-                  Vale compra no Mercado Livre feita pelos links da ACHOU, de {dia(s.inicio)} a {dia(s.fim)}.
-                </li>
-                <li>Cada R$ 1 da compra vale 1 ponto. Centavos não contam, menos o ,99, que arredonda pra cima (R$ 34,99 = 35 pontos). O valor é o que aparece no Mercado Livre.</li>
-                <li>Cada pedido vale uma vez só. Pedido cancelado, devolvido ou não efetivado sai do ranking.</li>
-                <li>Você é identificado pelo telefone: use sempre o mesmo pra somar tudo.</li>
-                <li>Empate: fica na frente quem chegou primeiro ao ranking.</li>
-                <li>Os 3 primeiros no fim do período levam os prêmios e são avisados pelo telefone ou e-mail cadastrado.</li>
+                {(
+                  [
+                    ["🛒", "Compra pelos links da ACHOU", `Vale compra no Mercado Livre feita pelos links da ACHOU, de ${dia(s.inicio)} a ${dia(s.fim)}.`],
+                    ["💰", "R$ 1 = 1 ponto", "Centavos não contam, menos o ,99, que arredonda pra cima (R$ 34,99 = 35 pontos). Vale o valor que aparece no Mercado Livre."],
+                    ["🧾", "Cada pedido vale uma vez", "Pedido cancelado, devolvido ou não efetivado sai do ranking."],
+                    ["📱", "Seu telefone é sua conta", "Use sempre o mesmo número pra somar todos os seus pedidos."],
+                    ["⏱️", "Empate", "Fica na frente quem chegou primeiro ao ranking."],
+                    ["🏆", "Top 3 leva prêmio", "Os 3 primeiros no fim do período levam os prêmios e são avisados pelo telefone ou e-mail cadastrado."],
+                  ] as const
+                ).map(([ico, tit, txt]) => (
+                  <li key={tit}>
+                    <span className="rk-regras__ico" aria-hidden="true">
+                      {ico}
+                    </span>
+                    <div>
+                      <b>{tit}</b>
+                      <p>{txt}</p>
+                    </div>
+                  </li>
+                ))}
               </ul>
               {s.descricao && <p className="rk-regras__extra">{s.descricao}</p>}
             </div>
