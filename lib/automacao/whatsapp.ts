@@ -83,6 +83,26 @@ async function postarEvo<T>(caminho: string, corpo: unknown): Promise<T | null> 
   }
 }
 
+/** Diagnóstico (temporário): o que a Evolution guardou nas últimas mensagens. */
+export async function diagnosticoWhats() {
+  const msgs = await postarEvo<{ messages?: { total?: number; records?: Record<string, unknown>[] } }>("chat/findMessages", { where: {}, page: 1, offset: 60 });
+  const recs = msgs?.messages?.records ?? [];
+  return {
+    total: msgs?.messages?.total ?? null,
+    veio: recs.length,
+    ultimas: recs.slice(0, 40).map((m) => {
+      const j = JSON.stringify(m);
+      const i = j.search(/newsletter|forward/i);
+      return {
+        jid: (m.key as { remoteJid?: string } | undefined)?.remoteJid,
+        tipo: m.messageType,
+        quando: m.messageTimestamp,
+        trecho: i >= 0 ? j.slice(Math.max(0, i - 80), i + 220) : null,
+      };
+    }),
+  };
+}
+
 /** Versão da Evolution (canais do WhatsApp só funcionam nas versões novas). */
 export async function versaoEvolution(): Promise<string | null> {
   try {
