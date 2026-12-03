@@ -64,6 +64,23 @@ function formDe(n: Nicho, e?: LandingEdit): Form {
   };
 }
 
+// rascunho no navegador: se o salvar falhar (site atualizado, internet caiu), nada do que foi digitado se perde
+const RASCUNHO = (id: string) => `lped_rascunho_${id}`;
+function lerRascunho(id: string): Form | null {
+  try {
+    const o = JSON.parse(localStorage.getItem(RASCUNHO(id)) || "null");
+    return o && typeof o === "object" && Array.isArray(o.provas) ? (o as Form) : null;
+  } catch {
+    return null;
+  }
+}
+function gravarRascunho(id: string, f: Form | null) {
+  try {
+    if (f) localStorage.setItem(RASCUNHO(id), JSON.stringify(f));
+    else localStorage.removeItem(RASCUNHO(id));
+  } catch {}
+}
+
 // fotos subindo agora: o "Salvar" espera, senão a landing salva sem a foto nova e pede pra salvar de novo
 const SUBIDA = "lped:subida";
 const avisarSubida = (d: number) => window.dispatchEvent(new CustomEvent(SUBIDA, { detail: d }));
@@ -283,6 +300,21 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const lista = useMemo(() => organizar(NICHOS_LANDING, cfg, true), [cfg]);
   const original = useMemo(() => JSON.stringify(formDe(nicho, salvos[id])), [nicho, salvos, id]);
   const mudou = JSON.stringify(form) !== original;
+
+  // ao abrir a landing, recupera o que ficou sem salvar
+  useEffect(() => {
+    const r = lerRascunho(id);
+    if (r && JSON.stringify(r) !== original) {
+      setForm(r);
+      setMsg({ tipo: "ok", t: "Recuperei as alterações que não tinham sido salvas. Confira e clique em Salvar." });
+    }
+    // só ao abrir a landing
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  // guarda o que não foi salvo (depois do efeito acima, que recupera ao abrir)
+  useEffect(() => {
+    gravarRascunho(id, mudou ? form : null);
+  }, [id, form, mudou]);
   const erro = (t: string) => setMsg({ tipo: "erro", t });
 
   const trocarNicho = (novo: string) => {
@@ -331,8 +363,15 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const salvar = () =>
     comecar(async () => {
       setMsg(null);
-      const r = await salvarLanding(id, form, salvos[id]?.em ?? null);
+      let r: Awaited<ReturnType<typeof salvarLanding>>;
+      try {
+        r = await salvarLanding(id, form, salvos[id]?.em ?? null);
+      } catch {
+        // o site ganhou versão nova enquanto o painel estava aberto: o botão antigo não acha mais o servidor
+        return erro("O painel foi atualizado enquanto você editava. Suas alterações estão guardadas: recarregue a página (F5) e clique em Salvar de novo.");
+      }
       if (!r.ok) return erro(r.erro);
+      gravarRascunho(id, null);
       setCfg((c) => ({ ...c, landings: { ...c.landings, [id]: { ...form, oculta: c.landings[id]?.oculta, em: r.em } } }));
       setMsg({ tipo: "ok", t: "Salvo! A landing já está atualizada no site." });
     });
