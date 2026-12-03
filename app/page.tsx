@@ -8,6 +8,7 @@ import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Rastreio } from "@/components/Rastreio";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
 import Link from "next/link";
+import { nichosDoSite } from "@/lib/landings";
 import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho, temLanding } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
 
@@ -292,7 +293,7 @@ function NichoCard({ n }: { n: (typeof NICHOS)[number] }) {
   );
 }
 
-function Nichos() {
+function Nichos({ lista }: { lista: typeof NICHOS }) {
   return (
     <section className="nichos" id="grupos" aria-labelledby="nichos-titulo">
       <div className="nichos__head">
@@ -300,7 +301,7 @@ function Nichos() {
           Um grupo pra <span className="lime">cada coisa.</span>
         </h2>
         <p>
-          Outros grupos jogam tudo junto e vira bagunça. Na ACHOU são <b>{NICHOS.length} grupos separados por assunto</b>: você entra só no
+          Outros grupos jogam tudo junto e vira bagunça. Na ACHOU são <b>{lista.length} grupos separados por assunto</b>: você entra só no
           que te interessa.
         </p>
       </div>
@@ -310,11 +311,11 @@ function Nichos() {
         <ChatNicho id="esportes" sub="canal · só academia e esporte" so="academia e esporte" posts={POSTS_ESPORTES} />
       </div>
       {/* carrossel: os grupos passam sozinhos; pausa quando o mouse encosta pra dar pra clicar */}
-      <div className="nichos__carr" aria-label={`${NICHOS.length} grupos`}>
+      <div className="nichos__carr" aria-label={`${lista.length} grupos`}>
         <div className="nichos__track">
           {[0, 1].map((set) => (
             <div key={set} className="nichos__set" aria-hidden={set === 1 ? true : undefined}>
-              {NICHOS.map((n) => (
+              {lista.map((n) => (
                 <NichoCard key={`${set}-${n.id}`} n={n} />
               ))}
             </div>
@@ -328,7 +329,9 @@ function Nichos() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  // ordem e grupos ocultos vêm do painel (/admin/landings)
+  const { todos: grupos } = await nichosDoSite();
   return (
     <>
       <Motion />
@@ -382,7 +385,7 @@ export default function Home() {
 
         <Tempestade />
 
-        <Nichos />
+        <Nichos lista={grupos} />
 
         {/* A HISTÓRIA DE UMA OFERTA */}
         <section className="drop" id="como-funciona" data-from={console8.de} data-to={console8.por}>
@@ -477,10 +480,6 @@ export default function Home() {
               <p>Não. Os grupos são gratuitos e vão continuar assim.</p>
             </details>
             <details>
-              <summary>Como a ACHOU ganha dinheiro?</summary>
-              <p>Usamos links de afiliado. Quando você compra por um link nosso, a loja paga uma comissão para a ACHOU. O preço que você paga é exatamente o mesmo.</p>
-            </details>
-            <details>
               <summary>Telegram ou WhatsApp, qual escolher?</summary>
               <p>As ofertas são as mesmas nos dois. No Telegram elas chegam alguns segundos antes e dá pra pesquisar ofertas antigas. No WhatsApp é mais prático pra quem não usa Telegram.</p>
             </details>
@@ -491,6 +490,10 @@ export default function Home() {
             <details>
               <summary>Vocês vendem os produtos?</summary>
               <p>Não. A compra é feita direto na loja, com a garantia e a política de troca dela.</p>
+            </details>
+            <details>
+              <summary>Como a ACHOU ganha dinheiro?</summary>
+              <p>Usamos links de afiliado. Quando você compra por um link nosso, a loja paga uma comissão para a ACHOU. O preço que você paga é exatamente o mesmo.</p>
             </details>
           </div>
         </section>

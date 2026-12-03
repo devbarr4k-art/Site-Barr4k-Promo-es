@@ -189,6 +189,9 @@ const limpar = (s: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim()} `;
 
+// grupos que foram juntados num só (a landing de Informática saiu; tudo vai pro Games)
+const UNIDO: Record<string, string> = { tech: "games" };
+
 // palavra curta = palavra inteira; maior = começo de palavra
 const bate = (t: string, w: string) => (w.replace(/ /g, "").length <= 4 ? t.includes(` ${w} `) : t.includes(` ${w}`));
 
@@ -199,7 +202,9 @@ function pontuar(texto: string) {
     let p = 0;
     for (const w of lista) if (bate(t, w)) p += w.includes(" ") ? 2 : 1;
     for (const re of PADROES[id] ?? []) if (re.test(t)) p += 3;
-    if (p) pontos[id] = p;
+    // Informática virou parte do Games: as palavras de "tech" somam pro Games
+    const destino = UNIDO[id] ?? id;
+    if (p) pontos[destino] = (pontos[destino] ?? 0) + p;
   }
   return pontos;
 }
@@ -208,7 +213,7 @@ function pontuar(texto: string) {
 export function nichoDoCanal(chat: string | null | undefined): string | null {
   if (!chat) return null;
   const h = chat.toLowerCase().replace(/[^a-z0-9]/g, "");
-  for (const [id, partes] of Object.entries(CANAIS)) if (partes.some((p) => h.includes(p))) return id;
+  for (const [id, partes] of Object.entries(CANAIS)) if (partes.some((p) => h.includes(p))) return UNIDO[id] ?? id;
   return null;
 }
 

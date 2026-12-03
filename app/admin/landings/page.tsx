@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { isLoggedIn } from "@/lib/auth";
 import { dbPronto } from "@/lib/automacao/db";
-import { lerLandings } from "@/lib/landings";
+import { lerConfigLandings } from "@/lib/landings";
 import { NICHOS_LANDING } from "@/lib/config";
 import { Logo } from "@/components/Logo";
 import LoginForm from "../LoginForm";
@@ -15,7 +15,8 @@ export const metadata: Metadata = { title: "Landing Pages · ACHOU", robots: { i
 export default async function LandingsAdmin({ searchParams }: { searchParams: Promise<{ n?: string }> }) {
   if (!(await isLoggedIn())) return <LoginForm />;
   const sp = await searchParams;
-  const inicial = NICHOS_LANDING.some((x) => x.id === sp.n) ? sp.n! : NICHOS_LANDING[0].id;
+  const cfg = dbPronto() ? await lerConfigLandings() : null;
+  const inicial = NICHOS_LANDING.some((x) => x.id === sp.n) ? sp.n! : (cfg?.ordem?.find((id) => NICHOS_LANDING.some((x) => x.id === id)) ?? NICHOS_LANDING[0].id);
 
   return (
     <main className="adm adm--larga">
@@ -33,12 +34,12 @@ export default async function LandingsAdmin({ searchParams }: { searchParams: Pr
         </div>
       </header>
 
-      {!dbPronto() ? (
+      {!cfg ? (
         <p className="adm__aviso">
           Falta ligar o banco: coloque <b>SUPABASE_URL</b> e <b>SUPABASE_SERVICE_ROLE_KEY</b> nas variáveis do projeto na Vercel.
         </p>
       ) : (
-        <Editor inicial={inicial} salvos={await lerLandings()} />
+        <Editor inicial={inicial} cfg={cfg} />
       )}
     </main>
   );

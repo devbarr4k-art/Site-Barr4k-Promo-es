@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Bolt } from "@/components/Logo";
 import { Check, Cross } from "@/components/Icons";
 import { PostsNicho } from "@/components/PostsNicho";
-import { TituloCor } from "@/components/TituloCor";
+import { TituloCor, fraseLimpa } from "@/components/TituloCor";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
-import { aplicarLanding, lerLandings } from "@/lib/landings";
+import { landingDoSite } from "@/lib/landings";
 
 
 type Props = { params: Promise<{ nicho: string }> };
@@ -28,17 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Landing({ params }: Props) {
   const { nicho } = await params;
-  const base = nichoPorId(nicho);
-  if (!base || !temLanding(base)) notFound();
-  // título e posts do leque podem ter sido trocados no painel (/admin/landings)
-  const n = aplicarLanding(base, (await lerLandings())[base.id]);
+  // a landing de Informática saiu: tudo de informática agora é do Games
+  if (nicho === "tech") permanentRedirect("/grupos/games");
+  // textos, fotos, ordem e landing oculta vêm do painel (/admin/landings)
+  const dados = await landingDoSite(nicho);
+  if (!dados) notFound();
+  const { n, outros } = dados;
 
   const h = n.hero!;
   const seg = n.nome.replace("ACHOU ", "");
-  const destaque = h.vitrine[0];
-  const i = NICHOS_LANDING.findIndex((x) => x.id === n.id);
-  // todos os outros grupos, começando pelo seguinte a este
-  const outros = NICHOS_LANDING.map((_, k) => NICHOS_LANDING[(i + 1 + k) % NICHOS_LANDING.length]).filter((o) => o.id !== n.id);
+  const destaque = h.destaque ?? h.vitrine[0];
 
   // o grupo bagunçado: o mesmo produto mais caro, link quebrado e spam no meio
   const spam = [
@@ -346,7 +345,7 @@ export default async function Landing({ params }: Props) {
                     )}
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{segO}</span>
-                    <span className="feat__frase">{o.hero?.frase}</span>
+                    <span className="feat__frase">{fraseLimpa(o.hero?.frase ?? "")}</span>
                     <span className="feat__cta feat__cta--div">Ver a página →</span>
                   </Link>
                 );

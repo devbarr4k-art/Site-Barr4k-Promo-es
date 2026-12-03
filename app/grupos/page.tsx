@@ -6,6 +6,8 @@ import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { NICHOS, nichoPorId, temLanding, destinoDoNicho } from "@/lib/config";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Leque } from "@/components/Leque";
+import { nichosDoSite } from "@/lib/landings";
+import { fraseLimpa } from "@/components/TituloCor";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -40,7 +42,9 @@ function NichoMedia({ n }: { n: (typeof NICHOS)[number] }) {
   );
 }
 
-export default function Grupos() {
+export default async function Grupos() {
+  // ordem e grupos ocultos vêm do painel (/admin/landings)
+  const { todos: grupos } = await nichosDoSite();
   return (
     <>
       <div className="grain" aria-hidden="true" />
@@ -75,7 +79,7 @@ export default function Grupos() {
           <div className="ticker__track">
             {[0, 1].map((c) => (
               <div key={c} className="ticker__set">
-                {NICHOS.map((n) => (
+                {grupos.map((n) => (
                   <Link
                     key={`${n.id}-${c}`}
                     href={destinoDoNicho(n)}
@@ -114,14 +118,14 @@ export default function Grupos() {
               <p>Entre em quantos quiser, cada grupo só posta do próprio assunto.</p>
             </div>
             <div className="mais">
-              {NICHOS.map((n) => {
+              {grupos.map((n) => {
                 const seg = n.nome.replace(/^ACHOU\s+/i, "");
                 const conteudo = (
                   <>
                     <NichoMedia n={n} />
                     <span className="feat__marca">ACHOU</span>
                     <span className="feat__nome">{seg}</span>
-                    <span className="feat__frase">{temLanding(n) ? n.hero?.frase : n.desc}</span>
+                    <span className="feat__frase">{temLanding(n) && n.hero ? fraseLimpa(n.hero.frase) : n.desc}</span>
                     <span className="feat__cta feat__cta--div">{temLanding(n) ? "Ver a página →" : "Entrar no grupo ↗"}</span>
                   </>
                 );

@@ -34,7 +34,6 @@ export const WHATS_NICHO: Record<string, string> = {
   games: "",
   casa: "",
   mercado: "",
-  tech: "",
   pets: "",
   ferramentas: "",
   infantil: "",
@@ -68,6 +67,8 @@ export type Nicho = {
     // o que rola no grupo: categoria com ícone e um exemplo de oferta
     cats: { ico: string; img?: string; w?: number; h?: number; nome: string; ex: string }[];
     vitrine: { ico: string; img?: string; w?: number; h?: number; nome: string; de: number; por: number; chamada?: string; fechamento?: string }[];
+    // card do grupo organizado na comparação; sem ele usa o 1º da vitrine
+    destaque?: { ico: string; img?: string; w?: number; h?: number; nome: string; de: number; por: number };
     // depoimentos de membros desse grupo (sem isso, a landing mostra os da home)
     provas?: Depoimento[];
   };
@@ -79,16 +80,16 @@ export const NICHOS: Nicho[] = [
     nome: "ACHOU Auto",
     cor: "#1fd1c1",
     emoji: "🚗",
-    img: "/grupos/auto.webp",
+    img: "/grupos/auto-v2.webp",
     w: 512,
-    h: 274,
+    h: 271,
     desc: "Pneu, som, acessório e peça automotiva no menor preço.",
     href: "https://t.me/achou_auto",
     hero: {
       frase: "Seu carro merece. Seu bolso agradece!",
       sub: "Pneu, som, peça e acessório. Se não for o menor preço, nem vai pro grupo.",
       cats: [
-        { ico: "🛞", img: "/produtos/auto-pneus-v1.webp", w: 512, h: 467, nome: "Pneus, rodas e suspensão", ex: "Jogo de pneus aro 14 a 17, rodas e amortecedores" },
+        { ico: "🛞", img: "/produtos/auto-pneus-v1.webp", w: 512, h: 467, nome: "Pneus, rodas e suspensão", ex: "Jogo de pneus, rodas e amortecedores" },
         { ico: "📻", img: "/produtos/auto-multimidia-v1.webp", w: 512, h: 451, nome: "Som e multimídia", ex: "Central com CarPlay, alto-falantes e câmera de ré" },
         { ico: "🔧", img: "/produtos/auto-pecas-v1.webp", w: 512, h: 415, nome: "Acessórios e peças", ex: "Lâmpadas LED, tapetes, capas e suporte de celular" },
         { ico: "🧽", img: "/produtos/auto-limpeza-v1.webp", w: 512, h: 405, nome: "Limpeza automotiva", ex: "Cera, shampoo, aspirador portátil e microfibra" },
@@ -118,13 +119,14 @@ export const NICHOS: Nicho[] = [
     desc: "Tênis, suplemento, equipamento e roupa fitness.",
     href: "https://t.me/achou_esportes",
     hero: {
-      frase: "Seu treino não precisa custar caro!",
+      frase: "*Seu treino* não precisa custar caro!",
+      final: "*Seu treino*|não precisa|custar caro!",
       sub: "Tênis, roupa, whey e equipamento. Do treino em casa ao futebol de domingo.",
       cats: [
         { ico: "👟", img: "/produtos/esportes-tenis-v2.webp", w: 512, h: 220, nome: "Tênis e roupa esportiva", ex: "Tênis de corrida, chuteira, legging e dry fit" },
         { ico: "🥤", img: "/produtos/esportes-suplementos-v1.webp", w: 431, h: 512, nome: "Suplementos e whey", ex: "Whey, creatina, pré-treino e barrinha" },
         { ico: "🏋️", img: "/produtos/esportes-musculacao-v1.webp", w: 360, h: 489, nome: "Musculação e crossfit", ex: "Halteres, anilhas, elásticos e colchonete" },
-        { ico: "🚴", img: "/produtos/esportes-bike-v1.webp", w: 512, h: 512, nome: "Bikes e acessórios", ex: "Bike, capacete, luz de segurança e garrafinha" },
+        { ico: "🚴", img: "/produtos/esportes-bike-v2.webp", w: 197, h: 202, nome: "Bikes e acessórios", ex: "Bike, capacete, luz de segurança e garrafinha" },
       ],
       vitrine: [
         { ico: "👟", img: "/produtos/esportes-tenis-v2.webp", w: 512, h: 220, nome: "Tênis de corrida", de: 599, por: 349 },
@@ -148,16 +150,16 @@ export const NICHOS: Nicho[] = [
     img: "/grupos/games.webp",
     w: 512,
     h: 512,
-    desc: "Console, PC gamer, periférico e jogo com desconto.",
+    desc: "Peça de PC, periférico, console e tudo pro seu setup.",
     href: "https://t.me/achou_games",
     hero: {
-      frase: "Dê um upgrade no setup, não nos gastos!",
+      frase: "*Dê um upgrade*|no setup,|não nos gastos!",
       sub: "Console, PC gamer, periférico e jogo. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
       cats: [
-        { ico: "🎮", img: "/produtos/games-ps5.webp", w: 240, h: 302, nome: "Consoles", ex: "PS5, Xbox e Nintendo Switch" },
-        { ico: "🖥️", img: "/produtos/games-gabinete.webp", w: 405, h: 508, nome: "PC gamer", ex: "Gabinete, placa de vídeo e processador" },
+        { ico: "🖥️", img: "/produtos/games-gabinete.webp", w: 405, h: 508, nome: "Peças de computador", ex: "Placa de vídeo, processador, memória e SSD" },
         { ico: "🎧", img: "/produtos/games-perifericos.webp", w: 298, h: 336, nome: "Periféricos", ex: "Headset, mouse, teclado e cadeira gamer" },
-        { ico: "🕹️", img: "/produtos/games-jogo.webp", w: 400, h: 512, nome: "Jogos", ex: "Lançamentos e clássicos em promoção" },
+        { ico: "🎮", img: "/produtos/games-ps5.webp", w: 240, h: 302, nome: "Console", ex: "PS5, Xbox, Nintendo Switch e jogos" },
+        { ico: "💻", img: "/produtos/games-monitor.webp", w: 403, h: 317, nome: "Tudo pro seu setup", ex: "Monitor, notebook, celular, fone e gadgets" },
       ],
       vitrine: [
         { ico: "🎮", img: "/produtos/games-controle.webp", w: 358, h: 236, nome: "Controle DualSense", de: 499, por: 349 },
@@ -186,7 +188,7 @@ export const NICHOS: Nicho[] = [
     desc: "Eletro, móvel, cozinha e decoração.",
     href: "https://t.me/achou_casa",
     hero: {
-      frase: "Casa bonita não custa caro!",
+      frase: "Casa bonita *não custa caro!*",
       sub: "Eletro, móvel, cozinha e decoração. Só entra o que tá barato de verdade.",
       cats: [
         { ico: "🧊", img: "/produtos/casa-eletro-v1.webp", w: 161, h: 308, nome: "Eletrodomésticos", ex: "Geladeira, air fryer, micro-ondas e lava e seca" },
@@ -220,7 +222,7 @@ export const NICHOS: Nicho[] = [
     desc: "Bebida, limpeza, higiene e item de mercado.",
     href: "https://t.me/achou_mercado",
     hero: {
-      frase: "Compra do mês com desconto!",
+      frase: "Compra do mês com *desconto!*",
       sub: "Bebida, limpeza, higiene e despensa. Poucas mensagens por dia, só as que valem.",
       cats: [
         { ico: "🍺", img: "/produtos/mercado-bebidas-v1.webp", w: 143, h: 301, nome: "Bebidas e adega", ex: "Cerveja, vinho e refrigerante em caixa" },
@@ -242,40 +244,6 @@ export const NICHOS: Nicho[] = [
       ],
     },
   },  {
-    id: "tech",
-    nome: "ACHOU Informática",
-    cor: "#3a8dff",
-    emoji: "🖨️",
-    img: "/grupos/informatica.webp",
-    w: 396,
-    h: 343,
-    desc: "Notebook, impressora, peça de PC e acessório.",
-    href: "https://t.me/achou_tech",
-    hero: {
-      frase: "Tech com desconto de verdade.",
-      sub: "Celular, notebook, peça de PC e fone. A gente olha o histórico do preço antes, então desconto de mentira nem chega.",
-      cats: [
-        { ico: "📱", img: "/produtos/tech-celular-v1.webp", w: 254, h: 296, nome: "Celulares e tablets", ex: "Lançamentos e intermediários com cupom" },
-        { ico: "💻", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, nome: "Notebooks e PCs", ex: "Notebook, SSD, memória e placa de vídeo" },
-        { ico: "🎧", img: "/produtos/tech-fone-v1.webp", w: 376, h: 512, nome: "Fones e áudio", ex: "Fone com cancelamento, headset e caixa de som" },
-        { ico: "⌚", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, nome: "Smart home e gadgets", ex: "Smartwatch, Alexa e lâmpada inteligente" },
-      ],
-      vitrine: [
-        { ico: "🎧", img: "/produtos/tech-fone-v1.webp", w: 376, h: 512, nome: "Fone com cancelamento de ruído", de: 899, por: 529 },
-        { ico: "💻", img: "/produtos/tech-notebook-v1.webp", w: 355, h: 235, nome: "Notebook i5 16GB", de: 4299, por: 3199 },
-        { ico: "⌚", img: "/produtos/tech-smartwatch-v1.webp", w: 296, h: 310, nome: "Smartwatch", de: 699, por: 399 },
-      ],
-      provas: [
-        { nome: "Felipe S.", cidade: "Campinas, SP", produto: "SSD NVMe 1TB", texto: "SSD NVMe de 1TB que peguei no cupom relâmpago do grupo! Saiu muito mais em conta que nas lojas grandes de hardware, já instalei no PC e o boot ficou instantâneo.", foto: "/depoimentos/tech-ssd-nvme-1tb.webp", foco: "50% 50%", economia: 160 },
-        { nome: "Mariana T.", cidade: "Curitiba, PR", produto: "Teclado Mecânico Sem Fio", texto: "Teclado mecânico switch brown silencioso pro home office! Tava namorando esse modelo há meses e o alerta do grupo salvou demais no preço. Chegou lacrado em 2 dias.", foto: "/depoimentos/tech-teclado-mecanico-sem-fio.webp", foco: "50% 50%", economia: 145 },
-        { nome: "Lucas R.", cidade: "Belo Horizonte, MG", produto: "Roteador Wi-Fi 6 Gigabit", texto: "Roteador Wi-Fi 6 que resolveu o sinal fraco no fundo de casa! Peguei na oferta de madrugada que mandaram aqui, saiu quase metade do valor que eu tinha visto na semana passada.", foto: "/depoimentos/tech-roteador-wi-fi-6-gigabit.webp", foco: "50% 50%", economia: 190 },
-        { nome: "Beatriz M.", cidade: "São Paulo, SP", produto: "Suporte Articulado Monitor", texto: "Suporte articulado a gás pro monitor que liberou metade da minha mesa! Material super reforçado e firme, peguei pelo link promocional do grupo com frete grátis.", foto: "/depoimentos/tech-suporte-articulado-monitor.webp", foco: "50% 50%", economia: 85 },
-        { nome: "Gabriel O.", cidade: "Porto Alegre, RS", produto: "Webcam Full HD 1080p", texto: "Webcam Full HD com microfone duplo pras reuniões do trabalho! Imagem super limpa mesmo com pouca luz, valeu muito ativar as notificações aqui do grupo.", foto: "/depoimentos/tech-webcam-full-hd-1080p.webp", foco: "50% 50%", economia: 110 },
-        { nome: "Rafael D.", cidade: "Rio de Janeiro, RJ", produto: "Hub USB-C 7 em 1", texto: "Hub USB-C 7 em 1 pro meu notebook que só tem duas entradas! Funciona HDMI 4K e carregamento rápido perfeitamente. Descontão absurdo no cupom que postaram.", foto: "/depoimentos/tech-hub-usb-c-7-em-1.webp", foco: "50% 50%", economia: 75 },
-      ],
-    },
-  },
-  {
     id: "pets",
     nome: "ACHOU Pets",
     cor: "#ffb02e",
