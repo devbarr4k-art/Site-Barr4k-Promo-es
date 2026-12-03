@@ -150,3 +150,23 @@ function traduzir(m: string) {
   if (/not.*group|participant|forbidden/i.test(m)) return "O número precisa ser administrador do grupo pra postar";
   return m;
 }
+
+/** Teste do painel: devolve a resposta crua da Evolution (texto e, se der, foto). */
+export async function testarWhats(chat: string, fotoUrl: string | null) {
+  const crua = async (caminho: string, corpo: unknown) => {
+    try {
+      const r = await fetch(`${base}/${caminho}/${instancia}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", apikey: key },
+        body: JSON.stringify(corpo),
+        signal: AbortSignal.timeout(25000),
+      });
+      return { status: r.status, corpo: await r.json().catch(() => null) };
+    } catch (e) {
+      return { status: 0, corpo: (e as Error).message };
+    }
+  };
+  const texto = await crua("message/sendText", { number: chat, text: "Teste da ACHOU (pode apagar)" });
+  const foto = fotoUrl ? await crua("message/sendMedia", { number: chat, mediatype: "image", mimetype: "image/jpeg", fileName: "teste.jpg", caption: "Teste com foto (pode apagar)", media: fotoUrl }) : null;
+  return { texto, foto };
+}
