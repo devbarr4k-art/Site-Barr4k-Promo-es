@@ -83,6 +83,9 @@ const PALAVRAS: Record<string, string[]> = {
     "yoga", "pilates", "bicicleta", "bike", "ergometrica", "esteira", "transport", "spinning", "fitness", "futebol",
     "bola", "camisa de time", "corrida", "running", "musculacao", "crossfit", "luva de boxe", "boxe", "legging",
     "top fitness", "dry fit", "squeeze", "coqueteleira", "natacao", "oculos de natacao", "skate", "patins",
+    // meias e marcas esportivas (kit de meias Puma, Nike, Adidas...)
+    "meia", "meias", "meia esportiva", "meia invisivel", "meia soquete", "sapatilha", "puma", "nike", "adidas",
+    "olympikus", "mizuno", "asics", "under armour", "fila", "umbro", "penalty", "lupo sport",
   ],
   pets: [
     "racao", "pet", "pets", "cachorro", "caes", "cao", "gato", "gatos", "felino", "canino", "petisco", "sache",
