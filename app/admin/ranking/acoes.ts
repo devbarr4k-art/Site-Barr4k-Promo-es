@@ -4,8 +4,8 @@ import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isLoggedIn } from "@/lib/auth";
 import { db } from "@/lib/automacao/db";
-import { BUCKET as BUCKET_LANDINGS, garantirBucket, urlPublica } from "@/lib/landings";
-import { BUCKET, chancesDe, pedidoLimpo, sincronizarVendas, telefoneLimpo } from "@/lib/ranking/servidor";
+import { garantirBucket } from "@/lib/landings";
+import { BUCKET, BUCKET_AVATAR, PASTA_AVATAR, PASTA_PREMIO, chancesDe, pedidoLimpo, sincronizarVendas, telefoneLimpo } from "@/lib/ranking/servidor";
 
 const AQUI = "/admin/ranking";
 const txt = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -59,22 +59,38 @@ export async function salvarRanking(f: FormData) {
   if (!dados.inicio || !dados.fim) voltar(f, "Confira as datas de início e fim.", true);
   if (new Date(dados.fim as string) <= new Date(dados.inicio as string)) voltar(f, "O fim tem que ser depois do início.", true);
 
-  // foto do prêmio (opcional): vai pro bucket público das landings
-  const foto = f.get("imagem");
-  if (foto instanceof File && foto.size > 0) {
-    if (foto.size > 3 * 1024 * 1024) voltar(f, "Foto grande demais (máx. 3 MB).", true);
-    if (!/^image\/(webp|png|jpeg)$/.test(foto.type)) voltar(f, "A foto tem que ser JPG, PNG ou WEBP.", true);
-    await garantirBucket();
-    const ext = foto.type === "image/png" ? "png" : foto.type === "image/jpeg" ? "jpg" : "webp";
-    const caminho = `img/ranking-${Date.now().toString(36)}.${ext}`;
-    const { error } = await db().storage.from(BUCKET_LANDINGS).upload(caminho, foto, { contentType: foto.type, cacheControl: "31536000" });
-    if (error) voltar(f, `Não subiu a foto: ${error.message}`, true);
-    dados.imagem = urlPublica(caminho);
+  // confere as fotos antes de salvar qualquer coisa
+  const fotos = [1, 2, 3].map((n) => f.get(`foto${n}`));
+  for (const foto of fotos) {
+    if (!(foto instanceof File) || foto.size === 0) continue;
+    if (foto.size > 3 * 1024 * 1024) voltar(f, "Foto grande demais (máx. 3 MB cada).", true);
+    if (!/^image\/(webp|png|jpeg)$/.test(foto.type)) voltar(f, "As fotos têm que ser JPG, PNG ou WEBP.", true);
   }
-  if (f.get("tirar_imagem") === "on") dados.imagem = null;
 
-  const r = id ? await db().from("rk_sorteios").update(dados).eq("id", id) : await db().from("rk_sorteios").insert(dados);
-  if (r.error) voltar(f, `Não salvou: ${r.error.message}`, true);
+  const r = id
+    ? await db().from("rk_sorteios").update(dados).eq("id", id).select("id").single()
+    : await db().from("rk_sorteios").insert(dados).select("id").single();
+  if (r.error || !r.data) voltar(f, `Não salvou: ${r.error?.message ?? "erro"}`, true);
+  const rid = r.data.id as string;
+
+  // foto de cada prêmio: `ranking-premio/<ranking>-<n>-<carimbo>` no bucket público (troca a anterior)
+  const mexer = [1, 2, 3].filter((n) => (fotos[n - 1] instanceof File && (fotos[n - 1] as File).size > 0) || f.get(`tirar${n}`) === "on");
+  if (mexer.length) {
+    await garantirBucket();
+    const { data: antigas } = await db().storage.from(BUCKET_AVATAR).list(PASTA_PREMIO, { limit: 100, search: rid });
+    for (const n of mexer) {
+      const foto = fotos[n - 1];
+      const velhas = (antigas ?? []).filter((a) => a.name.startsWith(`${rid}-${n}-`)).map((a) => `${PASTA_PREMIO}/${a.name}`);
+      if (foto instanceof File && foto.size > 0) {
+        const ext = foto.type === "image/png" ? "png" : foto.type === "image/jpeg" ? "jpg" : "webp";
+        const { error } = await db()
+          .storage.from(BUCKET_AVATAR)
+          .upload(`${PASTA_PREMIO}/${rid}-${n}-${Date.now().toString(36)}.${ext}`, foto, { contentType: foto.type, cacheControl: "31536000" });
+        if (error) voltar(f, `Ranking salvo, mas a foto do ${n}º não subiu: ${error.message}`, true);
+      }
+      if (velhas.length) await db().storage.from(BUCKET_AVATAR).remove(velhas);
+    }
+  }
   voltar(f, id ? "Ranking salvo." : "Ranking criado.");
 }
 
@@ -87,6 +103,10 @@ export async function excluirRanking(f: FormData) {
   for (let i = 0; i < arquivos.length; i += 100) await db().storage.from(BUCKET).remove(arquivos.slice(i, i + 100));
   const { error } = await db().from("rk_sorteios").delete().eq("id", id);
   if (error) voltar(f, `Não excluiu: ${error.message}`, true);
+  // fotos dos prêmios
+  const { data: fp } = await db().storage.from(BUCKET_AVATAR).list(PASTA_PREMIO, { limit: 100, search: id });
+  const fotosRk = (fp ?? []).filter((a) => a.name.startsWith(`${id}-`)).map((a) => `${PASTA_PREMIO}/${a.name}`);
+  if (fotosRk.length) await db().storage.from(BUCKET_AVATAR).remove(fotosRk);
   const q = new URLSearchParams(txt(f, "volta", 400).replace(/^\?/, ""));
   q.delete("r");
   f.set("volta", q.toString());
@@ -196,6 +216,33 @@ export async function juntarPessoas(f: FormData) {
   await db().from("rk_envios").update({ pessoa_id: destino }).eq("pessoa_id", id);
   await db().from("rk_pessoas").delete().eq("id", id);
   voltar(f, "Cadastros juntados: os pedidos e os pontos agora estão num só.");
+}
+
+/** Foto do avatar da pessoa no ranking (troca a anterior). "tirar" apaga a foto. */
+export async function salvarAvatar(f: FormData) {
+  await guarda();
+  const id = txt(f, "id", 40);
+  if (!/^[0-9a-f-]{36}$/.test(id)) voltar(f, "Cadastro inválido.", true);
+  const foto = f.get("foto");
+  const tirar = f.get("tirar") === "on";
+  const temFoto = foto instanceof File && foto.size > 0;
+  if (!temFoto && !tirar) voltar(f, "Escolha uma foto.", true);
+  if (temFoto) {
+    if (foto.size > 3 * 1024 * 1024) voltar(f, "Foto grande demais (máx. 3 MB).", true);
+    if (!/^image\/(webp|png|jpeg)$/.test(foto.type)) voltar(f, "A foto tem que ser JPG, PNG ou WEBP.", true);
+  }
+  await garantirBucket();
+  const { data: antigas } = await db().storage.from(BUCKET_AVATAR).list(PASTA_AVATAR, { limit: 100, search: id });
+  const apagar = (antigas ?? []).filter((a) => a.name.startsWith(`${id}-`)).map((a) => `${PASTA_AVATAR}/${a.name}`);
+  if (temFoto) {
+    const ext = foto.type === "image/png" ? "png" : foto.type === "image/jpeg" ? "jpg" : "webp";
+    const { error } = await db()
+      .storage.from(BUCKET_AVATAR)
+      .upload(`${PASTA_AVATAR}/${id}-${Date.now().toString(36)}.${ext}`, foto, { contentType: foto.type, cacheControl: "31536000" });
+    if (error) voltar(f, `Não subiu a foto: ${error.message}`, true);
+  }
+  if (apagar.length) await db().storage.from(BUCKET_AVATAR).remove(apagar);
+  voltar(f, temFoto ? "Foto salva." : "Foto removida.");
 }
 
 // ───────── Mercado Livre ─────────

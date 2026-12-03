@@ -3,12 +3,13 @@ import Link from "next/link";
 import { isLoggedIn } from "@/lib/auth";
 import { db, dbPronto } from "@/lib/automacao/db";
 import { Logo } from "@/components/Logo";
-import { BUCKET, nomeCurto, ranking, type Envio, type Pessoa, type Sorteio, type Venda } from "@/lib/ranking/servidor";
+import { avatares, BUCKET, fotosPremios, iniciais, nomeCurto, ranking, type Envio, type Pessoa, type Sorteio, type Venda } from "@/lib/ranking/servidor";
 import LoginForm from "../LoginForm";
 import Sair from "../Sair";
 import { Paginacao } from "../Paginacao";
+import { FotoPremio } from "@/components/ranking/FotoPremio";
 import { BotaoEnviar } from "../automacao/BotaoEnviar";
-import { aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, juntarPessoas, pendenteEnvio, puxarVendas, recusarEnvio, salvarRanking } from "./acoes";
+import { salvarAvatar, aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, juntarPessoas, pendenteEnvio, puxarVendas, recusarEnvio, salvarRanking } from "./acoes";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Ranking · ACHOU", robots: { index: false, follow: false } };
@@ -396,7 +397,7 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
 async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Link_; volta: string }) {
   const pagina = Math.max(1, Number(sp.p) || 1);
   const q = limpaBusca(sp.q ?? "").toLowerCase();
-  const linhas = await ranking(r.id);
+  const [linhas, fotos] = await Promise.all([ranking(r.id), avatares().catch(() => new Map<string, string>())]);
   const pontos = new Map(linhas.map((l, i) => [l.pessoa.id, { ...l, pos: i + 1 }]));
   // todo mundo que mandou pedido neste ranking (aprovado ou não)
   const { data: envs } = await db().from("rk_envios").select("pessoa_id, status").eq("sorteio_id", r.id).limit(20000);
@@ -462,6 +463,14 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
               <li key={p.id} className={`rka-pessoa ${dup.has(p.id) ? "is-dup" : ""}`}>
                 <div className="rka-pessoa__cab">
                   <span className="rka-pessoa__pos">{l ? `${l.pos}º` : "—"}</span>
+                  <span className="rk-av rk-av--sm" aria-hidden="true">
+                    {fotos.get(p.id) ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- foto pequena do bucket público
+                      <img src={fotos.get(p.id)} alt="" />
+                    ) : (
+                      iniciais(p.nome)
+                    )}
+                  </span>
                   <div className="rka-pessoa__id">
                     <b>{p.nome}</b>
                     <small>
@@ -478,7 +487,31 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
                   </div>
                 </div>
                 <details className="rka-mais">
-                  <summary>Editar dados / juntar cadastro</summary>
+                  <summary>Editar dados, foto / juntar cadastro</summary>
+                  <form action={salvarAvatar} className="rka-avatar" encType="multipart/form-data">
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="volta" value={volta} />
+                    <span className="rk-av rk-av--lg" aria-hidden="true">
+                      {fotos.get(p.id) ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- prévia da foto atual
+                        <img src={fotos.get(p.id)} alt="" />
+                      ) : (
+                        iniciais(p.nome)
+                      )}
+                    </span>
+                    <label className="rka-avatar__campo">
+                      Foto do avatar (aparece no ranking)
+                      <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" />
+                    </label>
+                    {fotos.get(p.id) && (
+                      <label className="rka-check">
+                        <input type="checkbox" name="tirar" /> Tirar a foto
+                      </label>
+                    )}
+                    <BotaoEnviar className="adm__btn" carregando="Salvando…">
+                      Salvar foto
+                    </BotaoEnviar>
+                  </form>
                   <form action={editarPessoa} className="rka-mini rka-mini--grade">
                     <input type="hidden" name="id" value={p.id} />
                     <input type="hidden" name="volta" value={volta} />
@@ -533,8 +566,9 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
 
 // ───────── rankings e prêmios ─────────
 
-function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; editar?: string; volta: string; link: Link_ }) {
+async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; editar?: string; volta: string; link: Link_ }) {
   const ed = rankings.find((x) => x.id === editar) ?? null;
+  const fotos = ed ? await fotosPremios(ed.id).catch(() => [null, null, null]) : [null, null, null];
   const agora = new Date();
   const fim = new Date(agora.getTime() + 30 * 864e5);
   return (
@@ -566,16 +600,18 @@ function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; e
                 ["premio3", "🥉", "3º lugar", ed?.premio3, "Ex.: Vale R$ 100"],
               ] as const
             ).map(([nome, med, pos, valor, ex], i) => (
-              <label key={nome} className={`rka-premio rka-premio--${i + 1}`}>
-                <span className="rka-premio__med" aria-hidden="true">
-                  {med}
-                </span>
-                <span className="rka-premio__pos">{pos}</span>
-                <input name={nome} defaultValue={valor ?? ""} className="auto__campo" placeholder={ex} />
-              </label>
+              <div key={nome} className={`rka-premio rka-premio--${i + 1}`}>
+                <FotoPremio n={i + 1} atual={fotos[i]} />
+                <label className="rka-premio__txt">
+                  <span className="rka-premio__pos">
+                    <span aria-hidden="true">{med}</span> {pos}
+                  </span>
+                  <input name={nome} defaultValue={valor ?? ""} className="auto__campo" placeholder={ex} aria-label={`Prêmio do ${pos}`} />
+                </label>
+              </div>
             ))}
           </div>
-          <small className="rka-dica">Deixou em branco? Na página aparece “Prêmio surpresa”.</small>
+          <small className="rka-dica">Toque no quadrado pra pôr a foto de cada prêmio. Nome em branco? Na página aparece “Prêmio surpresa”.</small>
         </fieldset>
 
         <fieldset className="rka-bloco">
@@ -613,23 +649,8 @@ function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; e
 
         <fieldset className="rka-bloco">
           <legend>
-            <b>4</b> Extras <i>(opcional)</i>
+            <b>4</b> Regras extras <i>(opcional)</i>
           </legend>
-          <label className="rka-foto">
-            {ed?.imagem && (
-              // eslint-disable-next-line @next/next/no-img-element -- prévia da foto atual
-              <img src={ed.imagem} alt="Foto atual dos prêmios" />
-            )}
-            <span>
-              Foto dos prêmios
-              <input name="imagem" type="file" accept="image/jpeg,image/png,image/webp" />
-            </span>
-          </label>
-          {ed?.imagem && (
-            <label className="rka-check">
-              <input type="checkbox" name="tirar_imagem" /> Tirar a foto atual
-            </label>
-          )}
           <label>
             Regras extras (aparecem no fim da página)
             <textarea name="descricao" defaultValue={ed?.descricao ?? ""} className="auto__campo" rows={3} placeholder="Ex.: Prêmios entregues até 10 dias depois do fim." />

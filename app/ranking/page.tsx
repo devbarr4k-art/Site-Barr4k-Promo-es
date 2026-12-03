@@ -6,7 +6,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape } from "@/components/GruposUI";
 import { Paginacao } from "@/app/admin/Paginacao";
 import { dbPronto } from "@/lib/automacao/db";
-import { nomeCurto, ranking, sincronizarVendas, sorteioAtual, type Sorteio } from "@/lib/ranking/servidor";
+import { avatares, fotosPremios, iniciais, nomeCurto, ranking, sincronizarVendas, sorteioAtual, type Sorteio } from "@/lib/ranking/servidor";
 import { FormRanking } from "@/components/ranking/FormRanking";
 import { MinhasChances } from "@/components/ranking/MinhasChances";
 
@@ -24,9 +24,16 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   let s: Sorteio | null = null;
   let linhas: Awaited<ReturnType<typeof ranking>> = [];
+  let fotos = new Map<string, string>();
+  let fotosP: (string | null)[] = [null, null, null];
   if (dbPronto()) {
     s = await sorteioAtual().catch(() => null);
-    if (s) linhas = await ranking(s.id).catch(() => []);
+    if (s)
+      [linhas, fotos, fotosP] = await Promise.all([
+        ranking(s.id).catch(() => []),
+        avatares().catch(() => new Map<string, string>()),
+        fotosPremios(s.id).catch(() => [null, null, null]),
+      ]);
     // depois de responder, confere os pedidos pendentes com o ML (no máximo a cada 10 min)
     after(() => sincronizarVendas(600).catch(() => null));
   }
@@ -95,11 +102,6 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               <div className="rk-trofeu" aria-hidden="true">
                 <Image src="/ranking-trofeu.webp" alt="" width={531} height={575} priority sizes="220px" />
               </div>
-              {s?.imagem && (
-                <div className="rk-premios__foto">
-                  <Image src={s.imagem} alt={s.premio || "Prêmios"} width={900} height={900} sizes="(max-width: 900px) 90vw, 460px" />
-                </div>
-              )}
               <div className="rk-premios__topo">
                 <Image className="rk-premios__ico" src="/ranking-presente.webp" alt="" width={611} height={613} sizes="56px" />
                 <div>
@@ -118,6 +120,11 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
                       <span className="rk-podio__pos">{i + 1}º lugar</span>
                       <span className="rk-podio__premio">{premios[i] || "Prêmio surpresa"}</span>
                       <span className="rk-podio__quem">{quem ? `${nomeCurto(quem.pessoa.nome)} · ${num(quem.chances)} pts` : "Vaga aberta: pode ser você"}</span>
+                      {fotosP[i] && (
+                        <span className="rk-podio__foto">
+                          <Image src={fotosP[i]!} alt={premios[i] || `Prêmio do ${i + 1}º`} width={160} height={160} sizes="80px" />
+                        </span>
+                      )}
                     </li>
                   );
                 })}
@@ -183,7 +190,14 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
                     const pos = (pagina - 1) * POR_PAGINA + i + 1;
                     return (
                       <li key={l.pessoa.id} className={`rk-linha ${pos <= 3 ? `rk-linha--top rk-linha--${pos}` : ""}`}>
-                        <span className="rk-linha__pos">{pos <= 3 ? ["🥇", "🥈", "🥉"][pos - 1] : `${pos}º`}</span>
+                        <span className={`rk-av ${pos <= 3 ? `rk-av--${pos}` : ""}`} aria-hidden="true">
+                          {fotos.get(l.pessoa.id) ? (
+                            <Image src={fotos.get(l.pessoa.id)!} alt="" width={96} height={96} sizes="52px" />
+                          ) : (
+                            iniciais(l.pessoa.nome)
+                          )}
+                          <span className="rk-av__pos">{pos}</span>
+                        </span>
                         <span className="rk-linha__nome">{nomeCurto(l.pessoa.nome)}</span>
                         <span className="rk-linha__ped">
                           {l.pedidos} {l.pedidos === 1 ? "pedido" : "pedidos"}
@@ -200,9 +214,11 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
             ) : (
               <>
                 <ol className="rk-lista rk-lista--fantasma" aria-hidden="true">
-                  {["🥇", "🥈", "🥉"].map((m) => (
+                  {[1, 2, 3].map((m) => (
                     <li key={m} className="rk-linha">
-                      <span className="rk-linha__pos">{m}</span>
+                      <span className={`rk-av rk-av--${m}`}>
+                        ?<span className="rk-av__pos">{m}</span>
+                      </span>
                       <span className="rk-linha__nome">Seu nome aqui</span>
                       <span className="rk-linha__ped">— pedidos</span>
                       <span className="rk-linha__ch">
@@ -246,31 +262,26 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
         {s && (
           <section className="rk-sec" aria-labelledby="rk-regras">
             <div className="rk-in">
-              <h2 id="rk-regras" className="rk-h2 rk-h2--sm">
+              <h2 id="rk-regras" className="rk-h2">
                 Regras
               </h2>
-              <ul className="rk-regras">
+              <div className="rk-faq">
                 {(
                   [
-                    ["🛒", "Compra pelos links da ACHOU", `Vale compra no Mercado Livre feita pelos links da ACHOU, de ${dia(s.inicio)} a ${dia(s.fim)}.`],
-                    ["💰", "R$ 1 = 1 ponto", "Centavos não contam, menos o ,99, que arredonda pra cima (R$ 34,99 = 35 pontos). Vale o valor que aparece no Mercado Livre."],
-                    ["🧾", "Cada pedido vale uma vez", "Pedido cancelado, devolvido ou não efetivado sai do ranking."],
-                    ["📱", "Seu telefone é sua conta", "Use sempre o mesmo número pra somar todos os seus pedidos."],
-                    ["⏱️", "Empate", "Fica na frente quem chegou primeiro ao ranking."],
-                    ["🏆", "Top 3 leva prêmio", "Os 3 primeiros no fim do período levam os prêmios e são avisados pelo telefone ou e-mail cadastrado."],
+                    ["Que compras valem?", `Compra no Mercado Livre feita pelos links da ACHOU, de ${dia(s.inicio)} a ${dia(s.fim)}.`],
+                    ["Como os pontos são contados?", "Cada R$ 1 da compra vale 1 ponto, pelo valor que aparece no Mercado Livre. Centavos não contam, menos o ,99, que arredonda pra cima: R$ 34,99 = 35 pontos."],
+                    ["Posso mandar o mesmo pedido de novo?", "Não. Cada pedido vale uma vez só. Pedido cancelado, devolvido ou não efetivado sai do ranking."],
+                    ["Como vocês sabem que os pedidos são meus?", "Pelo telefone. Use sempre o mesmo número pra somar todos os seus pedidos no mesmo lugar."],
+                    ["E se der empate?", "Fica na frente quem chegou primeiro ao ranking."],
+                    ["Como recebo o prêmio?", "Os 3 primeiros no fim do período levam os prêmios e são avisados pelo telefone ou e-mail cadastrado."],
                   ] as const
-                ).map(([ico, tit, txt]) => (
-                  <li key={tit}>
-                    <span className="rk-regras__ico" aria-hidden="true">
-                      {ico}
-                    </span>
-                    <div>
-                      <b>{tit}</b>
-                      <p>{txt}</p>
-                    </div>
-                  </li>
+                ).map(([pergunta, resposta], i) => (
+                  <details key={pergunta} open={i === 0}>
+                    <summary>{pergunta}</summary>
+                    <p>{resposta}</p>
+                  </details>
                 ))}
-              </ul>
+              </div>
               {s.descricao && <p className="rk-regras__extra">{s.descricao}</p>}
             </div>
           </section>

@@ -8072,3 +8072,65 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .rk-regras { grid-template-columns: minmax(0, 1fr); }
   .rk-regras li, .rk-regras li:nth-child(2n) { padding: 18px 0; border-left: 0; }
 }
+
+/* ═════════ RANKING: avatar com foto (ou iniciais) no lugar da medalha ═════════ */
+.rk-av { position: relative; display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 50%; background: #1b1b1b; border: 2px solid var(--line-2); color: var(--off); font: 800 17px var(--display); letter-spacing: .02em; }
+.rk-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.rk-av__pos { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; background: #2a2a2a; border: 2px solid #0b0b0b; color: var(--off); font: 800 11.5px var(--body); }
+.rk-av--1 { border-color: #f5c400; box-shadow: 0 0 0 3px rgb(245 196 0 / .18); }
+.rk-av--1 .rk-av__pos { background: #f5c400; color: #1a1300; }
+.rk-av--2 { border-color: #c9d1dc; }
+.rk-av--2 .rk-av__pos { background: #c9d1dc; color: #111; }
+.rk-av--3 { border-color: #cd7f32; }
+.rk-av--3 .rk-av__pos { background: #cd7f32; color: #160b00; }
+.rk-av--sm { width: 40px; height: 40px; font-size: 14px; }
+.rk-av--lg { width: 72px; height: 72px; font-size: 22px; }
+.rk-linha { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+.rk-linha > .rk-av { margin-left: 8px; }
+.rk-lista--fantasma .rk-av { color: var(--g2); border-style: dashed; }
+.rka-pessoa__cab { grid-template-columns: 34px 40px minmax(0, 1fr) auto; align-items: center; }
+.rka-avatar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px; margin-bottom: 10px; border-radius: 14px; border: 1px dashed var(--line-2); }
+.rka-avatar__campo { display: grid; gap: 6px; flex: 1 1 220px; min-width: 0; font-size: 12.5px; font-weight: 700; color: var(--g1); }
+.rka-avatar__campo input { max-width: 100%; color: var(--g2); font-size: 13px; }
+.rka-avatar__campo input::file-selector-button { margin-right: 10px; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 99px; background: #1b1b1b; color: var(--off); font: 700 13px var(--body); cursor: pointer; }
+@media (max-width: 560px) {
+  .rk-linha { grid-template-columns: 54px minmax(0, 1fr) auto; }
+  .rk-av { width: 44px; height: 44px; font-size: 15px; }
+  .rk-linha > .rk-av { margin-left: 4px; }
+  .rka-pessoa__cab { grid-template-columns: 34px 40px minmax(0, 1fr); }
+}
+/* regras: numeração de regulamento, sem ícone */
+.rk-regras li { grid-template-columns: 38px minmax(0, 1fr); gap: 10px; }
+.rk-regras__n { padding-top: 1px; color: var(--lime); font: 800 13px var(--body); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+
+/* painel: foto de cada prêmio */
+.rka-premio { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: none !important; align-content: start; }
+.rka-premio__txt { display: grid !important; gap: 6px !important; }
+.rka-premio__pos { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--g1); }
+.rka-premio .auto__campo { grid-area: auto !important; }
+.rka-fp { display: grid; gap: 6px; }
+.rka-fp__caixa { position: relative; display: grid !important; place-items: center; aspect-ratio: 1; border-radius: 12px; border: 1px dashed var(--line-2); background: #0f0f0f; overflow: hidden; cursor: pointer; transition: border-color .2s; }
+.rka-fp__caixa:hover { border-color: var(--lime); }
+.rka-fp__caixa.tem { border-style: solid; background: #fff; }
+.rka-fp__caixa img { width: 100%; height: 100%; object-fit: contain; }
+.rka-fp__caixa span { display: grid; justify-items: center; gap: 2px; color: var(--g1); font-size: 13px; font-weight: 700; }
+.rka-fp__caixa span b { color: var(--lime); font-size: 26px; line-height: 1; }
+.rka-fp__caixa input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.rka-fp__tirar { display: flex !important; align-items: center; gap: 6px !important; font-size: 12px !important; color: var(--g2) !important; }
+@media (max-width: 1100px) {
+  .rka-premio { grid-template-columns: 84px minmax(0, 1fr) !important; align-items: center; column-gap: 12px !important; }
+}
+.rk-podio__item { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "med pos foto" "med premio foto" "med quem foto"; }
+.rk-podio__foto { grid-area: foto; align-self: center; width: 72px; height: 72px; margin-left: 10px; border-radius: 12px; overflow: hidden; background: #fff; }
+.rk-podio__foto img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 560px) { .rk-podio__foto { width: 60px; height: 60px; } }
+.rka-premio__pos, .rka-premio__med { grid-area: auto !important; }
+
+/* regras no mesmo formato das Dúvidas da home (abre e fecha) */
+.rk-faq details { border-top: 1px solid var(--line-2); }
+.rk-faq details:last-child { border-bottom: 1px solid var(--line-2); }
+.rk-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; cursor: pointer; list-style: none; font: 700 clamp(17px, 1.6vw, 21px) var(--display); letter-spacing: -.02em; }
+.rk-faq summary::-webkit-details-marker { display: none; }
+.rk-faq summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(var(--lime), var(--lime)) center / 100% 2px no-repeat, linear-gradient(var(--lime), var(--lime)) center / 2px 100% no-repeat; transition: transform .3s ease; }
+.rk-faq details[open] summary::after { transform: rotate(45deg); }
+.rk-faq details p { margin: 0; padding: 0 0 24px; max-width: 44rem; color: var(--g1); line-height: 1.6; }

@@ -247,3 +247,44 @@ export async function ranking(sorteioId: string): Promise<Linha[]> {
     .map(([id, s]) => ({ pessoa: porId.get(id)!, ...s }))
     .sort((a, b) => b.chances - a.chances || a.pessoa.criado_em.localeCompare(b.pessoa.criado_em));
 }
+
+// ───────── fotos de avatar (sem coluna no banco: o arquivo leva o id da pessoa no nome) ─────────
+
+export const BUCKET_AVATAR = "landings";
+export const PASTA_AVATAR = "ranking-avatar";
+
+/** id da pessoa → URL pública da foto. Arquivo: `ranking-avatar/<id>-<carimbo>.<ext>` (o mais novo vale). */
+export async function avatares(): Promise<Map<string, string>> {
+  const m = new Map<string, string>();
+  const { data } = await db().storage.from(BUCKET_AVATAR).list(PASTA_AVATAR, { limit: 1000, sortBy: { column: "name", order: "asc" } });
+  for (const f of data ?? []) {
+    if (!/^[0-9a-f-]{36}-/.test(f.name)) continue;
+    m.set(f.name.slice(0, 36), db().storage.from(BUCKET_AVATAR).getPublicUrl(`${PASTA_AVATAR}/${f.name}`).data.publicUrl);
+  }
+  return m;
+}
+
+/** Iniciais pro avatar sem foto ("Lucas Martins" → "LM"). */
+export const iniciais = (nome: string) =>
+  nome
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join("") || "?";
+
+// ───────── foto de cada prêmio (arquivo `ranking-premio/<ranking>-<1|2|3>-<carimbo>.<ext>`) ─────────
+
+export const PASTA_PREMIO = "ranking-premio";
+
+/** [foto do 1º, do 2º, do 3º] do ranking (null se não tem). */
+export async function fotosPremios(sorteioId: string): Promise<(string | null)[]> {
+  const fotos: (string | null)[] = [null, null, null];
+  const { data } = await db().storage.from(BUCKET_AVATAR).list(PASTA_PREMIO, { limit: 100, search: sorteioId, sortBy: { column: "name", order: "asc" } });
+  for (const f of data ?? []) {
+    const m = f.name.match(/^([0-9a-f-]{36})-([123])-/);
+    if (m?.[1] === sorteioId) fotos[Number(m[2]) - 1] = db().storage.from(BUCKET_AVATAR).getPublicUrl(`${PASTA_PREMIO}/${f.name}`).data.publicUrl;
+  }
+  return fotos;
+}
