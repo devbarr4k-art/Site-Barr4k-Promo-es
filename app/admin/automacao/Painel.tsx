@@ -11,8 +11,11 @@ import { Paginacao } from "../Paginacao";
 import { Abas } from "./Abas";
 import { AutoAtualizar } from "./AutoAtualizar";
 import { GruposWhats } from "./GruposWhats";
+import { Ensinar } from "./Ensinar";
+import type { Ensino } from "@/lib/automacao/nicho";
 import { WhatsConexao } from "./WhatsConexao";
-import { Interruptor, Menu, SelectAuto } from "./Controles";
+import { nichosDe } from "@/lib/automacao/nicho";
+import { Interruptor, Menu, NichosMulti, SelectAuto } from "./Controles";
 import {
   addCanal,
   addOferta,
@@ -39,7 +42,7 @@ export type Canal = { id: string; chat: string; tipo: string; ultimo_post: numbe
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Oferta = Record<string, any>;
 
-export const ABAS = ["fila", "telegram", "whatsapp", "config"] as const;
+export const ABAS = ["fila", "ensinar", "telegram", "whatsapp", "config"] as const;
 export const STATUS = [
   ["pendente", "Esperando"],
   ["aprovada", "Na fila"],
@@ -82,6 +85,7 @@ export function Painel({
   naFila,
   filtro,
   whats,
+  ensino,
 }: {
   topo: React.ReactNode;
   msg: { ok?: string; erro?: string };
@@ -92,6 +96,7 @@ export function Painel({
   naFila: Record<string, number>;
   filtro: Filtro;
   whats: boolean;
+  ensino: Ensino;
 }) {
   const origens = canais.filter((c) => c.tipo === "origem");
   const destinos = canais.filter((c) => c.tipo === "destino");
@@ -196,6 +201,7 @@ export function Painel({
         inicial={filtro.aba}
         abas={[
           { id: "fila", nome: "Fila de ofertas", conteudo: <Fila f={filtro} data={ofertas} total={total} naFila={naFila} destinos={destinos} /> },
+          { id: "ensinar", nome: "🧠 Ensinar o filtro", conteudo: <Ensinar inicial={ensino} /> },
           {
             id: "telegram",
             nome: (
@@ -390,7 +396,9 @@ function Fila({
 }
 
 function CardOferta({ o, s, volta, editavel }: { o: Oferta; s: string; volta: string; editavel: boolean }) {
-  const ni = NICHOS.find((x) => x.id === o.nicho);
+  const ids = nichosDe(o.nicho);
+  const ni = NICHOS.find((x) => x.id === ids[0]);
+  const resumo = ids.length ? ids.map((id) => { const x = NICHOS.find((y) => y.id === id); return x ? `${x.emoji} ${nomeCurto(x.nome)}` : id; }).join(" + ") : "❔ Sem nicho";
   const temMeli = /\/meli\.la\//.test(o.link_afiliado ?? "");
   return (
     <li className={`aof ${ni ? "tem-nicho" : "sem-nicho"}`} style={ni ? cssCor(ni.cor) : undefined}>
@@ -407,17 +415,10 @@ function CardOferta({ o, s, volta, editavel }: { o: Oferta; s: string; volta: st
           <form action={mudarNicho} className="aof__nicho">
             <input type="hidden" name="id" value={o.id} />
             <input type="hidden" name="volta" value={volta} />
-            <SelectAuto name="nicho" defaultValue={o.nicho ?? ""} className="auto__campo" aria-label="Grupo da oferta">
-              <option value="">❔ Sem nicho</option>
-              {NICHOS.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.emoji} {nomeCurto(x.nome)}
-                </option>
-              ))}
-            </SelectAuto>
+            <NichosMulti opcoes={NICHOS.map((x) => ({ id: x.id, rotulo: `${x.emoji} ${nomeCurto(x.nome)}` }))} marcados={ids} resumo={resumo} />
           </form>
         ) : (
-          <span className="auto__nichotag">{ni ? `${ni.emoji} ${nomeCurto(ni.nome)}` : "Sem nicho"}</span>
+          <span className="auto__nichotag">{resumo}</span>
         )}
         <dl className="aof__meta">
           <div>
@@ -694,7 +695,7 @@ function AbaWhats({ destinos, ligado }: { destinos: Canal[]; ligado: boolean }) 
         <h2>Grupos de destino</h2>
         <MapaNichos destinos={destinos} aba="whatsapp" />
       </div>
-      <GruposWhats ligado={ligado} />
+      <GruposWhats ligado={ligado} jaLigados={destinos.map((d) => d.chat)} />
     </section>
   );
 }

@@ -6,8 +6,8 @@ const instancia = process.env.EVOLUTION_INSTANCE ?? "";
 
 export const whatsLigado = () => !!(base && key && instancia);
 
-/** É um destino de WhatsApp? (JID de grupo termina em @g.us) */
-export const ehGrupoWhats = (chat: string) => /@(g\.us|s\.whatsapp\.net)$/i.test(chat.trim());
+/** É um destino de WhatsApp? (grupo termina em @g.us; canal, em @newsletter) */
+export const ehGrupoWhats = (chat: string) => /@(g\.us|s\.whatsapp\.net|newsletter)$/i.test(chat.trim());
 
 /** Estado da conexão do número: conectado / conectando / desligado / off (não configurado). */
 export async function statusWhats(): Promise<"conectado" | "conectando" | "desligado" | "off"> {
@@ -59,15 +59,31 @@ export async function postarWhats(grupo: string, texto: string, foto?: ArrayBuff
   await chamar("message/sendText", { number, text: texto });
 }
 
-/** Grupos do WhatsApp do número conectado (pra escolher onde postar). */
-export async function listarGruposWhats(): Promise<{ id: string; nome: string }[]> {
+/** Grupos e canais do WhatsApp do número conectado (pra escolher onde postar). */
+export async function listarGruposWhats(): Promise<{ id: string; nome: string; canal?: boolean }[]> {
   const r = await fetch(`${base}/group/fetchAllGroups/${instancia}?getParticipants=false`, {
     headers: { apikey: key },
     signal: AbortSignal.timeout(25000),
   });
   if (!r.ok) throw new Error(`Evolution respondeu ${r.status}`);
   const j = (await r.json().catch(() => [])) as { id?: string; subject?: string }[];
-  return (Array.isArray(j) ? j : []).filter((g) => g.id).map((g) => ({ id: g.id!, nome: g.subject || g.id! }));
+  const grupos = (Array.isArray(j) ? j : []).filter((g) => g.id).map((g) => ({ id: g.id!, nome: g.subject || g.id! }));
+  // canais (…@newsletter) aparecem nas conversas do número; se a Evolution não listar, fica só com os grupos
+  const canais = await fetch(`${base}/chat/findChats/${instancia}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", apikey: key },
+    body: "{}",
+    signal: AbortSignal.timeout(25000),
+  })
+    .then((x) => (x.ok ? x.json() : []))
+    .then((l: { remoteJid?: string; id?: string; name?: string; pushName?: string }[]) =>
+      (Array.isArray(l) ? l : [])
+        .map((c) => ({ id: c.remoteJid || c.id || "", nome: c.name || c.pushName || "" }))
+        .filter((c) => /@newsletter$/.test(c.id))
+        .map((c) => ({ id: c.id, nome: c.nome || c.id, canal: true })),
+    )
+    .catch(() => []);
+  return [...canais, ...grupos];
 }
 
 function traduzir(m: string) {

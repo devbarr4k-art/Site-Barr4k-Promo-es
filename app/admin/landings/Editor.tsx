@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { useMemo, useRef, useState, useTransition } from "react";
+import { CardDepoimento } from "@/components/Depoimentos";
+import { Bolt } from "@/components/Logo";
 import { NICHOS_LANDING, brl, perfilDoNicho, type Nicho } from "@/lib/config";
-import { aplicarLanding, organizar, type CatEdit, type ConfigLandings, type DestaqueEdit, type LandingEdit, type PostEdit } from "@/lib/landing-edit";
+import { aplicarLanding, organizar, type CatEdit, type ConfigLandings, type DestaqueEdit, type LandingEdit, type PostEdit, type ProvaEdit } from "@/lib/landing-edit";
 import { postsDoNicho, CHAMADAS_PADRAO, FECHAMENTOS_PADRAO } from "@/components/PostsNicho";
 import { PostTelegram } from "@/components/PostTelegram";
 import { Leque } from "@/components/Leque";
@@ -12,7 +14,9 @@ import { definirOculta, enviarFoto, restaurarLanding, salvarLanding, salvarOrdem
 
 const NOMES_POST = ["Post da frente", "Post de trás", "Post da direita"];
 
-type Form = { frase: string; final: string; posts: PostEdit[]; cats: CatEdit[]; destaque: DestaqueEdit };
+type Form = { frase: string; final: string; posts: PostEdit[]; cats: CatEdit[]; destaque: DestaqueEdit; provas: ProvaEdit[] };
+type Secao = "titulos" | "topicos" | "card" | "leque" | "provas";
+const POR_PAGINA_PROVAS = 6;
 
 // O formulário parte do que está no ar: edição salva, senão o padrão do lib/config.ts.
 function formDe(n: Nicho, e?: LandingEdit): Form {
@@ -47,6 +51,15 @@ function formDe(n: Nicho, e?: LandingEdit): Form {
       de: d?.de ?? d0.de,
       por: d?.por ?? d0.por,
     },
+    provas: (e?.provas?.length ? e.provas : h.provas ?? []).map((x) => ({
+      nome: x.nome,
+      cidade: x.cidade ?? "",
+      produto: x.produto,
+      texto: x.texto,
+      foto: x.foto ?? "",
+      foco: x.foco ?? "",
+      economia: x.economia ?? 0,
+    })),
   };
 }
 
@@ -122,9 +135,63 @@ function Campo({ rotulo, valor, max, onChange, todo, extra, numero }: { rotulo: 
   );
 }
 
-function Bloco({ titulo, dica, children, aberto = true }: { titulo: string; dica?: string; children: React.ReactNode; aberto?: boolean }) {
+/** Título com ferramentas: colorir a parte selecionada, quebrar linha e limpar. */
+function CampoTitulo({ rotulo, valor, onChange, extra }: { rotulo: string; valor: string; onChange: (v: string) => void; extra?: React.ReactNode }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const aplicar = (fn: (v: string, a: number, b: number) => [string, number]) => {
+    const el = ref.current;
+    if (!el) return;
+    const a = el.selectionStart ?? valor.length;
+    const b = el.selectionEnd ?? a;
+    const [novo, cursor] = fn(valor, a, b);
+    onChange(novo.slice(0, 80));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(cursor, cursor);
+    });
+  };
+  const colorir = () =>
+    aplicar((v, a, b) => {
+      if (a === b) return [v, a];
+      // tira marcação antiga de dentro da seleção e pinta só o que foi escolhido
+      const meio = v.slice(a, b).replace(/\*/g, "").trim();
+      const antes = v.slice(0, a).replace(/\*/g, "");
+      const depois = v.slice(b).replace(/\*/g, "");
+      return [`${antes}*${meio}*${depois}`, antes.length + meio.length + 2];
+    });
+  const quebrar = () => aplicar((v, a) => [`${v.slice(0, a).trimEnd()}|${v.slice(a).trimStart()}`, v.slice(0, a).trimEnd().length + 1]);
+  const limpar = () => aplicar((v) => [v.replace(/\*/g, "").replace(/\s*\|\s*/g, " ").replace(/\s+/g, " "), 0]);
   return (
-    <details className="lped__card" open={aberto}>
+    <div className="lped__campo lped__campo--todo">
+      <span>
+        {rotulo} {extra}
+      </span>
+      <input ref={ref} value={valor} maxLength={80} onChange={(e) => onChange(e.target.value)} />
+      <div className="lped__ferr">
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={colorir}>
+          <i className="lped__ferr-cor" /> Colorir seleção
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={quebrar}>
+          ↵ Quebrar linha aqui
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={limpar}>
+          Limpar marcação
+        </button>
+        <small>Selecione as palavras no campo e clique em “Colorir seleção”.</small>
+      </div>
+    </div>
+  );
+}
+
+function Bloco({ titulo, dica, children, aberto = true, ativo, onAtivar }: { titulo: string; dica?: string; children: React.ReactNode; aberto?: boolean; ativo?: boolean; onAtivar?: () => void }) {
+  return (
+    <details
+      className={`lped__card${ativo ? " is-ativo" : ""}`}
+      open={aberto}
+      onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onAtivar?.()}
+      onFocusCapture={onAtivar}
+      onPointerDown={onAtivar}
+    >
       <summary>
         <b>{titulo}</b>
         {dica && <small>{dica}</small>}
@@ -144,6 +211,9 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const [msg, setMsg] = useState<{ tipo: "ok" | "erro"; t: string } | null>(null);
   const [salvando, comecar] = useTransition();
   const [arrastando, setArrastando] = useState<string | null>(null);
+  const [secao, setSecao] = useState<Secao>("leque");
+  const [prova, setProva] = useState(0);
+  const [pagProvas, setPagProvas] = useState(0);
 
   const lista = useMemo(() => organizar(NICHOS_LANDING, cfg, true), [cfg]);
   const original = useMemo(() => JSON.stringify(formDe(nicho, salvos[id])), [nicho, salvos, id]);
@@ -157,6 +227,8 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
     setId(novo);
     setForm(formDe(n, salvos[novo]));
     setAba(0);
+    setProva(0);
+    setPagProvas(0);
     setMsg(null);
     const u = new URL(location.href);
     u.searchParams.set("n", novo);
@@ -168,6 +240,28 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
     setForm((f) => ({ ...f, posts: f.posts.map((p, k) => (k === i ? { ...p, [campo]: valor } : p)) }));
   const mudarCat = (i: number, campos: Partial<CatEdit>) => setForm((f) => ({ ...f, cats: f.cats.map((c, k) => (k === i ? { ...c, ...campos } : c)) }));
   const mudarDestaque = (campos: Partial<DestaqueEdit>) => setForm((f) => ({ ...f, destaque: { ...f.destaque, ...campos } }));
+  const mudarProva = (i: number, campos: Partial<ProvaEdit>) => setForm((f) => ({ ...f, provas: f.provas.map((p, k) => (k === i ? { ...p, ...campos } : p)) }));
+  const novaProva = () => {
+    setForm((f) => ({ ...f, provas: [...f.provas, { nome: "", cidade: "", produto: "", texto: "", foto: "", foco: "", economia: 0 }] }));
+    setProva(form.provas.length);
+    setPagProvas(Math.floor(form.provas.length / POR_PAGINA_PROVAS));
+  };
+  const apagarProva = (i: number) => {
+    if (!confirm(`Apagar a avaliação de ${form.provas[i].nome || "sem nome"}? Só some do site depois de salvar.`)) return;
+    setForm((f) => ({ ...f, provas: f.provas.filter((_, k) => k !== i) }));
+    setProva((p) => Math.max(0, p >= i ? p - 1 : p));
+  };
+  const moverProva = (i: number, passo: number) => {
+    const j = i + passo;
+    if (j < 0 || j >= form.provas.length) return;
+    setForm((f) => {
+      const l = [...f.provas];
+      [l[i], l[j]] = [l[j], l[i]];
+      return { ...f, provas: l };
+    });
+    setProva(j);
+    setPagProvas(Math.floor(j / POR_PAGINA_PROVAS));
+  };
 
   const salvar = () =>
     comecar(async () => {
@@ -345,25 +439,18 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
           </p>
         )}
 
-        <Bloco titulo="Títulos" dica="Use *asteriscos* pra escolher a parte colorida e | pra quebrar a linha">
-          <Campo rotulo="Título do topo" valor={form.frase} max={80} todo onChange={(v) => setForm((f) => ({ ...f, frase: v }))} extra={<small>{form.frase.length}/80</small>} />
+        <Bloco titulo="Títulos" dica="Escolha a parte colorida e onde quebra a linha" ativo={secao === "titulos"} onAtivar={() => setSecao("titulos")}>
+          <CampoTitulo rotulo="Título do topo" valor={form.frase} onChange={(v) => setForm((f) => ({ ...f, frase: v }))} extra={<small>{form.frase.length}/80</small>} />
           <p className="lped__titulo" aria-label="Como o título do topo aparece">
             <TituloCor frase={form.frase || " "} />
           </p>
-          <Campo
-            rotulo="Título do fim da página"
-            valor={form.final}
-            max={80}
-            todo
-            onChange={(v) => setForm((f) => ({ ...f, final: v }))}
-            extra={<small>vazio = repete o do topo</small>}
-          />
+          <CampoTitulo rotulo="Título do fim da página" valor={form.final} onChange={(v) => setForm((f) => ({ ...f, final: v }))} extra={<small>vazio = repete o do topo</small>} />
           <p className="lped__titulo lped__titulo--fim" aria-label="Como o título do fim aparece">
             <TituloCor frase={form.final || form.frase || " "} />
           </p>
         </Bloco>
 
-        <Bloco titulo="Tópicos" dica="A lista com ✓ do topo e os 4 cards do “O que cai no grupo”">
+        <Bloco titulo="Tópicos" dica="A lista com ✓ do topo e os 4 cards do “O que cai no grupo”" ativo={secao === "topicos"} onAtivar={() => setSecao("topicos")}>
           <div className="lped__cats">
             {form.cats.map((c, i) => (
               <div key={i} className="lped__cat">
@@ -375,7 +462,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
           </div>
         </Bloco>
 
-        <Bloco titulo="Card da comparação" dica="O produto do card “O mesmo produto, outro grupo”">
+        <Bloco titulo="Card da comparação" dica="O produto do card “O mesmo produto, outro grupo”" ativo={secao === "card"} onAtivar={() => setSecao("card")}>
           <div className="lped__dest">
             <Foto nicho={id} src={form.destaque.img} w={form.destaque.w} h={form.destaque.h} alto={170} onFoto={(img, w, h) => mudarDestaque({ img, w, h })} onErro={erro} />
             <div className="lped__grade">
@@ -393,7 +480,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
           {descDest === null && <p className="lped__msg lped__msg--erro">O preço &quot;Por&quot; tem que ser menor que o &quot;De&quot;.</p>}
         </Bloco>
 
-        <Bloco titulo="Leque de posts" dica="Os 3 posts do Telegram no topo da landing">
+        <Bloco titulo="Leque de posts" dica="Os 3 posts do Telegram no topo da landing" ativo={secao === "leque"} onAtivar={() => setSecao("leque")}>
           <div className="lped__abas" role="tablist" aria-label="Posts do leque">
             {form.posts.map((p, i) => (
               <button key={i} type="button" role="tab" aria-selected={i === aba} onClick={() => setAba(i)}>
@@ -433,6 +520,82 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
             </div>
           )}
         </Bloco>
+
+        <Bloco titulo={`Avaliações · ${form.provas.length}`} dica="“Quem entrou, comprou.”: edite, apague, reordene ou crie novas" ativo={secao === "provas"} onAtivar={() => setSecao("provas")}>
+          <div className="lped__provas">
+            {form.provas.slice(pagProvas * POR_PAGINA_PROVAS, (pagProvas + 1) * POR_PAGINA_PROVAS).map((d, k) => {
+              const i = pagProvas * POR_PAGINA_PROVAS + k;
+              return (
+                <div key={i} className={`lped__prova${i === prova ? " is-atual" : ""}`}>
+                  <button type="button" className="lped__prova-sel" onClick={() => setProva(i)}>
+                    <span className="lped__prova-foto">{d.foto ? <Image src={d.foto} alt="" width={80} height={80} sizes="44px" /> : <i>sem foto</i>}</span>
+                    <span>
+                      <b>{d.nome || "Nova avaliação"}</b>
+                      <small>{d.produto || "sem produto"}</small>
+                    </span>
+                  </button>
+                  <span className="lped__setas lped__setas--sempre">
+                    <button type="button" aria-label="Subir" disabled={i === 0} onClick={() => moverProva(i, -1)}>
+                      ↑
+                    </button>
+                    <button type="button" aria-label="Descer" disabled={i === form.provas.length - 1} onClick={() => moverProva(i, 1)}>
+                      ↓
+                    </button>
+                    <button type="button" aria-label="Apagar" className="lped__apagar" onClick={() => apagarProva(i)}>
+                      ✕
+                    </button>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          {form.provas.length > POR_PAGINA_PROVAS && (
+            <div className="lped__pag">
+              <button type="button" disabled={pagProvas === 0} onClick={() => setPagProvas((p) => p - 1)}>
+                ← Anterior
+              </button>
+              <span>
+                Página {pagProvas + 1} de {Math.ceil(form.provas.length / POR_PAGINA_PROVAS)}
+              </span>
+              <button type="button" disabled={(pagProvas + 1) * POR_PAGINA_PROVAS >= form.provas.length} onClick={() => setPagProvas((p) => p + 1)}>
+                Próxima →
+              </button>
+            </div>
+          )}
+          <button type="button" className="adm__btn adm__btn--ghost lped__nova" onClick={novaProva}>
+            + Nova avaliação
+          </button>
+
+          {form.provas[prova] && (
+            <div className="lped__provaed">
+              <Foto
+                key={`prova-${prova}`}
+                nicho={id}
+                src={form.provas[prova].foto ?? ""}
+                w={400}
+                h={300}
+                alto={190}
+                onFoto={(foto) => {
+                  const alvo = prova;
+                  mudarProva(alvo, { foto, foco: "" });
+                }}
+                onErro={erro}
+              />
+              <div className="lped__grade">
+                <Campo rotulo="Nome" valor={form.provas[prova].nome} max={40} onChange={(v) => mudarProva(prova, { nome: v })} />
+                <Campo rotulo="Cidade" valor={form.provas[prova].cidade ?? ""} max={40} onChange={(v) => mudarProva(prova, { cidade: v })} />
+                <Campo rotulo="Produto (etiqueta “Comprou”)" valor={form.provas[prova].produto} max={60} todo onChange={(v) => mudarProva(prova, { produto: v })} />
+                <label className="lped__campo lped__campo--todo">
+                  <span>
+                    O que a pessoa disse <small>{(form.provas[prova].texto ?? "").length}/400</small>
+                  </span>
+                  <textarea rows={4} maxLength={400} value={form.provas[prova].texto} onChange={(e) => mudarProva(prova, { texto: e.target.value })} />
+                </label>
+                <Campo rotulo="Economizou (R$)" numero valor={form.provas[prova].economia ?? 0} onChange={(v) => mudarProva(prova, { economia: soNumero(v) })} extra={<small>vazio = não mostra</small>} />
+              </div>
+            </div>
+          )}
+        </Bloco>
       </section>
 
       {/* prévia ao vivo */}
@@ -441,23 +604,93 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
           Prévia ao vivo <span className="lped__vivo" />
         </p>
         <div className="lped__palco land" style={{ "--cor": nicho.cor } as React.CSSProperties}>
-          <p className="lped__ptitulo land__titulo">
-            <TituloCor frase={form.frase || " "} />
-          </p>
-          <ul className="lped__pcats">
-            {form.cats.map((c, i) => (
-              <li key={i}>✓ {c.nome}</li>
+          {secao === "titulos" && (
+            <div className="lped__pv-titulos">
+              <small>Topo da página</small>
+              <p className="land__titulo">
+                <TituloCor frase={form.frase || " "} />
+              </p>
+              <small>Fim da página</small>
+              <p className="mega land__finaltitulo">
+                <TituloCor frase={form.final || form.frase || " "} />
+              </p>
+            </div>
+          )}
+          {secao === "topicos" && (
+            <>
+              <ul className="land__bullets lped__pv-bullets">
+                {form.cats.map((c, i) => (
+                  <li key={i}>✓ {c.nome}</li>
+                ))}
+              </ul>
+              <div className="landcats lped__pv-cats">
+                {form.cats.map((c, i) => (
+                  <article key={i} className="landcat">
+                    <span className="landcat__num">{String(i + 1).padStart(2, "0")}</span>
+                    {c.img && (
+                      <span className="landcat__ico" aria-hidden="true">
+                        <Image src={c.img} alt="" width={c.w} height={c.h} sizes="74px" />
+                      </span>
+                    )}
+                    <h3>{c.nome}</h3>
+                    <p>{c.ex}</p>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+          {secao === "card" && (
+            <div className="chat chat--achou lped__pv-card">
+              <header className="chat__head">
+                <span className="chat__avatar chat__avatar--achou">
+                  <Bolt size={40} round />
+                </span>
+                <span>
+                  <strong>{nicho.nome}</strong>
+                  <small>canal · só {nicho.nome.replace("ACHOU ", "").toLowerCase()}</small>
+                </span>
+              </header>
+              <div className="chat__window chat__window--calm">
+                <article className="chat__deal">
+                  <div className="chat__dealimg">
+                    {form.destaque.img && <Image src={form.destaque.img} alt="" width={form.destaque.w} height={form.destaque.h} sizes="200px" />}
+                    {descDest !== null && <span className="chat__badge">-{descDest}%</span>}
+                  </div>
+                  <p className="chat__dealname">{form.destaque.nome}</p>
+                  <p className="chat__dealprice">
+                    <s>{brl(form.destaque.de)}</s>
+                    <strong>{brl(form.destaque.por)}</strong>
+                  </p>
+                  <p className="chat__note">Menor preço dos últimos 90 dias · conferido às 10:47</p>
+                  <span className="btn btn--block btn--nicho">Entrar no grupo</span>
+                </article>
+              </div>
+            </div>
+          )}
+          {secao === "leque" && (
+            <>
+              <p className="lped__ptitulo land__titulo">
+                <TituloCor frase={form.frase || " "} />
+              </p>
+              <div className="land__arte">
+                <Leque key={id} className="hubposts--land" label="Prévia do leque">
+                  {previa.posts.map((o) => (
+                    <PostTelegram key={o.hora} cabecalho grupo={previa.n} o={o} />
+                  ))}
+                </Leque>
+              </div>
+            </>
+          )}
+          {secao === "provas" &&
+            (form.provas[prova] ? (
+              <div className="lped__pv-prova">
+                <CardDepoimento d={{ ...form.provas[prova], nome: form.provas[prova].nome || "Nome", produto: form.provas[prova].produto || "Produto", texto: form.provas[prova].texto || "O que a pessoa disse…", foto: form.provas[prova].foto || undefined, foco: form.provas[prova].foco || undefined, economia: form.provas[prova].economia || undefined }} />
+              </div>
+            ) : (
+              <p className="lped__dica">Nenhuma avaliação. Clique em “+ Nova avaliação”.</p>
             ))}
-          </ul>
-          <div className="land__arte">
-            <Leque key={id} className="hubposts--land" label="Prévia do leque">
-              {previa.posts.map((o) => (
-                <PostTelegram key={o.hora} cabecalho grupo={previa.n} o={o} />
-              ))}
-            </Leque>
-          </div>
         </div>
-        <small className="lped__dica">Passe o mouse no leque pra abrir, igual na landing.</small>
+        <small className="lped__dica">{secao === "leque" ? "Passe o mouse no leque pra abrir, igual na landing." : "A prévia mostra a seção que você está editando."}</small>
       </aside>
     </div>
   );

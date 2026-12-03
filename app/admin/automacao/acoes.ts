@@ -8,7 +8,8 @@ import { capturar, disparar } from "@/lib/automacao/ciclo";
 import { lerParamsAfiliado } from "@/lib/automacao/ml";
 import { nomeCanal } from "@/lib/automacao/telegram";
 import { processar, TEMPLATE_PADRAO } from "@/lib/automacao/oferta";
-import { canalDoNicho, classificar, nichoDoCanal, nichoValido, tituloDaLegenda } from "@/lib/automacao/nicho";
+import { gravarEnsino, lerEnsino, limparEnsino } from "@/lib/automacao/ensino";
+import { canalDoNicho, classificar, nichoDoCanal, nichoValido, tituloDaLegenda, juntarNichos, nichosDe } from "@/lib/automacao/nicho";
 import { NICHOS } from "@/lib/config";
 
 /** nicho vindo do formulário: id válido ou null ("sem nicho") */
@@ -156,12 +157,29 @@ export async function gerarLinkOferta(f: FormData) {
   voltar(virou ? "meli.la gerado e colocado na legenda." : "Link atualizado (meli.la indisponível, ficou o achou.io).", "fila", !virou, txt(f, "volta"));
 }
 
+/** Liga vários grupos/canais do WhatsApp de uma vez (pares chat + nicho). */
+export async function addVariosWhats(f: FormData) {
+  await guarda();
+  const chats = f.getAll("chat").map(String);
+  const nichos = f.getAll("nicho").map(String);
+  const { data: ja } = await db().from("auto_grupos").select("chat").eq("tipo", "destino");
+  const existentes = new Set((ja ?? []).map((g) => g.chat));
+  const novos = chats
+    .map((chat, i) => ({ chat: chat.trim(), nicho: nichoValido(nichos[i]) ? nichos[i] : null }))
+    .filter((g) => /@(g\.us|newsletter)$/i.test(g.chat) && g.nicho && !existentes.has(g.chat))
+    .map((g) => ({ chat: g.chat, tipo: "destino", nicho: g.nicho }));
+  if (!novos.length) voltar("Nada novo pra ligar: esses já estão nos grupos de destino.", "whatsapp");
+  const { error } = await db().from("auto_grupos").insert(novos);
+  if (error) voltar(`Não salvou: ${error.message}`, "whatsapp", true);
+  voltar(`${novos.length} ${novos.length === 1 ? "destino ligado" : "destinos ligados"} no WhatsApp.`, "whatsapp");
+}
+
 export async function addCanal(f: FormData) {
   await guarda();
   const bruto = txt(f, "chat");
   const tipo = txt(f, "tipo") === "origem" ? "origem" : "destino";
-  // grupo de WhatsApp: entra pelo JID (…@g.us), sem virar @canal do Telegram
-  if (/@g\.us$/i.test(bruto)) {
+  // grupo (…@g.us) ou canal (…@newsletter) do WhatsApp: entra pelo id, sem virar @canal do Telegram
+  if (/@(g\.us|newsletter)$/i.test(bruto)) {
     const nichoW = nichoDo(f);
     const { error } = await db().from("auto_grupos").insert({ chat: bruto, tipo: "destino", ...(nichoW ? { nicho: nichoW } : {}) });
     if (error) voltar(`Não salvou: ${error.message}`, "whatsapp", true);
@@ -216,11 +234,13 @@ export async function criarDestinosNichos() {
 /** Troca o nicho de uma oferta (ela muda de seção e de grupo de destino). */
 export async function mudarNicho(f: FormData) {
   await guarda();
-  const nicho = nichoDo(f);
+  // pode vir mais de um: a oferta sai em todos os grupos marcados
+  const ids = nichosDe(f.getAll("nicho").map(String).join(","));
+  const nicho = juntarNichos(ids);
   const { error } = await db().from("auto_ofertas").update({ nicho }).eq("id", txt(f, "id")).neq("status", "enviada");
   if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", "fila", true, txt(f, "volta"));
-  const nome = NICHOS.find((n) => n.id === nicho)?.nome ?? "Sem nicho";
-  voltar(`Oferta movida pra ${nome}.`, "fila", false, txt(f, "volta"));
+  const nome = ids.map((id) => NICHOS.find((n) => n.id === id)?.nome ?? id).join(" + ") || "Sem nicho";
+  voltar(`Oferta vai pra ${nome}.`, "fila", false, txt(f, "volta"));
 }
 
 /** Passa o classificador de novo: nas ofertas sem nicho, ou (todas=1) em toda a fila que ainda não saiu. */
@@ -238,9 +258,12 @@ export async function reclassificar(f: FormData) {
     const g = (origens ?? []).find((x) => x.chat === origem);
     return g?.nicho ?? nichoDoCanal(origem);
   };
+  const ensino = await lerEnsino();
   let mudou = 0;
   for (const o of data ?? []) {
-    const nicho = classificar(tituloDaLegenda(o.texto_final || ""), o.texto_original || "", dica(o.origem));
+    // quem o operador marcou em mais de um grupo foi escolha dele: não mexe
+    if (nichosDe(o.nicho).length > 1) continue;
+    const nicho = classificar(tituloDaLegenda(o.texto_final || ""), o.texto_original || "", dica(o.origem), ensino);
     if (!nicho || nicho === o.nicho) continue;
     await db().from("auto_ofertas").update({ nicho }).eq("id", o.id);
     mudou++;
@@ -290,7 +313,7 @@ export async function addOferta(f: FormData) {
   const r = await processar(msg, [], cfg);
   if (!r.ok) voltar(`Não entrou: ${r.motivo}.`, "fila", true, txt(f, "volta"));
   // colou dentro da seção de um nicho: entra nele; senão, o robô descobre pelo nome do produto
-  const nicho = nichoDo(f) ?? classificar(r.titulo, msg);
+  const nicho = nichoDo(f) ?? classificar(r.titulo, msg, null, await lerEnsino());
   await inserirOferta({
     origem: "manual",
     imagem: r.imagem,
@@ -355,4 +378,30 @@ export async function limparEnviadas() {
     false,
     "s=enviada",
   );
+}
+
+/** Salva as palavras ensinadas (aba "Ensinar o filtro"). Com reclassificar=1, passa a fila de novo. */
+export async function salvarEnsino(dados: unknown, refazer: boolean): Promise<{ ok: true; mudou: number } | { ok: false; erro: string }> {
+  try {
+    await guarda();
+    const ensino = limparEnsino(dados);
+    await gravarEnsino(ensino);
+    let mudou = 0;
+    if (refazer) {
+      const { data } = await db().from("auto_ofertas").select("id, texto_final, texto_original, origem, nicho").in("status", ["pendente", "aprovada"]).limit(1000);
+      const { data: origens } = await db().from("auto_grupos").select("chat, nicho").eq("tipo", "origem");
+      for (const o of data ?? []) {
+        if (nichosDe(o.nicho).length > 1) continue;
+        const g = (origens ?? []).find((x) => x.chat === o.origem);
+        const nicho = classificar(tituloDaLegenda(o.texto_final || ""), o.texto_original || "", o.origem ? (g?.nicho ?? nichoDoCanal(o.origem)) : null, ensino);
+        if (!nicho || nicho === o.nicho) continue;
+        await db().from("auto_ofertas").update({ nicho }).eq("id", o.id);
+        mudou++;
+      }
+    }
+    revalidatePath(AQUI);
+    return { ok: true, mudou };
+  } catch (e) {
+    return { ok: false, erro: e instanceof Error ? e.message : "Não deu pra salvar." };
+  }
 }

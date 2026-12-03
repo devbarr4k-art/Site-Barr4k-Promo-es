@@ -1,3 +1,5 @@
+import { filtroTemNicho, nichosDe } from "@/lib/automacao/nicho";
+import { lerEnsino } from "@/lib/automacao/ensino";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isLoggedIn } from "@/lib/auth";
@@ -57,7 +59,7 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
   const qFila = (sp.q ?? "").replace(/[^\p{L}\p{N} .-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const filtrar = (q: any) => {
-    let r = nFila === "sem" ? q.is("nicho", null) : nFila ? q.eq("nicho", nFila) : q;
+    let r = nFila === "sem" ? q.is("nicho", null) : nFila ? q.or(filtroTemNicho(nFila)) : q;
     if (qFila) r = r.ilike("texto_original", `%${qFila}%`);
     return r;
   };
@@ -89,7 +91,10 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
   }
   const total = Object.fromEntries(STATUS.map(([s], i) => [s, (contagens[i] as { count: number | null }).count ?? 0]));
   const naFila: Record<string, number> = {};
-  for (const o of (fila ?? []) as { nicho: string | null }[]) naFila[o.nicho ?? "sem"] = (naFila[o.nicho ?? "sem"] ?? 0) + 1;
+  for (const o of (fila ?? []) as { nicho: string | null }[]) {
+    const ids = nichosDe(o.nicho);
+    for (const k of ids.length ? ids : ["sem"]) naFila[k] = (naFila[k] ?? 0) + 1;
+  }
 
   return (
     <Painel
@@ -102,6 +107,7 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
       naFila={naFila}
       filtro={{ aba, s: sFila, p: pFila, n: nFila, q: qFila }}
       whats={whatsLigado()}
+      ensino={await lerEnsino()}
     />
   );
 }

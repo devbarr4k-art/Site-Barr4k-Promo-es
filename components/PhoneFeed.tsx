@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { OFERTAS, brl, desconto } from "@/lib/config";
-import { Bolt } from "./Logo";
 import Image from "next/image";
 
-const HORAS = ["09:14", "09:31", "10:02", "10:47", "11:15", "11:38", "12:06"];
-const VIEWS = ["38,2 mil", "41,7 mil", "52,9 mil", "36,4 mil", "47,1 mil"];
+// Grupo como aparece na lista de chats do celular (vem da home, na ordem do painel).
+export type ChatGrupo = { id: string; nome: string; emoji: string; foto: string; oferta: string; preco: string };
 
-type Msg = { key: number; idx: number; hora: string };
+const SOMA = [10, 30, 40, 20, 30, 10, 40]; // "+10", "+30"... a cada oferta nova
+const INICIAL = [4, 27, 12, 41, 8, 19, 33, 6, 15, 22, 9, 37, 14, 25, 11, 30];
+const PASSO = 2600; // ms entre uma notificação e outra
+
+type Estado = { ordem: string[]; lidas: Record<string, number>; hora: Record<string, string>; ultimo: string | null; soma: number; vez: number };
+
+const hhmm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
 function StatusIcons() {
   return (
@@ -36,37 +40,57 @@ function StatusIcons() {
   );
 }
 
-export function PhoneFeed() {
-  const [msgs, setMsgs] = useState<Msg[]>([
-    { key: 0, idx: 2, hora: "08:52" },
-    { key: 1, idx: 1, hora: "09:03" },
-  ]);
-  const [aviso, setAviso] = useState<Msg | null>(null);
+export function PhoneFeed({ grupos }: { grupos: ChatGrupo[] }) {
+  const [e, setE] = useState<Estado>(() => ({
+    ordem: grupos.map((g) => g.id),
+    lidas: Object.fromEntries(grupos.map((g, i) => [g.id, INICIAL[i % INICIAL.length]])),
+    hora: Object.fromEntries(grupos.map((g, i) => [g.id, hhmm(11 * 60 + 15 - i * 3)])),
+    ultimo: null,
+    soma: 0,
+    vez: 0,
+  }));
+  const [aviso, setAviso] = useState(false);
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    let n = 2;
+    if (grupos.length < 2) return;
+    let vez = 0;
+    let relogio = 11 * 60 + 16;
     const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
     const tick = () => {
-      const m: Msg = { key: n, idx: n % OFERTAS.length, hora: HORAS[n % HORAS.length] };
-      n += 1;
-      setAviso(m);
-      later(() => setMsgs((prev) => [...prev.slice(-2), m]), 1100);
-      later(() => setAviso(null), 3600);
+      vez += 1;
+      relogio += 1;
+      const soma = SOMA[vez % SOMA.length];
+      setE((p) => {
+        // quem recebe é um grupo do meio/fim da lista: ele sobe pro topo
+        const id = p.ordem[Math.min(p.ordem.length - 1, 2 + ((vez * 3) % Math.max(1, p.ordem.length - 2)))];
+        return {
+          ordem: [id, ...p.ordem.filter((x) => x !== id)],
+          lidas: { ...p.lidas, [id]: (p.lidas[id] ?? 0) + soma },
+          hora: { ...p.hora, [id]: hhmm(relogio) },
+          ultimo: id,
+          soma,
+          vez,
+        };
+      });
+      setAviso(true);
+      later(() => setAviso(false), PASSO - 700);
     };
-    later(tick, 1800);
-    const loop = window.setInterval(tick, 6000);
+    later(tick, 1200);
+    const loop = window.setInterval(tick, PASSO);
     const list = timers.current;
     return () => {
       window.clearInterval(loop);
       list.forEach(window.clearTimeout);
     };
-  }, []);
+  }, [grupos.length]);
 
-  const o = aviso ? OFERTAS[aviso.idx] : null;
+  const porId = Object.fromEntries(grupos.map((g) => [g.id, g]));
+  const ult = e.ultimo ? porId[e.ultimo] : null;
+  const pos = Object.fromEntries(e.ordem.map((id, i) => [id, i]));
 
   return (
-    <div className="phone" aria-label="Prévia do canal da ACHOU no Telegram">
+    <div className="phone" aria-label="Prévia dos grupos da ACHOU no Telegram">
       <span className="phone__btn phone__btn--action" />
       <span className="phone__btn phone__btn--volup" />
       <span className="phone__btn phone__btn--voldown" />
@@ -79,19 +103,21 @@ export function PhoneFeed() {
             <StatusIcons />
           </div>
 
-          <div className={`island ${o ? "is-open" : ""}`} aria-live="polite">
+          <div className={`island ${aviso && ult ? "is-open" : ""}`} aria-live="polite">
             <div className="island__banner">
-              {o && (
+              {ult && (
                 <>
-                  <span className="island__icon"><Bolt size={42} /></span>
+                  <span className="island__icon island__icon--foto">
+                    <Image src={ult.foto} alt="" width={42} height={42} />
+                  </span>
                   <span className="island__text">
                     <span className="island__row">
-                      <strong>ACHOU Ofertas</strong>
+                      <strong>{ult.nome}</strong>
                       <span>agora</span>
                     </span>
-                    <span className="island__line">{o.nome}</span>
+                    <span className="island__line">{ult.oferta}</span>
                     <span className="island__line">
-                      De {brl(o.de)} por <b>{brl(o.por)}</b> (-{desconto(o)}%)
+                      por <b>{ult.preco}</b> · +{e.soma} ofertas novas
                     </span>
                   </span>
                 </>
@@ -99,58 +125,76 @@ export function PhoneFeed() {
             </div>
           </div>
 
-          <div className="tg__head">
-            <span className="tg__back">
-              <svg width="11" height="19" viewBox="0 0 11 19" aria-hidden="true">
-                <path d="M9.5 1.5 2 9.5l7.5 8" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className="tg__title">
-              <strong>ACHOU Ofertas</strong>
-              <small>523.418 inscritos</small>
-            </span>
-            <span className="tg__avatar"><Bolt size={38} round /></span>
+          <div className="tgl__head">
+            <span className="tgl__editar">Editar</span>
+            <strong>Chats</strong>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="tgl__novo">
+              <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4Z" stroke="currentColor" strokeWidth="2" fill="none" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <div className="tgl__busca">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2.4" fill="none" />
+              <path d="m20 20-4-4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+            Buscar
           </div>
 
-          <div className="tg__pinned">
-            <span className="tg__pinbar" />
-            <span>
-              <strong>Mensagem fixada</strong>
-              <small>Só entra aqui o que a gente conferiu.</small>
-            </span>
-          </div>
-
-          <div className="tg__feed">
-            <span className="tg__date">Hoje</span>
-            {msgs.map((m) => {
-              const of = OFERTAS[m.idx];
+          <ul className="tgl__lista">
+            {grupos.map((g) => {
+              const i = pos[g.id] ?? 0;
+              const novo = g.id === e.ultimo;
               return (
-                <div key={m.key} className="tg__post">
-                  <article className="tg__msg">
-                    <div className="tg__media">
-                      <Image src={of.img} alt="" width={of.w} height={of.h} sizes="200px" />
-                    </div>
-                    <div className="tg__text">
-                      <p className="tg__tag">⚡ -{desconto(of)}% · menor preço em 90 dias</p>
-                      <p className="tg__name">{of.nome}</p>
-                      <p className="tg__prices">
-                        <s>{brl(of.de)}</s> <strong>{brl(of.por)}</strong>
-                      </p>
-                      <p className="tg__meta">
-                        <span>👁 {VIEWS[m.key % VIEWS.length]}</span>
-                        <time>{m.hora}</time>
-                      </p>
-                    </div>
-                  </article>
-                  <span className="tg__btn">Ver oferta ↗</span>
-                </div>
+                <li key={g.id} className={`tgl__chat ${novo ? "is-novo" : ""}`} style={{ "--pos": i, zIndex: novo ? 3 : 1 } as React.CSSProperties}>
+                  <Image className="tgl__foto" src={g.foto} alt="" width={52} height={52} sizes="52px" />
+                  <span className="tgl__meio">
+                    <span className="tgl__linha">
+                      <strong>
+                        <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" className="tgl__mega">
+                          <path d="M3 10v4h3l6 5V5L6 10H3Zm13-2a5 5 0 0 1 0 8" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+                        </svg>
+                        {g.nome} {g.emoji}
+                      </strong>
+                      <time>
+                        <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+                          <path d="m1 5 3 3 6-7M7 7l1 1 6-7" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {e.hora[g.id]}
+                      </time>
+                    </span>
+                    <span className="tgl__linha">
+                      <span className="tgl__prev">
+                        🔥 {g.oferta} por {g.preco}
+                      </span>
+                      <span className="tgl__badge" key={`${g.id}-${e.lidas[g.id]}`}>
+                        {e.lidas[g.id]}
+                      </span>
+                    </span>
+                  </span>
+                  {novo && (
+                    <span className="tgl__soma" key={e.vez}>
+                      +{e.soma}
+                    </span>
+                  )}
+                </li>
               );
             })}
-          </div>
+          </ul>
 
-          <div className="tg__bottom">
-            <span>Silenciar</span>
-          </div>
+          <nav className="tgl__abas" aria-hidden="true">
+            <span>
+              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor" /><path d="M4 21a8 8 0 0 1 16 0" fill="currentColor" /></svg>
+              Contatos
+            </span>
+            <span className="is-on">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.1L4 21l4.2-1.8c1.2.4 2.5.6 3.8.6 5.5 0 10-3.8 10-8.5S17.5 3 12 3Z" fill="currentColor" /></svg>
+              Chats
+            </span>
+            <span>
+              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              Ajustes
+            </span>
+          </nav>
           <span className="ios__home" />
           <span className="phone__glare" />
         </div>

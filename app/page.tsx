@@ -371,7 +371,12 @@ export default async function Home() {
             </div>
 
             <div className="hero__phone">
-              <PhoneFeed />
+              <PhoneFeed
+                grupos={grupos.map((g) => {
+                  const v = g.hero?.vitrine[0];
+                  return { id: g.id, nome: g.nome, emoji: g.emoji, foto: perfilDoNicho(g), oferta: v?.nome ?? "Oferta nova conferida", preco: v ? brl(v.por) : "" };
+                })}
+              />
             </div>
           </div>
 

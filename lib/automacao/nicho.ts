@@ -221,12 +221,30 @@ export function nichoDoCanal(chat: string | null | undefined): string | null {
  * Id do nicho da oferta. `titulo` é o nome do produto (o que mais vale), `extra` o texto do post,
  * `dica` o nicho do canal de origem (desempata e cobre quando nada bate). null = "Sem nicho".
  */
-export function classificar(titulo: string, extra = "", dica: string | null = null): string | null {
+export function classificar(titulo: string, extra = "", dica: string | null = null, ensino?: Ensino | null): string | null {
   const pTitulo = pontuar(titulo);
   const pExtra = extra ? pontuar(extra) : {};
   const total: Record<string, number> = {};
   for (const id of new Set([...Object.keys(pTitulo), ...Object.keys(pExtra)])) {
     total[id] = (pTitulo[id] ?? 0) * 2 + (pExtra[id] ?? 0);
+  }
+  // o que o operador ensinou no painel pesa mais que a lista fixa
+  if (ensino) {
+    const tt = limpar(titulo);
+    const te = limpar(extra);
+    for (const [id, e] of Object.entries(ensino)) {
+      if (!nichoValido(id)) continue;
+      let p = 0;
+      for (const w of e.sim ?? []) {
+        const x = limpar(w).trim();
+        if (x) p += bate(tt, x) ? 8 : bate(te, x) ? 3 : 0;
+      }
+      for (const w of e.nao ?? []) {
+        const x = limpar(w).trim();
+        if (x) p -= bate(tt, x) ? 10 : bate(te, x) ? 3 : 0;
+      }
+      if (p) total[id] = (total[id] ?? 0) + p;
+    }
   }
   if (dica && nichoValido(dica)) total[dica] = (total[dica] ?? 0) + 1.5;
   let melhor: string | null = null;
@@ -240,6 +258,9 @@ export function classificar(titulo: string, extra = "", dica: string | null = nu
   return melhor;
 }
 
+/** Palavras que o operador ensinou por grupo (aba "Ensinar o filtro"). */
+export type Ensino = Record<string, { sim: string[]; nao: string[] }>;
+
 export const nichoValido = (id: string | null | undefined) => !!id && NICHOS.some((n) => n.id === id);
 
 /** @canal do Telegram do grupo de um nicho, a partir do link t.me no config. */
@@ -251,3 +272,18 @@ export const canalDoNicho = (id: string) => {
 
 /** Nome do produto dentro da legenda pronta ("🔥 *Nome*"). */
 export const tituloDaLegenda = (texto: string) => texto.match(/🔥\s*\*([^*\n]+)\*/)?.[1] ?? "";
+
+// Uma oferta pode ir pra mais de um grupo: o campo "nicho" guarda os ids separados por vírgula
+// ("games,casa"). Sem coluna nova no banco; quem lê sempre passa por aqui.
+/** Lista de nichos válidos de uma oferta (o antigo "tech" vira "games"). */
+export const nichosDe = (v: string | null | undefined): string[] =>
+  [...new Set((v ?? "").split(",").map((x) => x.trim()).filter(Boolean).map((x) => UNIDO[x] ?? x))].filter((x) => nichoValido(x));
+
+/** Junta a lista de volta pro banco (null = sem nicho). */
+export const juntarNichos = (ids: string[]): string | null => {
+  const l = nichosDe(ids.join(","));
+  return l.length ? l.join(",") : null;
+};
+
+/** Filtro do PostgREST: o campo contém esse nicho (sozinho ou no meio da lista). */
+export const filtroTemNicho = (id: string) => `nicho.eq.${id},nicho.like."${id},*",nicho.like."*,${id}",nicho.like."*,${id},*"`;

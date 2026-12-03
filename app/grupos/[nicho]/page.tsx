@@ -8,7 +8,7 @@ import { PostsNicho } from "@/components/PostsNicho";
 import { TituloCor, fraseLimpa } from "@/components/TituloCor";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { GrupoTopo, GrupoRodape, BotaoEntrarNicho } from "@/components/GruposUI";
+import { GrupoTopo, GrupoRodape, BotaoEntrarNicho, BtnTxt } from "@/components/GruposUI";
 import { NICHOS_LANDING, brl, desconto, nichoPorId, temLanding } from "@/lib/config";
 import { landingDoSite } from "@/lib/landings";
 
@@ -353,6 +353,9 @@ export default async function Landing({ params }: Props) {
                   </div>
                 ))}
               </div>
+            </div>
+            <div className="land__todos">
+              <BtnTxt href="/grupos#hub-todos">Ver todos os grupos</BtnTxt>
             </div>
           </div>
         </section>

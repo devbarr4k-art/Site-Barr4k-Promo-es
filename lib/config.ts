@@ -29,22 +29,22 @@ export type Oferta = {
 // O botão da landing sempre abre a escolha WhatsApp ou Telegram. Vazio = a opção WhatsApp leva pra
 // comunidade geral da ACHOU (LINKS.whatsapp) até o grupo do nicho existir.
 export const WHATS_NICHO: Record<string, string> = {
-  auto: "",
-  esportes: "",
-  games: "",
-  casa: "",
-  mercado: "",
-  pets: "",
-  ferramentas: "",
-  infantil: "",
-  aventura: "",
-  viagens: "",
-  perfumes: "",
-  livros: "",
-  beleza: "",
-  modafeminina: "",
-  modamasculina: "",
-  legos: "",
+  auto: "https://whatsapp.com/channel/0029Vb8w8ml65yD2dLwjav1C",
+  esportes: "https://whatsapp.com/channel/0029VbA0Eg18PgsGwallJt3n",
+  games: "https://whatsapp.com/channel/0029VbA17bg6mYPKWLNQoA40",
+  casa: "https://whatsapp.com/channel/0029VbEqnPxElagwZgBWlE1t",
+  mercado: "https://whatsapp.com/channel/0029VbEmF4pL2ATr1SoTw40Q",
+  pets: "https://whatsapp.com/channel/0029Vb9K6wcISTkKAuuaMX2Z",
+  ferramentas: "https://whatsapp.com/channel/0029Vb9E6ot3WHTSuzmu2c40",
+  infantil: "https://whatsapp.com/channel/0029VbE75wn9mrGUD6aHpF25",
+  aventura: "https://whatsapp.com/channel/0029VbEf9FEHAdNYjnqITb0t",
+  viagens: "https://whatsapp.com/channel/0029VbESezb96H4NSqCmn22Y",
+  perfumes: "https://whatsapp.com/channel/0029VbERpjFAojYzj82OMS1g",
+  livros: "https://whatsapp.com/channel/0029Vb9F05VG8l5MZszq4J30",
+  beleza: "https://whatsapp.com/channel/0029VbDsaWs6xCSXVqsJzL0o",
+  modafeminina: "https://whatsapp.com/channel/0029Vb9QpIQCxoAun2ysWD23",
+  modamasculina: "https://whatsapp.com/channel/0029VbDyr4YL7UVV5Tq09h0g",
+  legos: "https://whatsapp.com/channel/0029VbEEMpM1t90ipLmUlQ1c",
 };
 export const whatsDoNicho = (n: Pick<Nicho, "id">) => WHATS_NICHO[n.id] || LINKS.whatsapp;
 
@@ -188,7 +188,7 @@ export const NICHOS: Nicho[] = [
     desc: "Eletro, móvel, cozinha e decoração.",
     href: "https://t.me/achou_casa",
     hero: {
-      frase: "Casa bonita *não custa caro!*",
+      frase: "Casa bonita|*não custa caro!*",
       sub: "Eletro, móvel, cozinha e decoração. Só entra o que tá barato de verdade.",
       cats: [
         { ico: "🧊", img: "/produtos/casa-eletro-v1.webp", w: 161, h: 308, nome: "Eletrodomésticos", ex: "Geladeira, air fryer, micro-ondas e lava e seca" },
@@ -356,7 +356,7 @@ export const NICHOS: Nicho[] = [
     desc: "Camping, trilha e equipamento outdoor.",
     href: "https://t.me/achou_aventura",
     hero: {
-      frase: "Aventure-se sem pagar caro!",
+      frase: "Aventure-se|*sem pagar caro!*",
       sub: "Camping, pesca, trilha e equipamento outdoor. Barraca, lanterna e tudo que cabe na mochila.",
       cats: [
         { ico: "⛺", img: "/produtos/aventura-barraca.webp", w: 512, h: 316, nome: "Camping", ex: "Barraca, saco de dormir, colchão inflável e fogareiro" },
@@ -390,7 +390,7 @@ export const NICHOS: Nicho[] = [
     desc: "Mala, acessório e achados pra viajar.",
     href: "https://t.me/achou_viagens",
     hero: {
-      frase: "Viajar já é caro. A mala não precisa ser.",
+      frase: "Viajar já é|caro. A mala|*não precisa ser.*",
       sub: "Mala, mochila, organizador e aqueles achados que fazem falta na viagem.",
       cats: [
         { ico: "🧳", img: "/produtos/viagens-mala.webp", w: 247, h: 512, nome: "Malas", ex: "Mala de bordo, média, grande e conjunto" },
@@ -424,7 +424,7 @@ export const NICHOS: Nicho[] = [
     desc: "Perfume importado e nacional com desconto.",
     href: "https://t.me/achou_perfumes",
     hero: {
-      frase: "Perfume importado pelo preço justo.",
+      frase: "Perfume|importado|pelo|*preço justo.*",
       sub: "Árabe, importado e nacional. Masculino e feminino, sempre de vendedor confiável.",
       cats: [
         { ico: "🧴", img: "/produtos/perfumes-arabes.webp", w: 223, h: 512, nome: "Árabes", ex: "Lattafa, Armaf, Afnan e companhia" },
@@ -458,7 +458,7 @@ export const NICHOS: Nicho[] = [
     desc: "Livro, box e leitura em oferta.",
     href: "https://t.me/achou_livros",
     hero: {
-      frase: "Mais livros, menos gastos!",
+      frase: "Mais livros,|*menos gastos!*",
       sub: "Lançamento, clássico, box, mangá e HQ. Preço de livro muda toda hora, a gente avisa quando cai.",
       cats: [
         { ico: "📖", img: "/produtos/livros-romance.webp", w: 419, h: 392, nome: "Ficção e romance", ex: "Lançamentos, clássicos e os mais vendidos" },
@@ -492,7 +492,7 @@ export const NICHOS: Nicho[] = [
     desc: "Skincare, maquiagem e cuidado pessoal.",
     href: "https://t.me/achou_beleza",
     hero: {
-      frase: "Você mais bonita pagando menos!",
+      frase: "Você|mais bonita|*pagando menos!*",
       sub: "Maquiagem, skincare, cabelo e cuidado pessoal. Da marca de farmácia à importada.",
       cats: [
         { ico: "💄", img: "/produtos/beleza-maquiagem.webp", w: 355, h: 244, nome: "Maquiagem", ex: "Base, batom, máscara e paleta" },
@@ -526,7 +526,7 @@ export const NICHOS: Nicho[] = [
     desc: "Roupa, calçado e acessório feminino.",
     href: "https://t.me/achou_modafeminina",
     hero: {
-      frase: "Look novo sem estourar o cartão.",
+      frase: "Look novo|*sem estourar o cartão.*",
       sub: "Roupa, calçado, bolsa e acessório. Promoção de marca boa, não aquela peça que nunca chega.",
       cats: [
         { ico: "👗", img: "/produtos/modafem-vestido.webp", w: 168, h: 512, nome: "Roupas", ex: "Vestido, blusa, calça e moda praia" },
@@ -594,7 +594,7 @@ export const NICHOS: Nicho[] = [
     desc: "Sets de LEGO e blocos de montar.",
     href: "https://t.me/achou_legos",
     hero: {
-      frase: "LEGO original com desconto de verdade.",
+      frase: "LEGO original|*com desconto*|de verdade!",
       sub: "Set novo, linha de colecionador e caixa grande. Só LEGO original, nada de genérico.",
       cats: [
         { ico: "🧱", img: "/produtos/legos-creator.webp", w: 512, h: 410, nome: "Lançamentos", ex: "Os sets novos assim que baixam de preço" },

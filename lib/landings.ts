@@ -1,7 +1,7 @@
 import { db, dbPronto } from "@/lib/automacao/db";
 import { NICHOS, NICHOS_LANDING, nichoPorId, type Nicho } from "@/lib/config";
 import { aplicarLanding, organizar, type ConfigLandings, type Landings } from "@/lib/landing-edit";
-export { aplicarLanding, organizar, type ConfigLandings, type Landings, type LandingEdit, type PostEdit, type CatEdit, type DestaqueEdit } from "@/lib/landing-edit";
+export { aplicarLanding, organizar, type ConfigLandings, type Landings, type LandingEdit, type PostEdit, type CatEdit, type DestaqueEdit, type ProvaEdit } from "@/lib/landing-edit";
 
 // O que o operador muda pelo painel (Landing Pages): títulos, tópicos, card da comparação,
 // posts do leque, landing oculta e ordem dos grupos.

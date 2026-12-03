@@ -1,4 +1,4 @@
-import type { Nicho } from "@/lib/config";
+import type { Depoimento, Nicho } from "@/lib/config";
 
 // Tipos e a mescla das edições do painel (Landing Pages); sem nada de servidor, serve pro navegador também.
 export type PostEdit = {
@@ -16,12 +16,17 @@ export type CatEdit = { nome: string; ex: string; img: string; w: number; h: num
 // card do grupo organizado na comparação ("O mesmo produto, outro grupo")
 export type DestaqueEdit = { nome: string; img: string; w: number; h: number; de: number; por: number };
 
+// avaliação de membro ("Quem entrou, comprou.")
+export type ProvaEdit = Pick<Depoimento, "nome" | "cidade" | "produto" | "texto" | "foto" | "foco" | "economia">;
+
 export type LandingEdit = {
   frase?: string;
   final?: string;
   posts?: PostEdit[];
   cats?: CatEdit[];
   destaque?: DestaqueEdit;
+  // quando existe, substitui a lista inteira de avaliações da landing
+  provas?: ProvaEdit[];
   oculta?: boolean;
   em?: string;
 };
@@ -56,6 +61,7 @@ export function aplicarLanding(n: Nicho, e?: LandingEdit): Nicho {
       vitrine,
       cats,
       destaque,
+      provas: e.provas?.length ? e.provas : n.hero.provas,
     },
   };
 }

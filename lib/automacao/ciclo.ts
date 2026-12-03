@@ -7,13 +7,16 @@ import { fotoComMarca, infoDoTexto } from "./imagem";
 import { ehGrupoWhats, postarWhats, whatsLigado } from "./whatsapp";
 import { processar } from "./oferta";
 import { ehLinkML, lerProduto } from "./ml";
-import { canalDoNicho, classificar, nichoDoCanal } from "./nicho";
+import { classificar, nichoDoCanal, nichosDe } from "./nicho";
+import { NICHOS } from "@/lib/config";
+import { lerEnsino } from "./ensino";
 
 const POR_CANAL = 6; // posts novos processados por canal a cada minuto
 
 export async function capturar(cfg: Config) {
   const { data: origens } = await db().from("auto_grupos").select("*").eq("tipo", "origem").eq("ativo", true);
   const log: string[] = [];
+  const ensino = origens?.length ? await lerEnsino() : {};
   for (const g of origens ?? []) {
     try {
       const posts = await lerCanal(g.chat);
@@ -36,7 +39,7 @@ export async function capturar(cfg: Config) {
             motivo: r.ok ? null : r.motivo,
             imagem: r.ok ? r.imagem : null,
             // nicho pelo nome do produto + texto do post; o canal de origem desempata (nicho padrão dele ou o @)
-            nicho: classificar(r.ok ? r.titulo : "", p.texto, g.nicho ?? nichoDoCanal(g.chat)),
+            nicho: classificar(r.ok ? r.titulo : "", p.texto, g.nicho ?? nichoDoCanal(g.chat), ensino),
           });
         log.push(`${p.chave}: ${r.ok ? "ok" : r.motivo}`);
       }
@@ -60,19 +63,21 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   const { data: grupos, error: erroGrupos } = await db().from("auto_grupos").select("chat, nicho").eq("tipo", "destino").eq("ativo", true);
   if (erroGrupos) return /nicho/.test(erroGrupos.message) ? "rode o supabase/nichos.sql no Supabase" : erroGrupos.message;
   const porNicho = (grupos ?? []).filter((g) => g.nicho) as { chat: string; nicho: string }[];
-  const atendidos = [...new Set(porNicho.map((g) => g.nicho))];
+  const atendidos = [...new Set(porNicho.map((g) => UNIDO_DESTINO(g.nicho)))];
   if (!atendidos.length) return "nenhum grupo de destino com nicho (Canais → Criar os grupos por nicho)";
 
+  // a oferta pode ter mais de um nicho ("games,casa"): vai pra todos os grupos deles
   const busca = db().from("auto_ofertas").select("*");
-  const { data: oferta } = await (id
-    ? busca.eq("id", id).in("status", ["pendente", "aprovada", "erro"])
-    : busca.eq("status", "aprovada").in("nicho", atendidos).order("criado_em").limit(1)
-  ).maybeSingle();
+  const { data: candidatas } = await (id
+    ? busca.eq("id", id).in("status", ["pendente", "aprovada", "erro"]).limit(1)
+    : busca.eq("status", "aprovada").not("nicho", "is", null).order("criado_em").limit(40));
+  const oferta = (candidatas ?? []).find((o) => id || nichosDe(o.nicho).some((x) => atendidos.includes(x)));
   if (!oferta) return id ? "oferta não encontrada (já foi enviada?)" : "fila vazia";
   if (!oferta.texto_final) return "oferta sem texto";
-  if (!oferta.nicho) return "escolha o nicho da oferta antes de enviar";
-  const destinos = porNicho.filter((g) => g.nicho === oferta.nicho);
-  if (!destinos.length) return `o grupo de ${oferta.nicho} não está em Canais`;
+  const nichos = nichosDe(oferta.nicho);
+  if (!nichos.length) return "escolha o nicho da oferta antes de enviar";
+  const destinos = porNicho.filter((g) => nichos.includes(UNIDO_DESTINO(g.nicho)));
+  if (!destinos.length) return `o grupo de ${nichos.join(", ")} não está em Canais`;
   // token do bot só é obrigatório se houver canal de Telegram entre os destinos
   if (!cfg.bot_token && destinos.some((d) => !ehGrupoWhats(d.chat))) return "falta o token do bot";
 
@@ -81,10 +86,17 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   // foto do produto (a vitrine do link original tem a imagem); sem foto, vai só o texto
   const foto = oferta.imagem ?? (oferta.link_original ? await lerProduto(oferta.link_original).then((p) => p?.imagem ?? null).catch(() => null) : null);
   const info = infoDoTexto(oferta.texto_final);
-  // a arte leva o @ do grupo do nicho; a mesma arte vai pro Telegram e pro WhatsApp
-  const marca = destinos.map((d) => d.chat).find((c) => c.startsWith("@")) ?? canalDoNicho(oferta.nicho) ?? "@achou_ofertas";
-  const png = foto ? await fotoComMarca(foto, marca, info).catch(() => null) : null;
+  // a arte leva o nome do grupo de cada nicho ("ACHOU | Perfumes"); a mesma arte vai pro Telegram e pro WhatsApp dele
+  const artes = new Map<string, ArrayBuffer | null>();
+  const arteDo = async (nicho: string) => {
+    if (artes.has(nicho)) return artes.get(nicho)!;
+    const grupo = NICHOS.find((n) => n.id === nicho)?.nome.replace(/^ACHOU\s*/i, "") ?? null;
+    const png = foto ? await fotoComMarca(foto, grupo, info).catch(() => null) : null;
+    artes.set(nicho, png);
+    return png;
+  };
   for (const d of destinos) {
+    const png = await arteDo(UNIDO_DESTINO(d.nicho));
     try {
       if (ehGrupoWhats(d.chat)) {
         if (!whatsLigado()) throw new Error("WhatsApp não configurado (falta a Evolution na Vercel)");
@@ -116,6 +128,11 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
     })
     .eq("id", 1);
   return enviou ? "enviada" : `erro: ${erros.join(" · ")}`;
+}
+
+// grupo de destino antigo de Informática ("tech") posta as ofertas do Games
+function UNIDO_DESTINO(n: string) {
+  return n === "tech" ? "games" : n;
 }
 
 /** Ciclo completo, com trava: no máximo um a cada 40 s, mesmo se chamarem várias vezes. */

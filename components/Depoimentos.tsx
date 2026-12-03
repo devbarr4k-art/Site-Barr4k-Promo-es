@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { DEPOIMENTOS, brl, type Depoimento } from "@/lib/config";
 
-function CardDepoimento({ d }: { d: Depoimento }) {
+export function CardDepoimento({ d }: { d: Depoimento }) {
   const iniciais = d.nome
     .split(/\s+/)
     .slice(0, 2)
@@ -55,8 +55,8 @@ export function Depoimentos({ titulo, itens = DEPOIMENTOS }: { titulo: React.Rea
         <div className="deps__track">
           {[0, 1].map((c) => (
             <div key={c} className="deps__set" aria-hidden={c === 1 ? true : undefined}>
-              {itens.map((d) => (
-                <CardDepoimento key={d.nome} d={d} />
+              {itens.map((d, i) => (
+                <CardDepoimento key={`${d.nome}-${i}`} d={d} />
               ))}
             </div>
           ))}

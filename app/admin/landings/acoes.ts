@@ -14,6 +14,7 @@ import {
   type DestaqueEdit,
   type LandingEdit,
   type PostEdit,
+  type ProvaEdit,
 } from "@/lib/landings";
 
 type Resp = { ok: true; em?: string } | { ok: false; erro: string };
@@ -93,9 +94,30 @@ export async function salvarLanding(id: string, e: LandingEdit): Promise<Resp> {
       destaque = { nome: texto(d.nome, 80), img: imagem(d.img, padrao?.img), w: medida(d.w, padrao?.w), h: medida(d.h, padrao?.h), de, por };
     }
 
+    let provas: ProvaEdit[] | undefined;
+    if (e.provas) {
+      if (e.provas.length > 40) throw new Error("No máximo 40 avaliações por landing.");
+      provas = e.provas.map((d, i) => {
+        const nome = texto(d.nome, 40);
+        const produto = texto(d.produto, 60);
+        const fala = texto(d.texto, 400);
+        if (!nome || !produto || !fala) throw new Error(`Avaliação ${i + 1}: preencha nome, produto e o texto.`);
+        const foco = texto(d.foco, 20);
+        return {
+          nome,
+          cidade: texto(d.cidade, 40) || undefined,
+          produto,
+          texto: fala,
+          foto: imagem(d.foto, undefined) || (typeof d.foto === "string" && d.foto.startsWith("/depoimentos/") ? d.foto : undefined),
+          foco: /^\d{1,3}% \d{1,3}%$/.test(foco) ? foco : undefined,
+          economia: preco(d.economia) || undefined,
+        };
+      });
+    }
+
     const cfg = await lerConfigLandings();
     const em = new Date().toISOString();
-    cfg.landings[id] = { frase, final: final || undefined, posts, cats, destaque, oculta: cfg.landings[id]?.oculta, em };
+    cfg.landings[id] = { frase, final: final || undefined, posts, cats, destaque, provas, oculta: cfg.landings[id]?.oculta, em };
     await gravarConfigLandings(cfg);
     atualizarSite();
     return { ok: true, em };

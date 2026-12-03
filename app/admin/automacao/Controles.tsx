@@ -60,3 +60,37 @@ export function Interruptor({ ligado, rotulo, dica }: { ligado: boolean; rotulo:
     </button>
   );
 }
+
+type OpNicho = { id: string; rotulo: string };
+/** Escolhe um ou mais grupos pra oferta (marca e clica em "Aplicar"; envia os "nicho" marcados). */
+export function NichosMulti({ opcoes, marcados, resumo }: { opcoes: OpNicho[]; marcados: string[]; resumo: string }) {
+  const { pending } = useFormStatus();
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const fora = (e: Event) => {
+      const d = ref.current;
+      if (d?.open && !d.contains(e.target as Node)) d.open = false;
+    };
+    document.addEventListener("pointerdown", fora);
+    return () => document.removeEventListener("pointerdown", fora);
+  }, []);
+  return (
+    <details ref={ref} className="nmulti">
+      <summary className="auto__campo" aria-busy={pending}>
+        {pending ? "salvando…" : resumo}
+      </summary>
+      <div className="nmulti__lista">
+        <p className="nmulti__dica">Marque todos os grupos onde essa oferta deve sair.</p>
+        {opcoes.map((o) => (
+          <label key={o.id} className="nmulti__op">
+            <input type="checkbox" name="nicho" value={o.id} defaultChecked={marcados.includes(o.id)} />
+            <span>{o.rotulo}</span>
+          </label>
+        ))}
+        <button className="adm__btn nmulti__ok" disabled={pending} onClick={() => setTimeout(() => ref.current && (ref.current.open = false), 0)}>
+          Aplicar
+        </button>
+      </div>
+    </details>
+  );
+}
