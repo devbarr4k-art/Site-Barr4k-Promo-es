@@ -331,7 +331,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const salvar = () =>
     comecar(async () => {
       setMsg(null);
-      const r = await salvarLanding(id, form);
+      const r = await salvarLanding(id, form, salvos[id]?.em ?? null);
       if (!r.ok) return erro(r.erro);
       setCfg((c) => ({ ...c, landings: { ...c.landings, [id]: { ...form, oculta: c.landings[id]?.oculta, em: r.em } } }));
       setMsg({ tipo: "ok", t: "Salvo! A landing já está atualizada no site." });

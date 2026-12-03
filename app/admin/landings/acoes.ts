@@ -51,7 +51,7 @@ function precos(onde: string, de: number, por: number) {
 }
 
 /** Salva os textos e fotos de uma landing e atualiza o site. */
-export async function salvarLanding(id: string, e: LandingEdit): Promise<Resp> {
+export async function salvarLanding(id: string, e: LandingEdit, base?: string | null): Promise<Resp> {
   try {
     const n = await nichoValido(id);
     const h = n.hero!;
@@ -117,6 +117,12 @@ export async function salvarLanding(id: string, e: LandingEdit): Promise<Resp> {
     }
 
     const cfg = await lerConfigLandings();
+    // alguém salvou essa landing depois que esta tela abriu: não sobrescreve o que a outra pessoa fez
+    const atual = cfg.landings[id]?.em ?? null;
+    if (atual && atual !== (base ?? null)) {
+      const hora = new Date(atual).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+      throw new Error(`Outra pessoa salvou essa landing às ${hora}, depois que você abriu. Copie o que mudou, recarregue a página (F5) e salve de novo, senão o que ela fez se perde.`);
+    }
     const em = new Date().toISOString();
     cfg.landings[id] = { frase, final: final || undefined, posts, cats, destaque, provas, oculta: cfg.landings[id]?.oculta, em };
     await gravarConfigLandings(cfg);
