@@ -159,7 +159,7 @@ const off = (de: number, por: number) => (de > 0 && por > 0 && por < de ? Math.r
 const soNumero = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 /** Caixa de foto: arrasta ou clica, reduz e sobe pro Storage. */
-function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro }: { nicho: string; src: string; w: number; h: number; alto?: number; onFoto: (url: string, w: number, h: number) => void; onErro: (m: string) => void }) {
+function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro, onRecortar }: { nicho: string; src: string; w: number; h: number; alto?: number; onFoto: (url: string, w: number, h: number) => void; onErro: (m: string) => void; onRecortar?: () => void }) {
   const [subindo, setSubindo] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const subir = async (f?: File | null) => {
@@ -196,6 +196,11 @@ function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro }: { nicho: string;
       <button type="button" className="lped__trocar" onClick={() => input.current?.click()} disabled={subindo}>
         {subindo ? "Enviando…" : "Trocar imagem"}
       </button>
+      {onRecortar && src && !subindo && (
+        <button type="button" className="lped__trocar lped__trocar--recorte" onClick={onRecortar}>
+          ✂ Recortar / aumentar
+        </button>
+      )}
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => subir(e.target.files?.[0])} />
     </div>
   );
@@ -725,7 +730,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
           </p>
         )}
 
-        <Bloco titulo="Ícone do grupo" dica="A imagem 3D do grupo nos cards de /grupos, na home e no filtro das Promoções. PNG com fundo transparente fica melhor." aberto={false}>
+        <Bloco titulo="Ícone do grupo" dica="A imagem 3D do grupo nos cards de /grupos, na home e no filtro das Promoções. Use ✂ Recortar / aumentar pra o objeto ocupar o quadro." aberto={false}>
           <div className="lped__icone">
             <Foto
               nicho={id}
@@ -733,8 +738,12 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
               w={form.icone?.w || nicho.w || 512}
               h={form.icone?.h || nicho.h || 512}
               alto={170}
-              onFoto={(img, w, h) => setForm((f) => ({ ...f, icone: { img, w, h } }))}
+              onFoto={(img, w, h) => {
+                setForm((f) => ({ ...f, icone: { img, w, h } }));
+                setRecortando(true); // ícone novo: já abre o recorte pra ajustar o tamanho
+              }}
               onErro={erro}
+              onRecortar={() => setRecortando(true)}
             />
             {recortando && (form.icone?.img || nicho.img) ? (
               <RecorteIcone
@@ -746,11 +755,6 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
               />
             ) : (
               <div className="lped__icone-bts">
-                {(form.icone?.img || nicho.img) && (
-                  <button type="button" className="adm__btn adm__btn--ghost" onClick={() => setRecortando(true)}>
-                    ✂ Recortar / aumentar
-                  </button>
-                )}
                 {form.icone?.img && form.icone.img !== nicho.img && (
                   <button type="button" className="adm__btn adm__btn--ghost" onClick={() => setForm((f) => ({ ...f, icone: { img: nicho.img ?? "", w: nicho.w ?? 512, h: nicho.h ?? 512 } }))}>
                     Voltar pro ícone padrão
