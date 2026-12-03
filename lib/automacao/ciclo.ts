@@ -11,7 +11,6 @@ import { ehLinkML, lerProduto } from "./ml";
 import { classificar, nichoDoCanal, nichosDe } from "./nicho";
 import { NICHOS } from "@/lib/config";
 import { lerEnsino } from "./ensino";
-import { classificarOferta } from "./nicho-ia";
 
 const POR_CANAL = 6; // posts novos processados por canal a cada minuto
 
@@ -40,11 +39,8 @@ export async function capturar(cfg: Config) {
             status: r.ok ? (!cfg.aprovacao_manual ? "aprovada" : "pendente") : "erro",
             motivo: r.ok ? null : r.motivo,
             imagem: r.ok ? r.imagem : null,
-            // nicho pelas palavras do produto; sem certeza, o Claude olha a foto e o nome;
-            // por último o canal de origem desempata (nicho padrão dele ou o @)
-            nicho: r.ok
-              ? await classificarOferta(r.titulo, p.texto, r.imagem, g.nicho ?? nichoDoCanal(g.chat), ensino)
-              : classificar("", p.texto, g.nicho ?? nichoDoCanal(g.chat), ensino),
+            // nicho pelo nome do produto + texto do post; o canal de origem desempata (nicho padrão dele ou o @)
+            nicho: classificar(r.ok ? r.titulo : "", p.texto, g.nicho ?? nichoDoCanal(g.chat), ensino),
           });
         log.push(`${p.chave}: ${r.ok ? "ok" : r.motivo}`);
       }
