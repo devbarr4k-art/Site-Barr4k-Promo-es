@@ -58,6 +58,7 @@ const MAPA: [RegExp, string][] = [
   // moda
   [/\b(tenis|chuteira|sapatenis)\b/, "👟"],
   [/\b(sapato|bota|sandalia|chinelo|havaianas|crocs)\b/, "👞"],
+  [/\b(meia|meia invisivel|meia soquete)\b/, "🧦"],
   [/\b(camiseta|camisa|polo|regata|blusa|moletom|jaqueta|corta-?vento|casaco|calca|bermuda|short|vestido|saia|cueca|calcinha|meia|pijama|legging)\b/, "👕"],
   [/\b(mochila|bolsa|mala|carteira|necessaire)\b/, "🎒"],
   [/\b(oculos)\b/, "🕶️"],
