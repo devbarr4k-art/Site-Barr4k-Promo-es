@@ -1,5 +1,27 @@
 import type { NextConfig } from "next";
 
+// CSP: scripts só do próprio site (nenhum script de fora). O Next precisa de 'unsafe-inline' pros scripts
+// que ele mesmo põe na página; em desenvolvimento também de 'unsafe-eval' e do WebSocket do recarregamento.
+// Imagens podem vir de qualquer https (fotos das ofertas do Mercado Livre); o navegador só busca dados
+// do próprio site e do Storage do Supabase (o recorte do ícone no painel abre a imagem de lá).
+const DEV = process.env.NODE_ENV !== "production";
+const SUPABASE = "https://gifapbnreepqkscgwhwu.supabase.co";
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${SUPABASE}${DEV ? " ws: wss:" : ""}`,
+  "media-src 'self' blob: https:",
+  "worker-src 'self' blob:",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   images: {
     qualities: [75, 95],
@@ -15,7 +37,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+          { key: "Content-Security-Policy", value: CSP },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },

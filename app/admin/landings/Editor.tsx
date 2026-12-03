@@ -201,6 +201,185 @@ function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro }: { nicho: string;
   );
 }
 
+/**
+ * Recorte do ícone do grupo: aumenta (zoom), arrasta pra posicionar e apara a sobra em volta.
+ * Sai um PNG/WebP quadrado de 512 px com o fundo transparente preservado.
+ */
+const VIEW = 260;
+const SAIDA = 512;
+
+async function carregarBitmap(src: string) {
+  const r = await fetch(src, { cache: "no-store" });
+  if (!r.ok) throw new Error("Não deu pra abrir a imagem atual.");
+  return createImageBitmap(await r.blob());
+}
+
+/** Caixa do que é desenho (ignora transparente e branco quase puro), em pixels da imagem. */
+function caixaDoDesenho(bmp: ImageBitmap) {
+  const k = Math.min(1, 400 / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k));
+  const h = Math.max(1, Math.round(bmp.height * k));
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(bmp, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const fundo = d[i + 3] < 16 || (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242);
+      if (fundo) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  if (x1 < 0) return null;
+  return { x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k };
+}
+
+function RecorteIcone({ nicho, src, onPronto, onFechar, onErro }: { nicho: string; src: string; onPronto: (url: string, w: number, h: number) => void; onFechar: () => void; onErro: (m: string) => void }) {
+  const [bmp, setBmp] = useState<ImageBitmap | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [salvando, setSalvando] = useState(false);
+  const arrasto = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const tela = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    carregarBitmap(src)
+      .then((b) => vivo && setBmp(b))
+      .catch((e) => {
+        onErro(e instanceof Error ? e.message : "Não deu pra abrir a imagem.");
+        onFechar();
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const base = bmp ? VIEW / Math.max(bmp.width, bmp.height) : 1;
+  const escala = base * zoom;
+
+  // desenha a prévia (o mesmo cálculo da imagem final, só que em 260 px)
+  const desenhar = (ctx: CanvasRenderingContext2D, lado: number) => {
+    if (!bmp) return;
+    const f = lado / VIEW;
+    const w = bmp.width * escala;
+    const h = bmp.height * escala;
+    ctx.clearRect(0, 0, lado, lado);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bmp, (VIEW / 2 + pos.x - w / 2) * f, (VIEW / 2 + pos.y - h / 2) * f, w * f, h * f);
+  };
+  useEffect(() => {
+    const c = tela.current;
+    if (!c || !bmp) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = VIEW * dpr;
+    c.height = VIEW * dpr;
+    desenhar(c.getContext("2d")!, VIEW * dpr);
+  });
+
+  const aparar = () => {
+    if (!bmp) return;
+    const cx = caixaDoDesenho(bmp);
+    if (!cx) return onErro("A imagem parece vazia.");
+    const s = (VIEW * 0.92) / Math.max(cx.w, cx.h);
+    setZoom(s / base);
+    setPos({ x: (bmp.width / 2 - (cx.x + cx.w / 2)) * s, y: (bmp.height / 2 - (cx.y + cx.h / 2)) * s });
+  };
+
+  const mexerZoom = (z: number) => {
+    // aumenta mantendo o centro da prévia no lugar
+    const k = z / zoom;
+    setPos((p) => ({ x: p.x * k, y: p.y * k }));
+    setZoom(z);
+  };
+
+  const salvar = async () => {
+    if (!bmp) return;
+    setSalvando(true);
+    avisarSubida(1);
+    try {
+      const c = document.createElement("canvas");
+      c.width = SAIDA;
+      c.height = SAIDA;
+      desenhar(c.getContext("2d")!, SAIDA);
+      const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.92));
+      if (!blob) throw new Error("Não deu pra gerar a imagem.");
+      const fd = new FormData();
+      fd.set("nicho", nicho);
+      fd.set("foto", new File([blob], "icone.webp", { type: "image/webp" }));
+      const r = await enviarFoto(fd);
+      if (!r.ok) throw new Error(r.erro);
+      onPronto(r.url, SAIDA, SAIDA);
+      onFechar();
+    } catch (e) {
+      onErro(e instanceof Error ? e.message : "Não deu pra salvar o recorte.");
+    } finally {
+      setSalvando(false);
+      avisarSubida(-1);
+    }
+  };
+
+  const zoomMax = 6;
+  return (
+    <div className="lped__recorte">
+      <div
+        className="lped__recorte-area"
+        style={{ width: VIEW, height: VIEW }}
+        onPointerDown={(e) => {
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          arrasto.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
+        }}
+        onPointerMove={(e) => {
+          const a = arrasto.current;
+          // no celular a prévia encolhe: converte o movimento pra escala de 260 px
+          const f = VIEW / ((e.currentTarget as HTMLElement).clientWidth || VIEW);
+          if (a) setPos({ x: a.x + (e.clientX - a.px) * f, y: a.y + (e.clientY - a.py) * f });
+        }}
+        onPointerUp={() => (arrasto.current = null)}
+        onPointerCancel={() => (arrasto.current = null)}
+        onWheel={(e) => mexerZoom(Math.min(zoomMax, Math.max(0.5, zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08))))}
+      >
+        {bmp ? <canvas ref={tela} style={{ width: VIEW, height: VIEW }} aria-label="Prévia do recorte (arraste pra posicionar)" /> : <span>Abrindo a imagem…</span>}
+      </div>
+      <div className="lped__recorte-ctl">
+        <label>
+          <span>Tamanho</span>
+          <input type="range" min={0.5} max={zoomMax} step={0.01} value={zoom} onChange={(e) => mexerZoom(Number(e.target.value))} disabled={!bmp} />
+        </label>
+        <p>Arraste a imagem pra posicionar. A rodinha do mouse também aumenta.</p>
+        <div className="lped__recorte-bts">
+          <button type="button" className="adm__btn adm__btn--ghost" onClick={aparar} disabled={!bmp}>
+            ✂ Aparar bordas
+          </button>
+          <button
+            type="button"
+            className="adm__btn adm__btn--ghost"
+            onClick={() => {
+              setZoom(1);
+              setPos({ x: 0, y: 0 });
+            }}
+            disabled={!bmp}
+          >
+            Desfazer
+          </button>
+          <button type="button" className="adm__btn adm__btn--ghost" onClick={onFechar} disabled={salvando}>
+            Cancelar
+          </button>
+          <button type="button" className="adm__btn" onClick={salvar} disabled={!bmp || salvando}>
+            {salvando ? "Salvando…" : "Usar este recorte"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Campo({ rotulo, valor, max, onChange, todo, extra, numero }: { rotulo: string; valor: string | number; max?: number; onChange: (v: string) => void; todo?: boolean; extra?: React.ReactNode; numero?: boolean }) {
   return (
     <label className={`lped__campo${todo ? " lped__campo--todo" : ""}`}>
@@ -291,6 +470,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const [secao, setSecao] = useState<Secao>("leque");
   const [prova, setProva] = useState(0);
   const [pagProvas, setPagProvas] = useState(0);
+  const [recortando, setRecortando] = useState(false);
   const [subindo, setSubindo] = useState(0);
   useEffect(() => {
     const f = (e: Event) => setSubindo((n) => Math.max(0, n + ((e as CustomEvent).detail as number)));
@@ -321,6 +501,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const trocarNicho = (novo: string) => {
     if (novo === id) return;
     if (mudou && !confirm("Tem alteração sem salvar nessa landing. Trocar mesmo assim?")) return;
+    setRecortando(false);
     const n = NICHOS_LANDING.find((x) => x.id === novo)!;
     setId(novo);
     setForm(formDe(n, salvos[novo]));
@@ -555,10 +736,27 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
               onFoto={(img, w, h) => setForm((f) => ({ ...f, icone: { img, w, h } }))}
               onErro={erro}
             />
-            {form.icone?.img && form.icone.img !== nicho.img && (
-              <button type="button" className="adm__btn adm__btn--ghost lped__padrao" onClick={() => setForm((f) => ({ ...f, icone: { img: nicho.img ?? "", w: nicho.w ?? 512, h: nicho.h ?? 512 } }))}>
-                Voltar pro ícone padrão
-              </button>
+            {recortando && (form.icone?.img || nicho.img) ? (
+              <RecorteIcone
+                nicho={id}
+                src={form.icone?.img || nicho.img || ""}
+                onPronto={(img, w, h) => setForm((f) => ({ ...f, icone: { img, w, h } }))}
+                onFechar={() => setRecortando(false)}
+                onErro={erro}
+              />
+            ) : (
+              <div className="lped__icone-bts">
+                {(form.icone?.img || nicho.img) && (
+                  <button type="button" className="adm__btn adm__btn--ghost" onClick={() => setRecortando(true)}>
+                    ✂ Recortar / aumentar
+                  </button>
+                )}
+                {form.icone?.img && form.icone.img !== nicho.img && (
+                  <button type="button" className="adm__btn adm__btn--ghost" onClick={() => setForm((f) => ({ ...f, icone: { img: nicho.img ?? "", w: nicho.w ?? 512, h: nicho.h ?? 512 } }))}>
+                    Voltar pro ícone padrão
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </Bloco>

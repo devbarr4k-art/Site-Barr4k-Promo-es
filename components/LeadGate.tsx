@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { TelegramIcon, WhatsIcon } from "./Icons";
 import { rastrear, visitante } from "@/lib/rastrear";
-import { CATEGORIAS } from "@/lib/categorias";
 
 // Antes de liberar o grupo, a pessoa deixa nome, e-mail e telefone.
 // Quem já se cadastrou neste navegador vai direto (o link fica guardado no localStorage),
@@ -129,8 +128,6 @@ export function LeadModal() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [url, setUrl] = useState<string | null>(null);
-  const [interesses, setInteresses] = useState<string[]>([]);
-  const [salvo, setSalvo] = useState(false);
   const [destino, setDestino] = useState<string | null>(null);
   const [grupo, setGrupo] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -149,8 +146,6 @@ export function LeadModal() {
       setOrigem(d.origem);
       setErro("");
       setUrl(null);
-      setSalvo(false);
-      setInteresses([]);
       setAberto(true);
     };
     window.addEventListener(EVENTO, abrir);
@@ -192,25 +187,6 @@ export function LeadModal() {
 
   const nomeCanal = grupo ? `${grupo} no ${canal === "whatsapp" ? "WhatsApp" : "Telegram"}` : canal === "whatsapp" ? "comunidade do WhatsApp" : "grupo do Telegram";
 
-  const alternar = (c: string) => setInteresses((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]));
-  const salvarInteresses = async () => {
-    setErro("");
-    setEnviando(true);
-    try {
-      const r = await fetch("/api/lead/interesses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, interesses }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || "Não deu pra salvar. Tente de novo.");
-      setSalvo(true);
-    } catch (err) {
-      setErro((err as Error).message);
-    } finally {
-      setEnviando(false);
-    }
-  };
 
   return (
     <dialog ref={dialog} className="gate" onClose={() => setAberto(false)} onClick={(e) => e.target === dialog.current && setAberto(false)}>
@@ -229,30 +205,8 @@ export function LeadModal() {
               Abrir {canal === "whatsapp" ? "o WhatsApp" : "o Telegram"}
             </a>
 
-            {/* etapa opcional: interesses, pra mandar ofertas certas no futuro */}
-            <div className="gate__extra">
-              {salvo ? (
-                <p className="gate__ok">Perfeito! Agora você vai receber exatamente o que te interessa.</p>
-              ) : (
-                <>
-                  <h3>
-                    Personalize suas ofertas <small>(opcional)</small>
-                  </h3>
-                  <p>Escolha o que mais te interessa.</p>
-                  <div className="gate__cats">
-                    {CATEGORIAS.map(([k, nome]) => (
-                      <button key={k} type="button" className={interesses.includes(k) ? "is-on" : ""} aria-pressed={interesses.includes(k)} onClick={() => alternar(k)}>
-                        {nome}
-                      </button>
-                    ))}
-                  </div>
-                  {erro && <p className="gate__erro" role="alert">{erro}</p>}
-                  <button type="button" className="gate__salvar" disabled={!interesses.length || enviando} onClick={salvarInteresses}>
-                    {enviando ? "Salvando…" : "Salvar meus interesses"}
-                  </button>
-                </>
-              )}
-            </div>
+            {/* os outros grupos da ACHOU: cada um leva pra landing dele */}
+            <OutrosGrupos atual={grupo} />
           </div>
         ) : (
           <form onSubmit={enviar} noValidate>
@@ -319,5 +273,69 @@ export function LeadModal() {
         )}
       </div>
     </dialog>
+  );
+}
+
+type GrupoSite = { id: string; nome: string; cor: string; emoji: string; img: string | null; w: number; h: number };
+const POR_PAGINA_GRUPOS = 6;
+let gruposMemo: GrupoSite[] | null = null;
+
+/** "Faça parte de outros grupos da ACHOU!": os outros grupos, cada um levando pra landing dele. */
+function OutrosGrupos({ atual }: { atual: string }) {
+  const [lista, setLista] = useState<GrupoSite[] | null>(gruposMemo);
+  const [pagina, setPagina] = useState(0);
+  useEffect(() => {
+    if (gruposMemo) return;
+    fetch("/api/grupos")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((g: GrupoSite[]) => {
+        gruposMemo = Array.isArray(g) ? g : [];
+        setLista(gruposMemo);
+      })
+      .catch(() => setLista([]));
+  }, []);
+  const outros = (lista ?? []).filter((g) => g.nome.toLowerCase() !== atual.toLowerCase());
+  if (lista && !outros.length) return null;
+  const paginas = Math.max(1, Math.ceil(outros.length / POR_PAGINA_GRUPOS));
+  const p = Math.min(pagina, paginas - 1);
+  const daPagina = outros.slice(p * POR_PAGINA_GRUPOS, (p + 1) * POR_PAGINA_GRUPOS);
+  return (
+    <div className="gate__extra">
+      <h3>Faça parte de outros grupos da ACHOU!</h3>
+      <p>Quais outros grupos da ACHOU combinam com você?</p>
+      {!lista ? (
+        <p className="gate__carregando">Carregando os grupos…</p>
+      ) : (
+        <>
+          <div className="gate__grupos">
+            {daPagina.map((g) => (
+              <a key={g.id} href={`/grupos/${g.id}`} className="gate__grupo" style={{ "--cor": g.cor } as React.CSSProperties} onClick={() => rastrear("clique", { c: "telegram", o: `popup-outros:${g.id}` })}>
+                {g.img ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={g.img} alt="" width={36} height={36} loading="lazy" />
+                ) : (
+                  <i aria-hidden="true">{g.emoji}</i>
+                )}
+                <span>{g.nome.replace(/^ACHOU\s*/i, "")}</span>
+                <b aria-hidden="true">→</b>
+              </a>
+            ))}
+          </div>
+          {paginas > 1 && (
+            <div className="gate__pag">
+              <button type="button" onClick={() => setPagina(p - 1)} disabled={p === 0} aria-label="Grupos anteriores">
+                ‹
+              </button>
+              <span>
+                {p + 1} de {paginas}
+              </span>
+              <button type="button" onClick={() => setPagina(p + 1)} disabled={p >= paginas - 1} aria-label="Mais grupos">
+                ›
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }
