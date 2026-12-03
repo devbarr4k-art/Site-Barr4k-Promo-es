@@ -8183,3 +8183,6 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 
 /* respiro entre o título e a frase do hero */
 .rk-hero__tit + .rk-hero__sub, .rk-hero__sub { margin-top: clamp(18px, 2.4vw, 30px) !important; }
+
+/* sublinhado do ranking mais rápido */
+.rk-hero__tit .hl { animation-duration: .45s !important; animation-delay: .35s !important; }
