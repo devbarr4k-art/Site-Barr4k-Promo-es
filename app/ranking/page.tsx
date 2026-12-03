@@ -252,7 +252,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
                 <li>
                   Vale compra no Mercado Livre feita pelos links da ACHOU, de {dia(s.inicio)} a {dia(s.fim)}.
                 </li>
-                <li>Cada R$ 1 da compra vale 1 ponto (centavos não contam). O valor é o que aparece no Mercado Livre.</li>
+                <li>Cada R$ 1 da compra vale 1 ponto. Centavos não contam, menos o ,99, que arredonda pra cima (R$ 34,99 = 35 pontos). O valor é o que aparece no Mercado Livre.</li>
                 <li>Cada pedido vale uma vez só. Pedido cancelado, devolvido ou não efetivado sai do ranking.</li>
                 <li>Você é identificado pelo telefone: use sempre o mesmo pra somar tudo.</li>
                 <li>Empate: fica na frente quem chegou primeiro ao ranking.</li>

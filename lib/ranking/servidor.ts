@@ -52,8 +52,12 @@ export const pedidoLimpo = (s: string) => {
   return d.length >= 8 && d.length <= 24 ? d : null;
 };
 
-/** R$ 1 = 1 ponto (centavos não contam). */
-export const chancesDe = (valor: number) => Math.max(0, Math.floor(Number(valor) || 0));
+/** R$ 1 = 1 ponto. Centavos não contam, menos o ,99: R$ 34,99 vira 35 pontos. */
+export const chancesDe = (valor: number) => {
+  const centavos = Math.round((Number(valor) || 0) * 100);
+  if (centavos <= 0) return 0;
+  return Math.floor(centavos / 100) + (centavos % 100 >= 99 ? 1 : 0);
+};
 
 /** "Lucas Martins Souza" → "Lucas M." (o ranking público não mostra nome inteiro). */
 export function nomeCurto(nome: string) {
