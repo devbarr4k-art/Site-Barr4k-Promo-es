@@ -19,8 +19,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Marque que você concorda em receber as ofertas." }, { status: 400 });
   }
 
+  let k: string | null = null;
   try {
-    await salvarLead({
+    k = await salvarLead({
       nome,
       email,
       telefone,
@@ -43,5 +44,5 @@ export async function POST(req: Request) {
   });
 
   const url = canal === "whatsapp" ? process.env.WHATSAPP_URL || LINKS.whatsapp : process.env.TELEGRAM_URL || LINKS.telegram;
-  return NextResponse.json({ ok: true, url });
+  return NextResponse.json({ ok: true, url, k });
 }

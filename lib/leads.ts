@@ -37,21 +37,36 @@ export function limparTelefone(v: unknown) {
   return "55" + d;
 }
 
-export async function salvarLead(lead: Lead) {
+/** Salva e devolve a chave do cadastro (o navegador guarda pra saber se ele foi excluído). */
+export async function salvarLead(lead: Lead): Promise<string> {
   const chave = String(9999999999999 - Date.now()).padStart(13, "0");
   const dados = b64(JSON.stringify(lead));
-  const nome = `leads/${chave}_${randomBytes(4).toString("hex")}_${dados}.json`;
+  const k = `${chave}_${randomBytes(4).toString("hex")}`;
+  const nome = `leads/${k}_${dados}.json`;
   if (blobPronto()) {
     await put(nome, JSON.stringify(lead), {
       access: "private",
       contentType: "application/json",
       addRandomSuffix: false,
     });
-    return;
+    return k;
   }
   if (process.env.VERCEL) throw new Error("BLOB_READ_WRITE_TOKEN não configurado");
   await fs.mkdir(path.dirname(LOCAL), { recursive: true });
-  await fs.appendFile(LOCAL, JSON.stringify(lead) + "\n");
+  await fs.appendFile(LOCAL, JSON.stringify({ ...lead, k }) + "\n");
+  return k;
+}
+
+export const chaveValida = (k: unknown): k is string => typeof k === "string" && /^\d{13}_[0-9a-f]{8}$/.test(k);
+
+/** O cadastro com essa chave ainda existe? (o painel pode ter excluído) */
+export async function leadExiste(k: string) {
+  if (blobPronto()) {
+    const r = await list({ prefix: `leads/${k}_`, limit: 1 });
+    return r.blobs.length > 0;
+  }
+  const txt = await fs.readFile(LOCAL, "utf8").catch(() => "");
+  return txt.includes(`"k":"${k}"`);
 }
 
 function lerNome(pathname: string): Lead | null {

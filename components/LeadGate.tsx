@@ -6,31 +6,62 @@ import { rastrear, visitante } from "@/lib/rastrear";
 import { CATEGORIAS } from "@/lib/categorias";
 
 // Antes de liberar o grupo, a pessoa deixa nome, e-mail e telefone.
-// Quem já se cadastrou neste navegador vai direto (o link fica guardado no localStorage).
+// Quem já se cadastrou neste navegador vai direto (o link fica guardado no localStorage),
+// a não ser que o cadastro tenha sido excluído no painel.
 
 type Canal = "telegram" | "whatsapp";
 const EVENTO = "achou:entrar";
-const GUARDADO = "achou_lead_v2";
+// { telegram: { url, k }, whatsapp: { url, k } } — k é a chave do cadastro no servidor.
+// (v3: os acessos guardados antes disso não tinham a chave e pedem o cadastro mais uma vez)
+const GUARDADO = "achou_lead_v3";
+type Guardado = Partial<Record<Canal, { url: string; k?: string | null }>>;
 
-export function abrirCadastro(canal: Canal, origem: string) {
-  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { canal, origem } }));
-}
-
-function linkGuardado(canal: Canal): string | null {
+function lerGuardado(): Guardado {
   try {
     const o = JSON.parse(localStorage.getItem(GUARDADO) || "{}");
-    return typeof o[canal] === "string" ? o[canal] : null;
+    return o && typeof o === "object" ? o : {};
   } catch {
-    return null;
+    return {};
   }
 }
 
-function guardarLink(canal: Canal, url: string) {
+function linkGuardado(canal: Canal): string | null {
+  const u = lerGuardado()[canal]?.url;
+  return typeof u === "string" ? u : null;
+}
+
+function guardarLink(canal: Canal, url: string, k: string | null) {
   try {
-    const o = JSON.parse(localStorage.getItem(GUARDADO) || "{}");
-    o[canal] = url;
+    const o = lerGuardado();
+    o[canal] = { url, k };
     localStorage.setItem(GUARDADO, JSON.stringify(o));
   } catch {}
+}
+
+/** Se o cadastro foi excluído no painel, esquece o acesso: o formulário volta a aparecer. */
+async function conferirCadastro() {
+  const o = lerGuardado();
+  let mudou = false;
+  for (const c of Object.keys(o) as Canal[]) {
+    const k = o[c]?.k;
+    if (!k) continue;
+    const r = await fetch("/api/lead/existe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k }) })
+      .then((x) => x.json())
+      .catch(() => ({ existe: true }));
+    if (r.existe === false) {
+      delete o[c];
+      mudou = true;
+    }
+  }
+  if (mudou) {
+    try {
+      localStorage.setItem(GUARDADO, JSON.stringify(o));
+    } catch {}
+  }
+}
+
+export function abrirCadastro(canal: Canal, origem: string) {
+  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { canal, origem } }));
 }
 
 /** Quem já se cadastrou vai direto pro grupo; quem não, vê o cadastro */
@@ -97,6 +128,10 @@ export function LeadModal() {
   const primeiro = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    conferirCadastro();
+  }, []);
+
+  useEffect(() => {
     const abrir = (e: Event) => {
       const d = (e as CustomEvent).detail as { canal: Canal; origem: string };
       setCanal(d.canal);
@@ -134,7 +169,7 @@ export function LeadModal() {
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Não deu pra enviar. Tente de novo.");
-      guardarLink(canal, j.url);
+      guardarLink(canal, j.url, typeof j.k === "string" ? j.k : null);
       setUrl(j.url);
     } catch (err) {
       setErro((err as Error).message);
