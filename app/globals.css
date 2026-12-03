@@ -8027,12 +8027,12 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 }
 
 /* ═════════ RANKING: visual mais editorial (menos "cards") ═════════ */
-.rk-hero__tit .hl { -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .08em; }
+.rk-hero__tit .hl { white-space: nowrap; padding: 0 .08em; }
+.rk-hero__tit { font-size: clamp(2rem, 5.2vw, 4.6rem); }
 /* como funciona: números grandes com régua em cima, sem caixa */
 .rk-passos { gap: 0; }
 .rk-passos li { padding: 18px 24px 4px 0; border: 0; border-top: 2px solid var(--line-2); border-radius: 0; background: none; gap: 8px; }
 .rk-passos li + li { padding-left: 24px; border-left: 1px solid var(--line); }
-.rk-passos li:first-child { border-top-color: var(--lime); }
 .rk-passos li > b { display: block; width: auto; height: auto; margin: 0 0 4px; border-radius: 0; background: none; color: transparent; -webkit-text-stroke: 1.5px var(--lime); font: 900 clamp(2.6rem, 4.4vw, 3.8rem) / .9 var(--display); letter-spacing: -.02em; }
 .rk-passos .rk-passos__t { font-size: 18px; }
 /* ranking: placar em linhas, sem caixinhas arredondadas */
