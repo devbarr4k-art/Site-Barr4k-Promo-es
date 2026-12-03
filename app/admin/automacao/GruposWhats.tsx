@@ -84,8 +84,8 @@ export function GruposWhats({ ligado, jaLigados }: { ligado: boolean; jaLigados:
             O número conectado aqui precisa ser <b>administrador de cada canal</b>.
           </li>
           <li>
-            O robô não enxerga os canais sozinho. Pra ele descobrir cada um: abra o canal no WhatsApp, segure uma postagem qualquer, toque em{" "}
-            <b>Encaminhar</b> e mande <b>pro número conectado aqui</b>. Faça isso uma vez em cada canal (dá pra encaminhar de qualquer celular).
+            Em cada canal, o dono manda um <b>convite de administrador pro número do robô</b> e alguém aceita no WhatsApp do robô. O convite
+            traz o canal junto (outra opção: encaminhar pro robô uma postagem <b>com foto</b> do canal; só texto não serve).
           </li>
           <li>
             Clique em <b>Buscar meus grupos e canais</b>: o painel já liga sozinho cada canal no grupo certo.
@@ -120,7 +120,7 @@ export function GruposWhats({ ligado, jaLigados }: { ligado: boolean; jaLigados:
             <p className="auto__ajuda">
               Achei <b>{nCanais}</b> {nCanais === 1 ? "canal" : "canais"} e <b>{grupos.length - nCanais}</b> grupos
               {versao ? ` · Evolution ${versao}` : ""}.
-              {nCanais === 0 && " Nenhum canal ainda: encaminhe uma postagem de cada canal pro número conectado e busque de novo."}
+              {nCanais === 0 && " Nenhum canal ainda: mande o convite de administrador de cada canal pro número conectado e busque de novo."}
             </p>
           )}
 
