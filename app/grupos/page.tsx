@@ -52,7 +52,7 @@ export default async function Grupos() {
     <>
       <div className="grain" aria-hidden="true" />
       <SmoothScroll />
-      <GrupoTopo />
+      <GrupoTopo links={[{ href: "#grupo-tudo", nome: "Grupo principal" }, { href: "#hub-todos", nome: "Todos os grupos" }]} />
 
       <main className="hub">
         {/* HERO: texto + mosaico 3D dos grupos */}
@@ -130,7 +130,7 @@ export default async function Grupos() {
             </div>
             <div className="mais">
               {/* grupo principal do WhatsApp: recebe as ofertas de todos os grupos */}
-              <div className="feat feat--grupo feat--tudo">
+              <div className="feat feat--grupo feat--tudo" id="grupo-tudo">
                 <span className="feat__emoji--logo" aria-hidden="true"><Bolt size={64} /></span>
                 <span className="feat__selo">Grupo principal da ACHOU</span>
                 <span className="feat__marca">ACHOU</span>

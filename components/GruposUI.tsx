@@ -27,23 +27,43 @@ export function BtnTxt({
 }
 
 /** Cabeçalho das páginas de grupo. Sem grupo geral: na landing o botão leva pro grupo do nicho. */
-export function GrupoTopo({ nicho }: { nicho?: Nicho }) {
+export function GrupoTopo({ nicho, links }: { nicho?: Nicho; links?: { href: string; nome: string }[] }) {
   return (
     <header className="nav nav--sub">
       <Link className="nav__brand" href="/" aria-label="ACHOU, voltar para a home">
         <Logo size={26} />
       </Link>
-      <nav className="nav__links" aria-label="Seções">
-        <Link href="/">Início</Link>
-        <Link href="/grupos">Todos os grupos</Link>
-        <Link href="/#como-funciona">Como funciona</Link>
-        <Link href="/promocoes" className="is-promo">
-          Promoções
-        </Link>
-      </nav>
-      <Link className="nav__promo" href="/promocoes" aria-label="Promoções">
-        🔥 <span>Promoções</span>
-      </Link>
+      {links ? (
+        // páginas de grupo: só coisas do grupo + voltar pro início
+        <nav className="nav__links" aria-label="Seções">
+          <Link href="/">Início</Link>
+          {links.map((l) =>
+            l.href.startsWith("#") ? (
+              <a key={l.href} href={l.href}>
+                {l.nome}
+              </a>
+            ) : (
+              <Link key={l.href} href={l.href}>
+                {l.nome}
+              </Link>
+            ),
+          )}
+        </nav>
+      ) : (
+        <>
+          <nav className="nav__links" aria-label="Seções">
+            <Link href="/">Início</Link>
+            <Link href="/grupos">Todos os grupos</Link>
+            <Link href="/#como-funciona">Como funciona</Link>
+            <Link href="/promocoes" className="is-promo">
+              Promoções
+            </Link>
+          </nav>
+          <Link className="nav__promo" href="/promocoes" aria-label="Promoções">
+            🔥 <span>Promoções</span>
+          </Link>
+        </>
+      )}
       {nicho ? (
         <BotaoEntrarNicho nicho={nicho} variante="sm" />
       ) : (

@@ -7667,3 +7667,5 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .nav__promo { display: none !important; }
   .nav:has(.nav__promo) .nav__brand { zoom: 1; }
 }
+/* âncoras da navbar dos grupos não ficam escondidas atrás da barra fixa */
+#grupo-tudo, #hub-todos, #land-cmp, #land-oque, #land-como, #land-faq { scroll-margin-top: 110px; }

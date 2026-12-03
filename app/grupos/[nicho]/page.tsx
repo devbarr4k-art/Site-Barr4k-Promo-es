@@ -69,7 +69,16 @@ export default async function Landing({ params }: Props) {
     <div className="land" style={{ "--cor": n.cor } as React.CSSProperties}>
       <div className="grain" aria-hidden="true" />
       <SmoothScroll />
-      <GrupoTopo nicho={n} />
+      <GrupoTopo
+        nicho={n}
+        links={[
+          { href: "#land-cmp", nome: "Comparação" },
+          { href: "#land-oque", nome: "O que cai no grupo" },
+          { href: "#land-como", nome: "Como funciona" },
+          { href: "#land-faq", nome: "Dúvidas" },
+          { href: "/grupos", nome: "Outros grupos" },
+        ]}
+      />
 
       <main>
         {/* HERO */}
@@ -249,7 +258,7 @@ export default async function Landing({ params }: Props) {
         </section>
 
         {/* COMO FUNCIONA (no formato dos números da home) */}
-        <section className="stats landstats" aria-label="Como funciona">
+        <section className="stats landstats" aria-label="Como funciona" id="land-como">
           <div className="stat">
             <p className="stat__num">01</p>
             <h3>O robô acha</h3>
