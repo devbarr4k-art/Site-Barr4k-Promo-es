@@ -9,7 +9,7 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   if (!(await isLoggedIn())) return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   if (!whatsLigado()) return NextResponse.json({ erro: "WhatsApp não configurado na Vercel (Evolution)." }, { status: 400 });
-  const { chat, foto } = await req.json().catch(() => ({}));
+  const { chat, foto, encaminhar } = await req.json().catch(() => ({}));
   if (typeof chat !== "string" || !/@(g\.us|newsletter)$/.test(chat)) return NextResponse.json({ erro: "chat inválido" }, { status: 400 });
-  return NextResponse.json(await testarWhats(chat, typeof foto === "string" ? foto : null), { headers: { "cache-control": "no-store" } });
+  return NextResponse.json(await testarWhats(chat, typeof foto === "string" ? foto : null, encaminhar && /@newsletter$/.test(encaminhar.jid) ? { jid: String(encaminhar.jid), name: String(encaminhar.name ?? "") } : undefined), { headers: { "cache-control": "no-store" } });
 }

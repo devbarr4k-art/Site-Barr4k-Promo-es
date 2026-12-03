@@ -167,7 +167,8 @@ function traduzir(m: string) {
 }
 
 /** Teste do painel: devolve a resposta crua da Evolution (texto e, se der, foto). */
-export async function testarWhats(chat: string, fotoUrl: string | null) {
+export async function testarWhats(chat: string, fotoUrl: string | null, encaminhar?: Encaminhar) {
+  const extra = encaminhar ? { forwardedNewsletter: encaminhar } : {};
   const crua = async (caminho: string, corpo: unknown) => {
     try {
       const r = await fetch(`${base}/${caminho}/${instancia}`, {
@@ -181,7 +182,7 @@ export async function testarWhats(chat: string, fotoUrl: string | null) {
       return { status: 0, corpo: (e as Error).message };
     }
   };
-  const texto = await crua("message/sendText", { number: chat, text: "Teste da ACHOU (pode apagar)" });
-  const foto = fotoUrl ? await crua("message/sendMedia", { number: chat, mediatype: "image", mimetype: "image/jpeg", fileName: "teste.jpg", caption: "Teste com foto (pode apagar)", media: fotoUrl }) : null;
+  const texto = await crua("message/sendText", { number: chat, text: "Teste da ACHOU (pode apagar)", ...extra });
+  const foto = fotoUrl ? await crua("message/sendMedia", { number: chat, mediatype: "image", mimetype: "image/jpeg", fileName: "teste.jpg", caption: "Teste com foto (pode apagar)", media: fotoUrl, ...extra }) : null;
   return { texto, foto };
 }
