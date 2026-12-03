@@ -35,7 +35,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
   const pagina = Math.min(paginas, Math.max(1, Number(sp.p) || 1));
   const pedaco = linhas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   const aberto = s?.status === "aberto";
-  const premios = s ? [s.premio, s.premio2, s.premio3] : [];
+  const premios = s ? [s.premio, s.premio2, s.premio3] : ["", "", ""];
 
   return (
     <>
@@ -48,7 +48,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
           { href: "#participar", nome: "Participar" },
           { href: "#meus-pontos", nome: "Meus pontos" },
         ]}
-        cta={aberto ? { href: "#participar", nome: "Participar" } : undefined}
+        cta={aberto ? { href: "#participar", nome: "Quero participar" } : undefined}
       />
 
       <main className="rk">
@@ -56,7 +56,6 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
         <section className="rk-hero">
           <div className="rk-in rk-hero__in">
             <div className="rk-hero__txt">
-              <span className="rk-tag">🏆 Ranking ACHOU</span>
               <h1 className="mega rk-hero__tit">
                 Quem compra mais,
                 <br />
@@ -68,17 +67,21 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               </p>
               {s && (
                 <p className="rk-hero__periodo">
-                  {aberto ? "Valem compras de " : "Valeram compras de "}
+                  📅 {aberto ? "Valem compras de " : "Valeram compras de "}
                   <b>
                     {dia(s.inicio)} a {dia(s.fim)}
                   </b>
                 </p>
               )}
               <div className="rk-hero__ctas">
-                {aberto && (
-                  <a className="rk-btn" href="#participar">
-                    Mandar meu pedido →
+                {aberto ? (
+                  <a className="rk-btn rk-btn--chama" href="#participar">
+                    Quero participar
                   </a>
+                ) : (
+                  <Link className="rk-btn rk-btn--chama" href="/grupos">
+                    Entrar nos grupos
+                  </Link>
                 )}
                 <a className="rk-btn rk-btn--ghost" href="#ranking">
                   Ver o ranking
@@ -88,38 +91,44 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
 
             {/* PRÊMIOS DO TOP 3 */}
             <div className="rk-premios" id="premios">
-              {s ? (
-                <>
-                  {s.imagem && (
-                    <div className="rk-premios__foto">
-                      <Image src={s.imagem} alt={s.premio} width={900} height={900} sizes="(max-width: 900px) 90vw, 460px" />
-                    </div>
-                  )}
-                  <p className="rk-premios__tit">{s.titulo}</p>
-                  <ol className="rk-podio">
-                    {[0, 1, 2].map((i) => {
-                      const quem = linhas[i];
-                      return (
-                        <li key={i} className={`rk-podio__item rk-podio__item--${i + 1}`}>
-                          <span className="rk-podio__med" aria-hidden="true">
-                            {["🥇", "🥈", "🥉"][i]}
-                          </span>
-                          <span className="rk-podio__pos">{i + 1}º lugar</span>
-                          <span className="rk-podio__premio">{premios[i] || "Prêmio surpresa"}</span>
-                          <span className="rk-podio__quem">{quem ? `${nomeCurto(quem.pessoa.nome)} · ${num(quem.chances)} pts` : "Vaga aberta"}</span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  <span className={`rk-status rk-status--${s.status}`}>{aberto ? "Ranking aberto" : "Ranking encerrado"}</span>
-                </>
-              ) : (
-                <div className="rk-premios__breve">
-                  <span aria-hidden="true">🎁</span>
-                  <p className="rk-premios__tit">Ranking chegando</p>
-                  <p>Fica de olho nos grupos e na live: o próximo ranking aparece aqui.</p>
+              <div className="rk-trofeu" aria-hidden="true">
+                <Image src="/ranking-trofeu.webp" alt="" width={531} height={575} priority sizes="220px" />
+              </div>
+              {s?.imagem && (
+                <div className="rk-premios__foto">
+                  <Image src={s.imagem} alt={s.premio || "Prêmios"} width={900} height={900} sizes="(max-width: 900px) 90vw, 460px" />
                 </div>
               )}
+              <div className="rk-premios__topo">
+                <Image className="rk-premios__ico" src="/ranking-presente.webp" alt="" width={611} height={613} sizes="56px" />
+                <div>
+                  <span className="rk-premios__sup">Prêmios do top 3</span>
+                  <p className="rk-premios__tit">{s ? s.titulo : "Ranking chegando"}</p>
+                </div>
+              </div>
+              <ol className="rk-podio">
+                {[0, 1, 2].map((i) => {
+                  const quem = s ? linhas[i] : undefined;
+                  return (
+                    <li key={i} className={`rk-podio__item rk-podio__item--${i + 1} ${quem ? "" : "rk-podio__item--vago"}`}>
+                      <span className="rk-podio__med" aria-hidden="true">
+                        {["🥇", "🥈", "🥉"][i]}
+                      </span>
+                      <span className="rk-podio__pos">{i + 1}º lugar</span>
+                      <span className="rk-podio__premio">{premios[i] || "Prêmio surpresa"}</span>
+                      <span className="rk-podio__quem">{quem ? `${nomeCurto(quem.pessoa.nome)} · ${num(quem.chances)} pts` : "Vaga aberta: pode ser você"}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="rk-premios__rodape">
+                {s ? (
+                  <span className={`rk-status rk-status--${s.status}`}>{aberto ? "● Ranking aberto" : "Ranking encerrado"}</span>
+                ) : (
+                  <span className="rk-status">Fica de olho nos grupos e na live</span>
+                )}
+                {aberto && <a href="#participar">Mandar meu pedido →</a>}
+              </div>
             </div>
           </div>
         </section>
@@ -188,7 +197,29 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
                 {paginas > 1 && <Paginacao pagina={pagina} paginas={paginas} total={linhas.length} link={(p) => `/ranking?p=${p}#ranking`} />}
               </>
             ) : (
-              <p className="rk-vazio">{s ? "O ranking aparece aqui assim que os primeiros pedidos forem aprovados." : "Sem ranking no momento."}</p>
+              <>
+                <ol className="rk-lista rk-lista--fantasma" aria-hidden="true">
+                  {["🥇", "🥈", "🥉"].map((m) => (
+                    <li key={m} className="rk-linha">
+                      <span className="rk-linha__pos">{m}</span>
+                      <span className="rk-linha__nome">Seu nome aqui</span>
+                      <span className="rk-linha__ped">— pedidos</span>
+                      <span className="rk-linha__ch">
+                        <b>0</b> pts
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="rk-lista__chamada">
+                  {aberto ? (
+                    <>
+                      Ninguém pontuou ainda. <a href="#participar">Mande seu pedido e saia na frente →</a>
+                    </>
+                  ) : (
+                    "O próximo ranking aparece aqui. Fica de olho nos grupos e na live!"
+                  )}
+                </p>
+              </>
             )}
           </div>
         </section>

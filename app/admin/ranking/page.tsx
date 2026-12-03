@@ -75,7 +75,7 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
   ]);
   const rankings = (rks ?? []) as Sorteio[];
   const atual = rankings.find((x) => x.id === sp.r) ?? rankings.find((x) => x.status === "aberto") ?? rankings[0] ?? null;
-  const aba = sp.aba === "pessoas" || sp.aba === "rankings" ? sp.aba : atual ? "envios" : "rankings";
+  const aba = sp.aba === "pessoas" || sp.aba === "rankings" ? sp.aba : "envios";
   const base = { aba, r: atual?.id ?? "", s: sp.s ?? "", q: sp.q ?? "", p: sp.p ?? "" };
   const link = (mud: Partial<typeof base>) => {
     const q = new URLSearchParams(Object.entries({ ...base, ...mud }).filter(([, v]) => v) as [string, string][]);
@@ -136,16 +136,12 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
       </section>
 
       <nav className="rka-abas" aria-label="Seções">
-        {atual && (
-          <>
-            <Link href={link({ aba: "envios", p: "" })} aria-current={aba === "envios" ? "page" : undefined}>
-              Pedidos enviados
-            </Link>
-            <Link href={link({ aba: "pessoas", p: "", s: "" })} aria-current={aba === "pessoas" ? "page" : undefined}>
-              Ranking e pessoas
-            </Link>
-          </>
-        )}
+        <Link href={link({ aba: "envios", p: "" })} aria-current={aba === "envios" ? "page" : undefined}>
+          Participantes
+        </Link>
+        <Link href={link({ aba: "pessoas", p: "", s: "" })} aria-current={aba === "pessoas" ? "page" : undefined}>
+          Ranking
+        </Link>
         <Link href={link({ aba: "rankings", p: "", s: "", q: "" })} aria-current={aba === "rankings" ? "page" : undefined}>
           Rankings e prêmios
         </Link>
@@ -153,6 +149,11 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
 
       {aba === "envios" && atual && <AbaEnvios r={atual} sp={sp} link={link} volta={volta} />}
       {aba === "pessoas" && atual && <AbaPessoas r={atual} sp={sp} link={link} volta={volta} />}
+      {aba !== "rankings" && !atual && (
+        <p className="rka-vazio">
+          Nenhum ranking criado ainda. <Link href={link({ aba: "rankings" })}>Crie o primeiro em “Rankings e prêmios”</Link> pra liberar o formulário na página.
+        </p>
+      )}
       {aba === "rankings" && <AbaRankings rankings={rankings} editar={sp.editar} volta={volta} link={link} />}
     </main>
   );
@@ -316,10 +317,33 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
                     </form>
                   )}
                   <details className="rka-mais">
-                    <summary>Editar</summary>
+                    <summary>Editar dados</summary>
+                    {p && (
+                      <form action={editarPessoa} className="rka-mini rka-mini--col">
+                        <input type="hidden" name="id" value={p.id} />
+                        <input type="hidden" name="volta" value={volta} />
+                        <p className="rka-mini__tit">Participante</p>
+                        <label>
+                          Nome
+                          <input name="nome" defaultValue={p.nome} className="auto__campo" required minLength={2} />
+                        </label>
+                        <label>
+                          Telefone
+                          <input name="telefone" defaultValue={p.telefone} className="auto__campo" inputMode="tel" required />
+                        </label>
+                        <label>
+                          E-mail
+                          <input name="email" type="email" defaultValue={p.email ?? ""} className="auto__campo" />
+                        </label>
+                        <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Salvando…">
+                          Salvar participante
+                        </BotaoEnviar>
+                      </form>
+                    )}
                     <form action={editarEnvio} className="rka-mini rka-mini--col">
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="volta" value={volta} />
+                      <p className="rka-mini__tit">Pedido</p>
                       <label>
                         ID do pedido
                         <input name="pedido" defaultValue={e.pedido} className="auto__campo" inputMode="numeric" />
@@ -329,7 +353,7 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
                         <input name="valor" defaultValue={e.valor ?? ""} className="auto__campo" inputMode="decimal" />
                       </label>
                       <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Salvando…">
-                        Salvar
+                        Salvar pedido
                       </BotaoEnviar>
                     </form>
                     {e.status !== "pendente" && (
@@ -350,7 +374,7 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
                     </form>
                     {p && (
                       <Link className="rka-link" href={`${link({ aba: "pessoas", q: p.telefone, p: "" })}`}>
-                        Editar dados de {nomeCurto(p.nome)} →
+                        Juntar com outro cadastro →
                       </Link>
                     )}
                   </details>
@@ -524,7 +548,7 @@ function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; e
         <div className="rka-form__3">
           <label>
             🥇 Prêmio do 1º
-            <input name="premio" defaultValue={ed?.premio ?? ""} className="auto__campo" placeholder="Ex.: PS5" required />
+            <input name="premio" defaultValue={ed?.premio ?? ""} className="auto__campo" placeholder="Ex.: PS5 (vazio = Prêmio surpresa)" />
           </label>
           <label>
             🥈 Prêmio do 2º

@@ -45,7 +45,6 @@ export async function salvarRanking(f: FormData) {
     status: ["aberto", "encerrado"].includes(txt(f, "status")) ? txt(f, "status") : "aberto",
   };
   if (!dados.titulo) voltar(f, "Coloque o nome do ranking.", true);
-  if (!dados.premio) voltar(f, "Coloque o prêmio do 1º lugar.", true);
   if (!dados.inicio || !dados.fim) voltar(f, "Confira as datas de início e fim.", true);
   if (new Date(dados.fim as string) <= new Date(dados.inicio as string)) voltar(f, "O fim tem que ser depois do início.", true);
 
