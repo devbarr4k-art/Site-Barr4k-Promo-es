@@ -7662,3 +7662,8 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .hubposts .tgpost__head img { width: 2.6em; height: 2.6em; flex: none; }
 }
 .feat__emoji--logo { display: block; width: 64px; height: 64px; filter: drop-shadow(0 6px 18px rgb(198 255 0 / .35)); }
+/* celular: sem o botão do fogo (Promoções) na barra do topo */
+@media (max-width: 560px) {
+  .nav__promo { display: none !important; }
+  .nav:has(.nav__promo) .nav__brand { zoom: 1; }
+}
