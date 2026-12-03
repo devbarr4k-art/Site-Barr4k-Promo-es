@@ -38,7 +38,13 @@ export function GrupoTopo({ nicho }: { nicho?: Nicho }) {
         <Link href="/grupos">Todos os grupos</Link>
         <Link href="/#como-funciona">Como funciona</Link>
         <Link href="/#duvidas">Dúvidas</Link>
+        <Link href="/promocoes" className="is-promo">
+          Promoções
+        </Link>
       </nav>
+      <Link className="nav__promo" href="/promocoes" aria-label="Promoções">
+        🔥 <span>Promoções</span>
+      </Link>
       {nicho ? (
         <BotaoEntrarNicho nicho={nicho} variante="sm" />
       ) : (

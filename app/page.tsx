@@ -344,7 +344,9 @@ export default async function Home() {
           <a href="#como-funciona">Como funciona</a>
           <a href="#grupos">Grupos</a>
           <a href="#duvidas">Dúvidas</a>
+          <a href="/promocoes" className="is-promo">Promoções</a>
         </nav>
+        <a className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></a>
         <Btn origem="navbar" icon={<TelegramIcon size={14} />} size="sm">
           Entrar
         </Btn>
