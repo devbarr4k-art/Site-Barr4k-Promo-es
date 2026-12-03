@@ -108,6 +108,7 @@ export async function salvarLanding(id: string, e: LandingEdit): Promise<Resp> {
           cidade: texto(d.cidade, 40) || undefined,
           produto,
           texto: fala,
+          avatar: imagem(d.avatar, undefined) || (typeof d.avatar === "string" && d.avatar.startsWith("/depoimentos/") ? d.avatar : undefined),
           foto: imagem(d.foto, undefined) || (typeof d.foto === "string" && d.foto.startsWith("/depoimentos/") ? d.foto : undefined),
           foco: /^\d{1,3}% \d{1,3}%$/.test(foco) ? foco : undefined,
           economia: preco(d.economia) || undefined,

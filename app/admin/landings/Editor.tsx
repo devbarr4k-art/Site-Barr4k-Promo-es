@@ -56,6 +56,7 @@ function formDe(n: Nicho, e?: LandingEdit): Form {
       cidade: x.cidade ?? "",
       produto: x.produto,
       texto: x.texto,
+      avatar: x.avatar ?? "",
       foto: x.foto ?? "",
       foco: x.foco ?? "",
       economia: x.economia ?? 0,
@@ -76,6 +77,56 @@ async function reduzir(f: File): Promise<{ blob: Blob; w: number; h: number }> {
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.88));
   if (!blob) throw new Error("Não deu pra ler essa imagem.");
   return { blob, w, h };
+}
+
+/** Avatar redondo da avaliação: troca (sobe pro Storage) ou tira (volta pras iniciais). */
+function Avatar({ nicho, src, nome, onFoto, onErro }: { nicho: string; src: string; nome: string; onFoto: (url: string) => void; onErro: (m: string) => void }) {
+  const [subindo, setSubindo] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const iniciais = (nome || "?").split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("");
+  const subir = async (f?: File | null) => {
+    if (!f) return;
+    setSubindo(true);
+    try {
+      const r0 = await reduzir(f);
+      const fd = new FormData();
+      fd.set("nicho", nicho);
+      fd.set("foto", new File([r0.blob], "avatar.webp", { type: "image/webp" }));
+      const r = await enviarFoto(fd);
+      if (!r.ok) throw new Error(r.erro);
+      onFoto(r.url);
+    } catch (e) {
+      onErro(e instanceof Error ? e.message : "Não deu pra enviar o avatar.");
+    } finally {
+      setSubindo(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+  return (
+    <div
+      className="lped__avatar"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        subir(e.dataTransfer.files?.[0]);
+      }}
+    >
+      <span className="lped__avatar-img">{src ? <Image src={src} alt="" width={104} height={104} sizes="52px" /> : <i>{iniciais}</i>}</span>
+      <span className="lped__avatar-txt">
+        <b>Avatar</b>
+        <small>{src ? "Foto redonda ao lado do nome" : "Sem foto: mostra as iniciais"}</small>
+      </span>
+      <button type="button" onClick={() => input.current?.click()} disabled={subindo}>
+        {subindo ? "Enviando…" : src ? "Trocar" : "Pôr foto"}
+      </button>
+      {src && (
+        <button type="button" className="is-fora" onClick={() => onFoto("")} disabled={subindo}>
+          Tirar
+        </button>
+      )}
+      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => subir(e.target.files?.[0])} />
+    </div>
+  );
 }
 
 const quando = (iso?: string) =>
@@ -242,7 +293,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const mudarDestaque = (campos: Partial<DestaqueEdit>) => setForm((f) => ({ ...f, destaque: { ...f.destaque, ...campos } }));
   const mudarProva = (i: number, campos: Partial<ProvaEdit>) => setForm((f) => ({ ...f, provas: f.provas.map((p, k) => (k === i ? { ...p, ...campos } : p)) }));
   const novaProva = () => {
-    setForm((f) => ({ ...f, provas: [...f.provas, { nome: "", cidade: "", produto: "", texto: "", foto: "", foco: "", economia: 0 }] }));
+    setForm((f) => ({ ...f, provas: [...f.provas, { nome: "", cidade: "", produto: "", texto: "", avatar: "", foto: "", foco: "", economia: 0 }] }));
     setProva(form.provas.length);
     setPagProvas(Math.floor(form.provas.length / POR_PAGINA_PROVAS));
   };
@@ -581,6 +632,17 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
                 }}
                 onErro={erro}
               />
+              <Avatar
+                key={`av-${prova}`}
+                nicho={id}
+                src={form.provas[prova].avatar ?? ""}
+                nome={form.provas[prova].nome}
+                onFoto={(avatar) => {
+                  const alvo = prova;
+                  mudarProva(alvo, { avatar });
+                }}
+                onErro={erro}
+              />
               <div className="lped__grade">
                 <Campo rotulo="Nome" valor={form.provas[prova].nome} max={40} onChange={(v) => mudarProva(prova, { nome: v })} />
                 <Campo rotulo="Cidade" valor={form.provas[prova].cidade ?? ""} max={40} onChange={(v) => mudarProva(prova, { cidade: v })} />
@@ -684,7 +746,7 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
           {secao === "provas" &&
             (form.provas[prova] ? (
               <div className="lped__pv-prova">
-                <CardDepoimento d={{ ...form.provas[prova], nome: form.provas[prova].nome || "Nome", produto: form.provas[prova].produto || "Produto", texto: form.provas[prova].texto || "O que a pessoa disse…", foto: form.provas[prova].foto || undefined, foco: form.provas[prova].foco || undefined, economia: form.provas[prova].economia || undefined }} />
+                <CardDepoimento d={{ ...form.provas[prova], nome: form.provas[prova].nome || "Nome", produto: form.provas[prova].produto || "Produto", texto: form.provas[prova].texto || "O que a pessoa disse…", avatar: form.provas[prova].avatar || undefined, foto: form.provas[prova].foto || undefined, foco: form.provas[prova].foco || undefined, economia: form.provas[prova].economia || undefined }} />
               </div>
             ) : (
               <p className="lped__dica">Nenhuma avaliação. Clique em “+ Nova avaliação”.</p>

@@ -17,7 +17,7 @@ export type CatEdit = { nome: string; ex: string; img: string; w: number; h: num
 export type DestaqueEdit = { nome: string; img: string; w: number; h: number; de: number; por: number };
 
 // avaliação de membro ("Quem entrou, comprou.")
-export type ProvaEdit = Pick<Depoimento, "nome" | "cidade" | "produto" | "texto" | "foto" | "foco" | "economia">;
+export type ProvaEdit = Pick<Depoimento, "nome" | "cidade" | "produto" | "texto" | "avatar" | "foto" | "foco" | "economia">;
 
 export type LandingEdit = {
   frase?: string;
