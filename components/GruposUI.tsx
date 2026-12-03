@@ -27,7 +27,15 @@ export function BtnTxt({
 }
 
 /** Cabeçalho das páginas de grupo. Sem grupo geral: na landing o botão leva pro grupo do nicho. */
-export function GrupoTopo({ nicho, links }: { nicho?: Nicho; links?: { href: string; nome: string }[] }) {
+export function GrupoTopo({
+  nicho,
+  links,
+  cta,
+}: {
+  nicho?: Nicho;
+  links?: { href: string; nome: string }[];
+  cta?: { href: string; nome: string };
+}) {
   return (
     <header className="nav nav--sub">
       <Link className="nav__brand" href="/" aria-label="ACHOU, voltar para a home">
@@ -67,8 +75,8 @@ export function GrupoTopo({ nicho, links }: { nicho?: Nicho; links?: { href: str
       {nicho ? (
         <BotaoEntrarNicho nicho={nicho} variante="sm" />
       ) : (
-        <BtnTxt href="/grupos#hub-todos" size="sm">
-          Escolher grupo
+        <BtnTxt href={cta?.href ?? "/grupos#hub-todos"} size="sm">
+          {cta?.nome ?? "Escolher grupo"}
         </BtnTxt>
       )}
     </header>
@@ -91,6 +99,7 @@ export function GrupoRodape() {
         </div>
         <nav className="foot__links" aria-label="Rodapé">
           <Link href="/grupos">Todos os grupos</Link>
+          <Link href="/ranking">Ranking de compradores</Link>
           <Link href="/termos">Termos de uso</Link>
           <Link href="/privacidade">Privacidade</Link>
           <a href={LINKS.telegram} target="_blank" rel="noopener">

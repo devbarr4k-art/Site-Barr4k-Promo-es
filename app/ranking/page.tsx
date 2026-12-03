@@ -1,0 +1,238 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { after } from "next/server";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { GrupoTopo, GrupoRodape } from "@/components/GruposUI";
+import { Paginacao } from "@/app/admin/Paginacao";
+import { dbPronto } from "@/lib/automacao/db";
+import { nomeCurto, ranking, sincronizarVendas, sorteioAtual, type Sorteio } from "@/lib/ranking/servidor";
+import { FormRanking } from "@/components/ranking/FormRanking";
+import { MinhasChances } from "@/components/ranking/MinhasChances";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Ranking de compradores · ACHOU",
+  description: "Comprou pelos links da ACHOU? Mande o ID do pedido: cada R$ 1 vale 1 ponto. Top 1, 2 e 3 do ranking levam prêmio.",
+};
+
+const POR_PAGINA = 10;
+const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
+const num = (n: number) => n.toLocaleString("pt-BR");
+
+export default async function Ranking({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  const sp = await searchParams;
+  let s: Sorteio | null = null;
+  let linhas: Awaited<ReturnType<typeof ranking>> = [];
+  if (dbPronto()) {
+    s = await sorteioAtual().catch(() => null);
+    if (s) linhas = await ranking(s.id).catch(() => []);
+    // depois de responder, confere os pedidos pendentes com o ML (no máximo a cada 10 min)
+    after(() => sincronizarVendas(600).catch(() => null));
+  }
+  const total = linhas.reduce((t, l) => t + l.chances, 0);
+  const paginas = Math.max(1, Math.ceil(linhas.length / POR_PAGINA));
+  const pagina = Math.min(paginas, Math.max(1, Number(sp.p) || 1));
+  const pedaco = linhas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  const aberto = s?.status === "aberto";
+  const premios = s ? [s.premio, s.premio2, s.premio3] : [];
+
+  return (
+    <>
+      <div className="grain" aria-hidden="true" />
+      <SmoothScroll />
+      <GrupoTopo
+        links={[
+          { href: "#premios", nome: "Prêmios" },
+          { href: "#ranking", nome: "Ranking" },
+          { href: "#participar", nome: "Participar" },
+          { href: "#meus-pontos", nome: "Meus pontos" },
+        ]}
+        cta={aberto ? { href: "#participar", nome: "Participar" } : undefined}
+      />
+
+      <main className="rk">
+        {/* TOPO */}
+        <section className="rk-hero">
+          <div className="rk-in rk-hero__in">
+            <div className="rk-hero__txt">
+              <span className="rk-tag">🏆 Ranking ACHOU</span>
+              <h1 className="mega rk-hero__tit">
+                Quem compra mais,
+                <br />
+                <span className="lime">leva prêmio.</span>
+              </h1>
+              <p className="rk-hero__sub">
+                Comprou no Mercado Livre pelos links da ACHOU? Mande o ID do pedido: <b>cada R$ 1 vira 1 ponto</b>. Quem fechar no <b>top 3</b> do ranking leva
+                prêmio.
+              </p>
+              {s && (
+                <p className="rk-hero__periodo">
+                  {aberto ? "Valem compras de " : "Valeram compras de "}
+                  <b>
+                    {dia(s.inicio)} a {dia(s.fim)}
+                  </b>
+                </p>
+              )}
+              <div className="rk-hero__ctas">
+                {aberto && (
+                  <a className="rk-btn" href="#participar">
+                    Mandar meu pedido →
+                  </a>
+                )}
+                <a className="rk-btn rk-btn--ghost" href="#ranking">
+                  Ver o ranking
+                </a>
+              </div>
+            </div>
+
+            {/* PRÊMIOS DO TOP 3 */}
+            <div className="rk-premios" id="premios">
+              {s ? (
+                <>
+                  {s.imagem && (
+                    <div className="rk-premios__foto">
+                      <Image src={s.imagem} alt={s.premio} width={900} height={900} sizes="(max-width: 900px) 90vw, 460px" />
+                    </div>
+                  )}
+                  <p className="rk-premios__tit">{s.titulo}</p>
+                  <ol className="rk-podio">
+                    {[0, 1, 2].map((i) => {
+                      const quem = linhas[i];
+                      return (
+                        <li key={i} className={`rk-podio__item rk-podio__item--${i + 1}`}>
+                          <span className="rk-podio__med" aria-hidden="true">
+                            {["🥇", "🥈", "🥉"][i]}
+                          </span>
+                          <span className="rk-podio__pos">{i + 1}º lugar</span>
+                          <span className="rk-podio__premio">{premios[i] || "Prêmio surpresa"}</span>
+                          <span className="rk-podio__quem">{quem ? `${nomeCurto(quem.pessoa.nome)} · ${num(quem.chances)} pts` : "Vaga aberta"}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  <span className={`rk-status rk-status--${s.status}`}>{aberto ? "Ranking aberto" : "Ranking encerrado"}</span>
+                </>
+              ) : (
+                <div className="rk-premios__breve">
+                  <span aria-hidden="true">🎁</span>
+                  <p className="rk-premios__tit">Ranking chegando</p>
+                  <p>Fica de olho nos grupos e na live: o próximo ranking aparece aqui.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* COMO FUNCIONA */}
+        <section className="rk-sec" aria-labelledby="rk-como">
+          <div className="rk-in">
+            <h2 id="rk-como" className="rk-h2">
+              Como funciona
+            </h2>
+            <ol className="rk-passos">
+              <li>
+                <b>1</b>
+                <p className="rk-passos__t">Compre pelos links da ACHOU</p>
+                <p>
+                  Qualquer produto do Mercado Livre que a ACHOU postar nos <Link href="/grupos">grupos</Link>.
+                </p>
+              </li>
+              <li>
+                <b>2</b>
+                <p className="rk-passos__t">Mande o ID do pedido</p>
+                <p>Com nome, e-mail, telefone e o print da compra, no formulário aqui embaixo.</p>
+              </li>
+              <li>
+                <b>3</b>
+                <p className="rk-passos__t">A gente confere</p>
+                <p>O pedido é conferido no Mercado Livre. Bateu? Cada R$ 1 da compra vira 1 ponto.</p>
+              </li>
+              <li>
+                <b>4</b>
+                <p className="rk-passos__t">Top 3 leva prêmio</p>
+                <p>No fim do período, quem estiver em 1º, 2º e 3º no ranking recebe o prêmio.</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        {/* RANKING */}
+        <section className="rk-sec" id="ranking" aria-labelledby="rk-rank">
+          <div className="rk-in">
+            <div className="rk-sec__topo">
+              <h2 id="rk-rank" className="rk-h2">
+                Ranking
+              </h2>
+              {s && <p className="rk-sec__info">{linhas.length ? `${num(linhas.length)} participantes · ${num(total)} pontos` : "Ninguém ainda: seja o primeiro!"}</p>}
+            </div>
+            {pedaco.length ? (
+              <>
+                <ol className="rk-lista">
+                  {pedaco.map((l, i) => {
+                    const pos = (pagina - 1) * POR_PAGINA + i + 1;
+                    return (
+                      <li key={l.pessoa.id} className={`rk-linha ${pos <= 3 ? `rk-linha--top rk-linha--${pos}` : ""}`}>
+                        <span className="rk-linha__pos">{pos <= 3 ? ["🥇", "🥈", "🥉"][pos - 1] : `${pos}º`}</span>
+                        <span className="rk-linha__nome">{nomeCurto(l.pessoa.nome)}</span>
+                        <span className="rk-linha__ped">
+                          {l.pedidos} {l.pedidos === 1 ? "pedido" : "pedidos"}
+                        </span>
+                        <span className="rk-linha__ch">
+                          <b>{num(l.chances)}</b> pts
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {paginas > 1 && <Paginacao pagina={pagina} paginas={paginas} total={linhas.length} link={(p) => `/ranking?p=${p}#ranking`} />}
+              </>
+            ) : (
+              <p className="rk-vazio">{s ? "O ranking aparece aqui assim que os primeiros pedidos forem aprovados." : "Sem ranking no momento."}</p>
+            )}
+          </div>
+        </section>
+
+        {/* PARTICIPAR + MEUS PONTOS */}
+        {s && (
+          <section className="rk-sec" id="participar" aria-labelledby="rk-part">
+            <div className="rk-in rk-part">
+              <div className="rk-part__form">
+                <h2 id="rk-part" className="rk-h2">
+                  Mandar meu pedido
+                </h2>
+                {aberto ? <FormRanking sorteio={s.id} /> : <p className="rk-vazio">Os envios deste ranking já fecharam. Fica ligado nos grupos que o próximo vem aí!</p>}
+              </div>
+              <aside className="rk-part__minhas" id="meus-pontos">
+                <h2 className="rk-h2 rk-h2--sm">Meus pontos</h2>
+                <MinhasChances sorteio={s.id} />
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {s && (
+          <section className="rk-sec" aria-labelledby="rk-regras">
+            <div className="rk-in">
+              <h2 id="rk-regras" className="rk-h2 rk-h2--sm">
+                Regras
+              </h2>
+              <ul className="rk-regras">
+                <li>
+                  Vale compra no Mercado Livre feita pelos links da ACHOU, de {dia(s.inicio)} a {dia(s.fim)}.
+                </li>
+                <li>Cada R$ 1 da compra vale 1 ponto (centavos não contam). O valor é o que aparece no Mercado Livre.</li>
+                <li>Cada pedido vale uma vez só. Pedido cancelado, devolvido ou não efetivado sai do ranking.</li>
+                <li>Você é identificado pelo telefone: use sempre o mesmo pra somar tudo.</li>
+                <li>Empate: fica na frente quem chegou primeiro ao ranking.</li>
+                <li>Os 3 primeiros no fim do período levam os prêmios e são avisados pelo telefone ou e-mail cadastrado.</li>
+              </ul>
+              {s.descricao && <p className="rk-regras__extra">{s.descricao}</p>}
+            </div>
+          </section>
+        )}
+      </main>
+      <GrupoRodape />
+    </>
+  );
+}

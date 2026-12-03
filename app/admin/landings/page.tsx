@@ -28,6 +28,7 @@ export default async function LandingsAdmin({ searchParams }: { searchParams: Pr
           <Link href="/admin/landings" aria-current="page">
             Landing Pages
           </Link>
+          <Link href="/admin/ranking">Ranking</Link>
         </nav>
         <div className="adm__actions">
           <Sair />

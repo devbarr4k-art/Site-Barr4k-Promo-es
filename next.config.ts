@@ -23,6 +23,8 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // fotos do painel (prêmios do ranking, landings) passam de 1 MB
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   images: {
     qualities: [75, 95],
     // fotos enviadas pelo painel (Landing Pages) ficam no Storage do Supabase

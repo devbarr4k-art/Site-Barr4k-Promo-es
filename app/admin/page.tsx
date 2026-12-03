@@ -109,6 +109,7 @@ export default async function AdminPage({
           <a href="/admin" aria-current="page">Leads</a>
           <a href="/admin/automacao">Automação</a>
           <a href="/admin/landings">Landing Pages</a>
+          <a href="/admin/ranking">Ranking</a>
         </nav>
         <div className="adm__actions">
           <a className="adm__btn" href="/api/admin/leads">Exportar CSV</a>

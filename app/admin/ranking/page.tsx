@@ -1,0 +1,620 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { isLoggedIn } from "@/lib/auth";
+import { db, dbPronto } from "@/lib/automacao/db";
+import { Logo } from "@/components/Logo";
+import { BUCKET, nomeCurto, ranking, type Envio, type Pessoa, type Sorteio, type Venda } from "@/lib/ranking/servidor";
+import LoginForm from "../LoginForm";
+import Sair from "../Sair";
+import { Paginacao } from "../Paginacao";
+import { BotaoEnviar } from "../automacao/BotaoEnviar";
+import { aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, juntarPessoas, pendenteEnvio, puxarVendas, recusarEnvio, salvarRanking } from "./acoes";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Ranking · ACHOU", robots: { index: false, follow: false } };
+
+type SP = { aba?: string; r?: string; s?: string; q?: string; p?: string; ok?: string; erro?: string; editar?: string };
+const POR_PAGINA = 20;
+const STATUS = [
+  ["pendente", "Pendentes"],
+  ["aprovado", "Aprovados"],
+  ["recusado", "Recusados"],
+  ["todos", "Todos"],
+] as const;
+const ML_STATUS: Record<string, string> = { IN_REVIEW: "Em revisão", APPROVED: "Aprovada", REJECTED: "Não efetivada", CANCELED: "Cancelada" };
+
+const brl = (n: number | null | undefined) => (n == null ? "—" : Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
+const quando = (iso: string) =>
+  new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
+/** ISO → "2026-12-01T10:00" no horário de Brasília (pro input datetime-local) */
+const paraInput = (iso?: string | null) => {
+  if (!iso) return "";
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+      .formatToParts(new Date(iso))
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.year}-${p.month}-${p.day}T${p.hour === "24" ? "00" : p.hour}:${p.minute}`;
+};
+const telBonito = (t: string) => (t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t);
+const limpaBusca = (q: string) => q.replace(/[^\p{L}\p{N} @.+-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+
+export default async function AdminRanking({ searchParams }: { searchParams: Promise<SP> }) {
+  if (!(await isLoggedIn())) return <LoginForm />;
+  const sp = await searchParams;
+
+  const topo = (
+    <header className="adm__top">
+      <Logo size={24} />
+      <nav className="auto__nav" aria-label="Painel">
+        <Link href="/admin">Leads</Link>
+        <Link href="/admin/automacao">Automação</Link>
+        <Link href="/admin/landings">Landing Pages</Link>
+        <Link href="/admin/ranking" aria-current="page">
+          Ranking
+        </Link>
+      </nav>
+      <div className="adm__actions">
+        <Sair />
+      </div>
+    </header>
+  );
+  if (!dbPronto()) {
+    return (
+      <main className="adm">
+        {topo}
+        <p className="adm__aviso">Falta ligar o banco (SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY na Vercel) e rodar supabase/ranking.sql.</p>
+      </main>
+    );
+  }
+
+  const [{ data: rks }, { data: cfg }] = await Promise.all([
+    db().from("rk_sorteios").select("*").order("criado_em", { ascending: false }).limit(100),
+    db().from("auto_config").select("rk_sync_em, rk_sync_erro, ml_sessao_em").eq("id", 1).maybeSingle(),
+  ]);
+  const rankings = (rks ?? []) as Sorteio[];
+  const atual = rankings.find((x) => x.id === sp.r) ?? rankings.find((x) => x.status === "aberto") ?? rankings[0] ?? null;
+  const aba = sp.aba === "pessoas" || sp.aba === "rankings" ? sp.aba : atual ? "envios" : "rankings";
+  const base = { aba, r: atual?.id ?? "", s: sp.s ?? "", q: sp.q ?? "", p: sp.p ?? "" };
+  const link = (mud: Partial<typeof base>) => {
+    const q = new URLSearchParams(Object.entries({ ...base, ...mud }).filter(([, v]) => v) as [string, string][]);
+    return `/admin/ranking?${q}`;
+  };
+  const volta = link({}).replace("/admin/ranking", "");
+  const sync = cfg as { rk_sync_em?: string | null; rk_sync_erro?: string | null; ml_sessao_em?: string | null } | null;
+
+  return (
+    <main className="adm rka">
+      {topo}
+      {sp.ok && <p className="auto__msg auto__msg--ok">{sp.ok}</p>}
+      {sp.erro && <p className="auto__msg auto__msg--erro">{sp.erro}</p>}
+
+      <section className="rka-cab">
+        <div>
+          <h1 className="rka-tit">Ranking de compradores</h1>
+          <p className="rka-sub">
+            R$ 1 = 1 ponto · top 3 leva prêmio ·{" "}
+            <Link href="/ranking" target="_blank">
+              ver página pública ↗
+            </Link>
+          </p>
+        </div>
+        {rankings.length > 0 && (
+          <form className="rka-escolhe" action="/admin/ranking">
+            <input type="hidden" name="aba" value={aba} />
+            <select name="r" defaultValue={atual?.id} className="auto__campo" aria-label="Ranking">
+              {rankings.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.titulo} {x.status === "aberto" ? "· aberto" : "· encerrado"}
+                </option>
+              ))}
+            </select>
+            <button className="adm__btn adm__btn--ghost">Ver</button>
+          </form>
+        )}
+      </section>
+
+      {/* conexão com o Mercado Livre */}
+      <section className={`rka-ml ${sync?.rk_sync_erro ? "is-erro" : ""}`}>
+        <div>
+          <b>Vendas do Mercado Livre</b>
+          <span>
+            {sync?.rk_sync_erro
+              ? `⚠️ ${sync.rk_sync_erro}`
+              : sync?.rk_sync_em
+                ? `Última conferida: ${quando(sync.rk_sync_em)}. Os pedidos enviados são conferidos sozinhos com o painel de afiliado.`
+                : "Ainda não puxou as vendas."}
+          </span>
+        </div>
+        <form action={puxarVendas}>
+          <input type="hidden" name="volta" value={volta} />
+          <BotaoEnviar className="adm__btn" carregando="Puxando…">
+            Puxar vendas agora
+          </BotaoEnviar>
+        </form>
+      </section>
+
+      <nav className="rka-abas" aria-label="Seções">
+        {atual && (
+          <>
+            <Link href={link({ aba: "envios", p: "" })} aria-current={aba === "envios" ? "page" : undefined}>
+              Pedidos enviados
+            </Link>
+            <Link href={link({ aba: "pessoas", p: "", s: "" })} aria-current={aba === "pessoas" ? "page" : undefined}>
+              Ranking e pessoas
+            </Link>
+          </>
+        )}
+        <Link href={link({ aba: "rankings", p: "", s: "", q: "" })} aria-current={aba === "rankings" ? "page" : undefined}>
+          Rankings e prêmios
+        </Link>
+      </nav>
+
+      {aba === "envios" && atual && <AbaEnvios r={atual} sp={sp} link={link} volta={volta} />}
+      {aba === "pessoas" && atual && <AbaPessoas r={atual} sp={sp} link={link} volta={volta} />}
+      {aba === "rankings" && <AbaRankings rankings={rankings} editar={sp.editar} volta={volta} link={link} />}
+    </main>
+  );
+}
+
+type Link_ = (mud: Partial<{ aba: string; r: string; s: string; q: string; p: string }>) => string;
+
+// ───────── pedidos enviados ─────────
+
+async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Link_; volta: string }) {
+  const st = STATUS.some(([x]) => x === sp.s) ? sp.s! : "pendente";
+  const pagina = Math.max(1, Number(sp.p) || 1);
+  const q = limpaBusca(sp.q ?? "");
+
+  // busca: pedido, nome, e-mail ou telefone
+  let filtroPessoas: string[] | null = null;
+  if (q) {
+    const digitos = q.replace(/\D/g, "");
+    const conds = [`nome.ilike.%${q}%`, `email.ilike.%${q}%`];
+    if (digitos.length >= 4) conds.push(`telefone.ilike.%${digitos}%`);
+    const { data: ps } = await db().from("rk_pessoas").select("id").or(conds.join(",")).limit(200);
+    filtroPessoas = (ps ?? []).map((p) => p.id);
+  }
+  let consulta = db().from("rk_envios").select("*", { count: "exact" }).eq("sorteio_id", r.id);
+  if (st !== "todos") consulta = consulta.eq("status", st);
+  if (q) {
+    const digitos = q.replace(/\D/g, "");
+    const ors = [] as string[];
+    if (digitos.length >= 4) ors.push(`pedido.ilike.%${digitos}%`);
+    if (filtroPessoas?.length) ors.push(`pessoa_id.in.(${filtroPessoas.join(",")})`);
+    consulta = ors.length ? consulta.or(ors.join(",")) : consulta.eq("id", "00000000-0000-0000-0000-000000000000");
+  }
+  const [{ data, count }, contagens] = await Promise.all([
+    consulta.order("criado_em", { ascending: false }).range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1),
+    Promise.all(
+      (["pendente", "aprovado", "recusado"] as const).map((x) =>
+        db().from("rk_envios").select("id", { count: "exact", head: true }).eq("sorteio_id", r.id).eq("status", x).then((z) => [x, z.count ?? 0] as const),
+      ),
+    ),
+  ]);
+  const envios = (data ?? []) as Envio[];
+  const cont = Object.fromEntries(contagens) as Record<string, number>;
+  cont.todos = (cont.pendente ?? 0) + (cont.aprovado ?? 0) + (cont.recusado ?? 0);
+  const paginas = Math.max(1, Math.ceil((count ?? 0) / POR_PAGINA));
+
+  const [{ data: ps }, { data: vs }, assinadas] = await Promise.all([
+    envios.length ? db().from("rk_pessoas").select("*").in("id", [...new Set(envios.map((e) => e.pessoa_id))]) : Promise.resolve({ data: [] }),
+    envios.length ? db().from("rk_vendas").select("*").in("pedido", envios.map((e) => e.pedido)) : Promise.resolve({ data: [] }),
+    envios.some((e) => e.comprovante)
+      ? db()
+          .storage.from(BUCKET)
+          .createSignedUrls(envios.map((e) => e.comprovante).filter(Boolean) as string[], 3600)
+          .then((x) => x.data ?? [])
+      : Promise.resolve([]),
+  ]);
+  const pessoa = new Map(((ps ?? []) as Pessoa[]).map((p) => [p.id, p]));
+  const venda = new Map(((vs ?? []) as Venda[]).map((v) => [v.pedido, v]));
+  const url = new Map(assinadas.map((a) => [a.path, a.signedUrl]));
+
+  return (
+    <section className="rka-sec">
+      <div className="rka-filtros">
+        <div className="ld-seg" role="tablist" aria-label="Status">
+          {STATUS.map(([x, nome]) => (
+            <Link key={x} href={link({ s: x, p: "" })} aria-current={st === x ? "page" : undefined} className={x === "pendente" && cont.pendente ? "tem" : ""}>
+              {nome} <b>{cont[x] ?? 0}</b>
+            </Link>
+          ))}
+        </div>
+        <form className="rka-busca" action="/admin/ranking">
+          <input type="hidden" name="aba" value="envios" />
+          <input type="hidden" name="r" value={r.id} />
+          <input type="hidden" name="s" value={st} />
+          <input name="q" defaultValue={q} className="auto__campo" placeholder="Buscar pedido, nome, e-mail ou telefone" aria-label="Buscar" />
+          <button className="adm__btn adm__btn--ghost">Buscar</button>
+        </form>
+      </div>
+
+      {!envios.length ? (
+        <p className="rka-vazio">{q ? "Nada encontrado com essa busca." : st === "pendente" ? "Nenhum pedido esperando conferência. 🎉" : "Nenhum pedido aqui."}</p>
+      ) : (
+        <ul className="rka-envios">
+          {envios.map((e) => {
+            const p = pessoa.get(e.pessoa_id);
+            const v = venda.get(e.pedido);
+            const u = e.comprovante ? url.get(e.comprovante) : null;
+            const pdf = e.comprovante?.endsWith(".pdf");
+            return (
+              <li key={e.id} className={`rka-envio is-${e.status}`}>
+                <a className="rka-envio__print" href={u ?? undefined} target="_blank" rel="noopener" aria-label="Abrir comprovante">
+                  {u && !pdf ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- link assinado do bucket privado
+                    <img src={u} alt="Comprovante" loading="lazy" />
+                  ) : (
+                    <span>{u ? "📄 PDF" : "sem print"}</span>
+                  )}
+                </a>
+                <div className="rka-envio__info">
+                  <p className="rka-envio__quem">
+                    <b>{p?.nome ?? "—"}</b>
+                    {p && (
+                      <>
+                        <a href={`https://wa.me/55${p.telefone}`} target="_blank" rel="noopener">
+                          {telBonito(p.telefone)}
+                        </a>
+                        {p.email && <span>{p.email}</span>}
+                      </>
+                    )}
+                  </p>
+                  <p className="rka-envio__ped">
+                    Pedido <code>#{e.pedido}</code> · enviado {quando(e.criado_em)}
+                  </p>
+                  <p className={`rka-envio__ml ${v ? "is-achou" : "is-nao"}`}>
+                    {v ? (
+                      <>
+                        ✓ No painel do ML: <b>{brl(v.valor)}</b> · {ML_STATUS[v.status ?? ""] ?? v.status} · {v.data ? dia(`${v.data}T12:00:00-03:00`) : ""}
+                        {v.produto && <span className="rka-envio__prod"> · {v.produto}</span>}
+                      </>
+                    ) : (
+                      "✗ Esse pedido não aparece nas vendas do afiliado (ainda)"
+                    )}
+                  </p>
+                  <p className="rka-envio__st">
+                    <span className={`rka-pill rka-pill--${e.status}`}>{e.status}</span>
+                    {e.status === "aprovado" && (
+                      <b>
+                        {brl(e.valor)} = {e.chances.toLocaleString("pt-BR")} pts
+                      </b>
+                    )}
+                    {e.motivo && <span className="rka-envio__mot">{e.motivo}</span>}
+                    {e.auto && e.status !== "pendente" && <span className="rka-envio__auto">automático</span>}
+                  </p>
+                </div>
+                <div className="rka-envio__acoes">
+                  {e.status !== "aprovado" && (
+                    <form action={aprovarEnvio} className="rka-mini">
+                      <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="volta" value={volta} />
+                      <input
+                        name="valor"
+                        defaultValue={v?.valor ?? e.valor ?? ""}
+                        inputMode="decimal"
+                        className="auto__campo"
+                        placeholder="Valor R$"
+                        aria-label="Valor da compra"
+                        required
+                      />
+                      <BotaoEnviar className="adm__btn rka-ok" carregando="…">
+                        Aprovar
+                      </BotaoEnviar>
+                    </form>
+                  )}
+                  {e.status !== "recusado" && (
+                    <form action={recusarEnvio} className="rka-mini">
+                      <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="volta" value={volta} />
+                      <input name="motivo" className="auto__campo" placeholder="Motivo (opcional)" aria-label="Motivo da recusa" />
+                      <BotaoEnviar className="adm__btn rka-nao" carregando="…">
+                        Recusar
+                      </BotaoEnviar>
+                    </form>
+                  )}
+                  <details className="rka-mais">
+                    <summary>Editar</summary>
+                    <form action={editarEnvio} className="rka-mini rka-mini--col">
+                      <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="volta" value={volta} />
+                      <label>
+                        ID do pedido
+                        <input name="pedido" defaultValue={e.pedido} className="auto__campo" inputMode="numeric" />
+                      </label>
+                      <label>
+                        Valor (R$)
+                        <input name="valor" defaultValue={e.valor ?? ""} className="auto__campo" inputMode="decimal" />
+                      </label>
+                      <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Salvando…">
+                        Salvar
+                      </BotaoEnviar>
+                    </form>
+                    {e.status !== "pendente" && (
+                      <form action={pendenteEnvio}>
+                        <input type="hidden" name="id" value={e.id} />
+                        <input type="hidden" name="volta" value={volta} />
+                        <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="…">
+                          Voltar pra pendente
+                        </BotaoEnviar>
+                      </form>
+                    )}
+                    <form action={excluirEnvio}>
+                      <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="volta" value={volta} />
+                      <BotaoEnviar className="adm__btn rka-nao" carregando="…">
+                        Excluir envio
+                      </BotaoEnviar>
+                    </form>
+                    {p && (
+                      <Link className="rka-link" href={`${link({ aba: "pessoas", q: p.telefone, p: "" })}`}>
+                        Editar dados de {nomeCurto(p.nome)} →
+                      </Link>
+                    )}
+                  </details>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {paginas > 1 && <Paginacao pagina={pagina} paginas={paginas} total={count ?? 0} link={(n) => link({ p: String(n) })} />}
+    </section>
+  );
+}
+
+// ───────── ranking e pessoas ─────────
+
+async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Link_; volta: string }) {
+  const pagina = Math.max(1, Number(sp.p) || 1);
+  const q = limpaBusca(sp.q ?? "").toLowerCase();
+  const linhas = await ranking(r.id);
+  const pontos = new Map(linhas.map((l, i) => [l.pessoa.id, { ...l, pos: i + 1 }]));
+  // todo mundo que mandou pedido neste ranking (aprovado ou não)
+  const { data: envs } = await db().from("rk_envios").select("pessoa_id, status").eq("sorteio_id", r.id).limit(20000);
+  const ids = [...new Set((envs ?? []).map((e) => e.pessoa_id))];
+  const { data: ps } = ids.length ? await db().from("rk_pessoas").select("*").in("id", ids) : { data: [] };
+  const pessoas = ((ps ?? []) as Pessoa[]).sort((a, b) => (pontos.get(a.id)?.pos ?? 1e9) - (pontos.get(b.id)?.pos ?? 1e9) || a.nome.localeCompare(b.nome));
+  const pend = new Map<string, number>();
+  for (const e of envs ?? []) if (e.status === "pendente") pend.set(e.pessoa_id, (pend.get(e.pessoa_id) ?? 0) + 1);
+
+  // possíveis cadastros repetidos: mesmo e-mail ou mesmo nome com telefones diferentes
+  const chave = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const grupos = new Map<string, Pessoa[]>();
+  for (const p of pessoas) {
+    for (const k of [p.email ? `e:${p.email.toLowerCase()}` : "", `n:${chave(p.nome)}`]) {
+      if (!k) continue;
+      grupos.set(k, [...(grupos.get(k) ?? []), p]);
+    }
+  }
+  const dup = new Set<string>();
+  for (const g of grupos.values()) if (g.length > 1) g.forEach((p) => dup.add(p.id));
+
+  const filtradas = q
+    ? pessoas.filter((p) => chave(p.nome).includes(chave(q)) || (p.email ?? "").includes(q) || (q.replace(/\D/g, "").length >= 4 && p.telefone.includes(q.replace(/\D/g, ""))))
+    : pessoas;
+  const paginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
+  const pedaco = filtradas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  const premios = [r.premio, r.premio2, r.premio3];
+
+  return (
+    <section className="rka-sec">
+      <ol className="rka-podio">
+        {[0, 1, 2].map((i) => (
+          <li key={i}>
+            <span>{["🥇", "🥈", "🥉"][i]}</span>
+            <b>{linhas[i] ? linhas[i].pessoa.nome : "—"}</b>
+            <small>
+              {linhas[i] ? `${linhas[i].chances.toLocaleString("pt-BR")} pts · ${telBonito(linhas[i].pessoa.telefone)}` : "vaga aberta"} · prêmio: {premios[i] || "—"}
+            </small>
+          </li>
+        ))}
+      </ol>
+
+      <div className="rka-filtros">
+        <p className="rka-info">
+          {pessoas.length} {pessoas.length === 1 ? "pessoa" : "pessoas"} · {dup.size ? `⚠️ ${dup.size} com cadastro possivelmente repetido` : "nenhum cadastro repetido"}
+        </p>
+        <form className="rka-busca" action="/admin/ranking">
+          <input type="hidden" name="aba" value="pessoas" />
+          <input type="hidden" name="r" value={r.id} />
+          <input name="q" defaultValue={sp.q ?? ""} className="auto__campo" placeholder="Buscar nome, e-mail ou telefone" aria-label="Buscar" />
+          <button className="adm__btn adm__btn--ghost">Buscar</button>
+        </form>
+      </div>
+
+      {!pedaco.length ? (
+        <p className="rka-vazio">{q ? "Ninguém com essa busca." : "Ninguém mandou pedido neste ranking ainda."}</p>
+      ) : (
+        <ul className="rka-pessoas">
+          {pedaco.map((p) => {
+            const l = pontos.get(p.id);
+            const outros = pessoas.filter((x) => x.id !== p.id);
+            return (
+              <li key={p.id} className={`rka-pessoa ${dup.has(p.id) ? "is-dup" : ""}`}>
+                <div className="rka-pessoa__cab">
+                  <span className="rka-pessoa__pos">{l ? `${l.pos}º` : "—"}</span>
+                  <div className="rka-pessoa__id">
+                    <b>{p.nome}</b>
+                    <small>
+                      {telBonito(p.telefone)} {p.email && `· ${p.email}`} · público: “{nomeCurto(p.nome)}”
+                    </small>
+                    {dup.has(p.id) && <small className="rka-pessoa__dup">⚠️ Pode ser a mesma pessoa de outro cadastro (mesmo nome ou e-mail)</small>}
+                  </div>
+                  <div className="rka-pessoa__pts">
+                    <b>{(l?.chances ?? 0).toLocaleString("pt-BR")} pts</b>
+                    <small>
+                      {l ? `${l.pedidos} aprovado${l.pedidos === 1 ? "" : "s"} · ${brl(l.valor)}` : "nenhum aprovado"}
+                      {pend.get(p.id) ? ` · ${pend.get(p.id)} pendente${pend.get(p.id) === 1 ? "" : "s"}` : ""}
+                    </small>
+                  </div>
+                </div>
+                <details className="rka-mais">
+                  <summary>Editar dados / juntar cadastro</summary>
+                  <form action={editarPessoa} className="rka-mini rka-mini--grade">
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="volta" value={volta} />
+                    <label>
+                      Nome
+                      <input name="nome" defaultValue={p.nome} className="auto__campo" required />
+                    </label>
+                    <label>
+                      Telefone
+                      <input name="telefone" defaultValue={p.telefone} className="auto__campo" inputMode="tel" required />
+                    </label>
+                    <label>
+                      E-mail
+                      <input name="email" defaultValue={p.email ?? ""} className="auto__campo" type="email" />
+                    </label>
+                    <BotaoEnviar className="adm__btn" carregando="Salvando…">
+                      Salvar dados
+                    </BotaoEnviar>
+                  </form>
+                  {outros.length > 0 && (
+                    <form action={juntarPessoas} className="rka-mini">
+                      <input type="hidden" name="id" value={p.id} />
+                      <input type="hidden" name="volta" value={volta} />
+                      <select name="destino" className="auto__campo" defaultValue="" required aria-label="Juntar com">
+                        <option value="" disabled>
+                          Juntar os pedidos deste cadastro em…
+                        </option>
+                        {outros.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.nome} · {telBonito(o.telefone)}
+                          </option>
+                        ))}
+                      </select>
+                      <BotaoEnviar className="adm__btn adm__btn--ghost" carregando="Juntando…">
+                        Juntar
+                      </BotaoEnviar>
+                    </form>
+                  )}
+                  <Link className="rka-link" href={link({ aba: "envios", s: "todos", q: p.telefone, p: "" })}>
+                    Ver os pedidos desta pessoa →
+                  </Link>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {paginas > 1 && <Paginacao pagina={pagina} paginas={paginas} total={filtradas.length} link={(n) => link({ p: String(n) })} />}
+    </section>
+  );
+}
+
+// ───────── rankings e prêmios ─────────
+
+function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; editar?: string; volta: string; link: Link_ }) {
+  const ed = rankings.find((x) => x.id === editar) ?? null;
+  const agora = new Date();
+  const fim = new Date(agora.getTime() + 30 * 864e5);
+  return (
+    <section className="rka-sec rka-rks">
+      <form action={salvarRanking} className="rka-form" encType="multipart/form-data">
+        <h2>{ed ? `Editar: ${ed.titulo}` : "Novo ranking"}</h2>
+        <input type="hidden" name="volta" value={volta} />
+        {ed && <input type="hidden" name="id" value={ed.id} />}
+        <label>
+          Nome do ranking
+          <input name="titulo" defaultValue={ed?.titulo ?? ""} className="auto__campo" placeholder="Ex.: Ranking de Dezembro" required />
+        </label>
+        <div className="rka-form__3">
+          <label>
+            🥇 Prêmio do 1º
+            <input name="premio" defaultValue={ed?.premio ?? ""} className="auto__campo" placeholder="Ex.: PS5" required />
+          </label>
+          <label>
+            🥈 Prêmio do 2º
+            <input name="premio2" defaultValue={ed?.premio2 ?? ""} className="auto__campo" placeholder="Ex.: Fone JBL" />
+          </label>
+          <label>
+            🥉 Prêmio do 3º
+            <input name="premio3" defaultValue={ed?.premio3 ?? ""} className="auto__campo" placeholder="Ex.: Vale R$ 100" />
+          </label>
+        </div>
+        <div className="rka-form__3">
+          <label>
+            Valem compras a partir de
+            <input name="inicio" type="datetime-local" defaultValue={paraInput(ed?.inicio ?? agora.toISOString())} className="auto__campo" required />
+          </label>
+          <label>
+            Até
+            <input name="fim" type="datetime-local" defaultValue={paraInput(ed?.fim ?? fim.toISOString())} className="auto__campo" required />
+          </label>
+          <label>
+            Situação
+            <select name="status" defaultValue={ed?.status === "aberto" || !ed ? "aberto" : "encerrado"} className="auto__campo">
+              <option value="aberto">Aberto (recebendo pedidos)</option>
+              <option value="encerrado">Encerrado</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Foto dos prêmios (opcional)
+          <input name="imagem" type="file" accept="image/jpeg,image/png,image/webp" className="auto__campo" />
+        </label>
+        {ed?.imagem && (
+          <label className="rka-check">
+            <input type="checkbox" name="tirar_imagem" /> Tirar a foto atual
+          </label>
+        )}
+        <label>
+          Regras extras (opcional, aparece na página)
+          <textarea name="descricao" defaultValue={ed?.descricao ?? ""} className="auto__campo" rows={3} />
+        </label>
+        <div className="rka-form__acoes">
+          <BotaoEnviar className="adm__btn" carregando="Salvando…">
+            {ed ? "Salvar ranking" : "Criar ranking"}
+          </BotaoEnviar>
+          {ed && (
+            <Link className="adm__btn adm__btn--ghost" href={link({ aba: "rankings" })}>
+              Cancelar
+            </Link>
+          )}
+        </div>
+      </form>
+
+      <div className="rka-lista">
+        <h2>Rankings</h2>
+        {!rankings.length && <p className="rka-vazio">Nenhum ranking ainda. Crie o primeiro ao lado.</p>}
+        <ul>
+          {rankings.map((x) => (
+            <li key={x.id} className={x.status === "aberto" ? "is-aberto" : ""}>
+              <div>
+                <b>{x.titulo}</b>
+                <small>
+                  {dia(x.inicio)} a {dia(x.fim)} · {x.status === "aberto" ? "aberto" : "encerrado"}
+                </small>
+                <small>
+                  🥇 {x.premio} {x.premio2 && `· 🥈 ${x.premio2}`} {x.premio3 && `· 🥉 ${x.premio3}`}
+                </small>
+              </div>
+              <div className="rka-lista__acoes">
+                <Link className="adm__btn adm__btn--ghost" href={`/admin/ranking?aba=rankings&editar=${x.id}&r=${x.id}`}>
+                  Editar
+                </Link>
+                <Link className="adm__btn adm__btn--ghost" href={`/admin/ranking?aba=envios&r=${x.id}`}>
+                  Pedidos
+                </Link>
+                <details className="rka-mais rka-mais--perigo">
+                  <summary>Excluir</summary>
+                  <form action={excluirRanking}>
+                    <input type="hidden" name="id" value={x.id} />
+                    <input type="hidden" name="volta" value={volta} />
+                    <p>Apaga o ranking, todos os pedidos enviados e os prints. Não dá pra desfazer.</p>
+                    <BotaoEnviar className="adm__btn rka-nao" carregando="Excluindo…">
+                      Excluir de vez
+                    </BotaoEnviar>
+                  </form>
+                </details>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -3,6 +3,7 @@
 import { db, inserirOferta, lerConfig, type Config } from "./db";
 import { dentroDoHorario, proximoIntervalo } from "./agenda";
 import { encaminhar, lerCanal, postar, postarFoto } from "./telegram";
+import { sincronizarVendas } from "@/lib/ranking/servidor";
 import { fotoComMarca, infoDoTexto } from "./imagem";
 import { comEmojiDoProduto } from "./emoji";
 import { ehGrupoWhats, nomeDoCanal, postarWhats, whatsLigado, type Encaminhar } from "./whatsapp";
@@ -187,5 +188,7 @@ export async function ciclo() {
   const cfg = await lerConfig();
   const captura = await capturar(cfg);
   const disparo = await disparar(cfg);
-  return { captura, disparo };
+  // ranking de compradores: confere os pedidos com o painel de afiliado do ML (no máximo a cada 10 min)
+  const ranking = await sincronizarVendas(600).catch((e) => ({ ok: false, erro: (e as Error).message }));
+  return { captura, disparo, ranking };
 }
