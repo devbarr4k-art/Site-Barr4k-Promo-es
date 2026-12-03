@@ -2,7 +2,7 @@ import { db, dbPronto } from "@/lib/automacao/db";
 import { codigoProduto } from "@/lib/automacao/curto";
 import { classificar, nichosDe, type Ensino } from "@/lib/automacao/nicho";
 import { lerEnsino } from "@/lib/automacao/ensino";
-import { BUCKET, garantirBucket } from "@/lib/landings";
+import { gravarJson, lerJson } from "@/lib/landings";
 
 // Vitrine pública (achou.io/promocoes): as ofertas que o robô JÁ disparou nos grupos.
 // Tudo sai do texto do post (título, preço, desconto, cupom). O banco guarda 30 dias de ofertas.
@@ -39,7 +39,7 @@ function montar(o: Linha, ensino: Ensino): Promo | null {
   const t = (o.texto_final ?? "").replace(/\r/g, "");
   if (!t || !o.enviado_em) return null;
   // título: a linha "🔥 *Nome do produto*"; senão a primeira em negrito
-  const titulo = (t.match(/🔥\s*\*([^*\n]+)\*/)?.[1] ?? t.match(/\*([^*\n]{6,})\*/)?.[1] ?? t.split("\n")[0]).trim();
+  const titulo = (t.match(/(?:^|\n)\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}]*\s*\*([^*\n]+)\*/u)?.[1] ?? t.match(/\*([^*\n]{6,})\*/)?.[1] ?? t.split("\n")[0]).trim();
   const preco = valor(t.match(/Por:?\s*\*?R\$\s?([\d.,]+\d)/i)?.[1]);
   const de = valor(t.match(/De:?\s*~?R\$\s?([\d.,]+\d)/i)?.[1]);
   const pct = Number(t.match(/\((\d{1,2})% OFF\)/i)?.[1]);
@@ -73,20 +73,15 @@ const INICIO = "promocoes.json";
 export async function lerInicioPromos(): Promise<string | null> {
   if (!dbPronto()) return null;
   try {
-    const { data } = await db().storage.from(BUCKET).download(INICIO);
-    if (!data) return null;
-    const j = JSON.parse(await data.text()) as { desde?: string | null };
-    return j.desde && !Number.isNaN(Date.parse(j.desde)) ? j.desde : null;
+    const j = (await lerJson(INICIO)) as { desde?: string | null } | null;
+    return j?.desde && !Number.isNaN(Date.parse(j.desde)) ? j.desde : null;
   } catch {
     return null;
   }
 }
 
 export async function gravarInicioPromos(desde: string | null) {
-  await garantirBucket();
-  const corpo = new Blob([JSON.stringify({ desde })], { type: "application/json" });
-  const { error } = await db().storage.from(BUCKET).upload(INICIO, corpo, { upsert: true, contentType: "application/json", cacheControl: "0" });
-  if (error) throw new Error(`Storage: ${error.message}`);
+  await gravarJson(INICIO, { desde });
   memo = null;
 }
 

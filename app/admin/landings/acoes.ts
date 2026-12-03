@@ -116,7 +116,7 @@ export async function salvarLanding(id: string, e: LandingEdit, base?: string | 
       });
     }
 
-    const cfg = await lerConfigLandings();
+    const cfg = await lerConfigLandings(true);
     // alguém salvou essa landing depois que esta tela abriu: não sobrescreve o que a outra pessoa fez
     const atual = cfg.landings[id]?.em ?? null;
     if (atual && atual !== (base ?? null)) {
@@ -137,7 +137,7 @@ export async function salvarLanding(id: string, e: LandingEdit, base?: string | 
 export async function restaurarLanding(id: string): Promise<Resp> {
   try {
     await nichoValido(id);
-    const cfg = await lerConfigLandings();
+    const cfg = await lerConfigLandings(true);
     const oculta = cfg.landings[id]?.oculta;
     if (oculta) cfg.landings[id] = { oculta: true };
     else delete cfg.landings[id];
@@ -153,7 +153,7 @@ export async function restaurarLanding(id: string): Promise<Resp> {
 export async function definirOculta(id: string, oculta: boolean): Promise<Resp> {
   try {
     await nichoValido(id);
-    const cfg = await lerConfigLandings();
+    const cfg = await lerConfigLandings(true);
     const atual = cfg.landings[id] ?? {};
     if (oculta) cfg.landings[id] = { ...atual, oculta: true };
     else {
@@ -176,7 +176,7 @@ export async function salvarOrdem(ids: string[]): Promise<Resp> {
     await logado();
     const validos = NICHOS.map((n) => n.id);
     const ordem = ids.filter((x, i) => validos.includes(x) && ids.indexOf(x) === i);
-    const cfg = await lerConfigLandings();
+    const cfg = await lerConfigLandings(true);
     cfg.ordem = [...ordem, ...validos.filter((x) => !ordem.includes(x))];
     await gravarConfigLandings(cfg);
     atualizarSite();

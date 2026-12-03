@@ -4,6 +4,7 @@ import { db, inserirOferta, lerConfig, type Config } from "./db";
 import { dentroDoHorario, proximoIntervalo } from "./agenda";
 import { lerCanal, postar, postarFoto } from "./telegram";
 import { fotoComMarca, infoDoTexto } from "./imagem";
+import { comEmojiDoProduto } from "./emoji";
 import { ehGrupoWhats, nomeDoCanal, postarWhats, whatsLigado, type Encaminhar } from "./whatsapp";
 import { comRodape, processar } from "./oferta";
 import { ehLinkML, lerProduto } from "./ml";
@@ -98,7 +99,8 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
     return png;
   };
   // rodapé "Buscando outra coisa? … achou.io/grupos" no fim de toda legenda
-  const legenda = comRodape(oferta.texto_final);
+  // 🔥 do título vira o emoji do produto (📚 livro, 🎧 fone…) ou do grupo
+  const legenda = comRodape(comEmojiDoProduto(oferta.texto_final, oferta.nicho));
   let fonte: { chat: string; nicho: string; png: ArrayBuffer | null } | null = null;
   for (const d of destinos) {
     const png = await arteDo(UNIDO_DESTINO(d.nicho));

@@ -270,8 +270,8 @@ export const canalDoNicho = (id: string) => {
   return user ? `@${user}` : null;
 };
 
-/** Nome do produto dentro da legenda pronta ("🔥 *Nome*"). */
-export const tituloDaLegenda = (texto: string) => texto.match(/🔥\s*\*([^*\n]+)\*/)?.[1] ?? "";
+/** Nome do produto dentro da legenda pronta ("🔥 *Nome*", ou com o emoji do produto: "📚 *Nome*"). */
+export const tituloDaLegenda = (texto: string) => texto.match(/(?:^|\n)\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}]*\s*\*([^*\n]+)\*/u)?.[1] ?? "";
 
 // Uma oferta pode ir pra mais de um grupo: o campo "nicho" guarda os ids separados por vírgula
 // ("games,casa"). Sem coluna nova no banco; quem lê sempre passa por aqui.

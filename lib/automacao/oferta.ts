@@ -5,6 +5,7 @@ import { linkCurto } from "./curto";
 import { criarChamada } from "./chamada";
 import { botAfiliadoLigado, converterLink } from "./botafiliado";
 import { gerarMeliDaSessao } from "./meli";
+import { comEmojiDoProduto } from "./emoji";
 
 export const TEMPLATE_PADRAO = `[[se chamada]]{chamada}
 
@@ -95,5 +96,5 @@ export async function processar(
     loja: "Mercado Livre",
     fechamento: FECHAMENTOS[Math.floor(Math.random() * FECHAMENTOS.length)],
   });
-  return { ok: true, texto, linkOriginal: links[0], linkAfiliado: link, imagem: produto.imagem, titulo };
+  return { ok: true, texto: comEmojiDoProduto(texto), linkOriginal: links[0], linkAfiliado: link, imagem: produto.imagem, titulo };
 }

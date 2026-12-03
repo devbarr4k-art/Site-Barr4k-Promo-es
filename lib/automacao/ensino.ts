@@ -1,7 +1,7 @@
 // Palavras que o operador ensina no painel (Automação → Ensinar o filtro), por grupo.
 // Fica num JSON no Storage do Supabase, no mesmo bucket das landings.
-import { db, dbPronto } from "./db";
-import { BUCKET, garantirBucket } from "@/lib/landings";
+import { dbPronto } from "./db";
+import { gravarJson, lerJson } from "@/lib/landings";
 import { nichoValido, type Ensino } from "./nicho";
 
 const ARQUIVO = "ensino.json";
@@ -9,9 +9,7 @@ const ARQUIVO = "ensino.json";
 export async function lerEnsino(): Promise<Ensino> {
   if (!dbPronto()) return {};
   try {
-    const { data, error } = await db().storage.from(BUCKET).download(ARQUIVO);
-    if (error || !data) return {};
-    return limparEnsino(JSON.parse(await data.text()));
+    return limparEnsino(await lerJson(ARQUIVO));
   } catch {
     return {};
   }
@@ -33,8 +31,5 @@ export function limparEnsino(bruto: unknown): Ensino {
 }
 
 export async function gravarEnsino(e: Ensino) {
-  await garantirBucket();
-  const corpo = new Blob([JSON.stringify(e, null, 2)], { type: "application/json" });
-  const { error } = await db().storage.from(BUCKET).upload(ARQUIVO, corpo, { upsert: true, contentType: "application/json", cacheControl: "0" });
-  if (error) throw new Error(`Storage: ${error.message}`);
+  await gravarJson(ARQUIVO, e);
 }
