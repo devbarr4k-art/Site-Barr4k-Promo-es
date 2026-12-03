@@ -82,6 +82,19 @@ export function abrirCadastro(canal: Canal, origem: string, destino?: string, gr
 // (Se o cadastro for excluído no painel, o formulário volta a aparecer.) true = pede em todo clique.
 const SEMPRE_PEDIR = false;
 
+/** Link direto pro grupo (sem passar pelo link guardado): quem nunca se cadastrou vê o formulário antes.
+ *  Chame no onClick do <a href={url}>; devolve true se abriu o cadastro (e cancelou o link). */
+export function cadastroAntes(e: React.MouseEvent, canal: Canal, origem: string, url: string) {
+  rastrear("clique", { c: canal, o: origem });
+  if (!SEMPRE_PEDIR && jaCadastrado()) {
+    rastrear("grupo", { c: canal, o: origem });
+    return false;
+  }
+  e.preventDefault();
+  abrirCadastro(canal, origem, url);
+  return true;
+}
+
 export function entrar(canal: Canal, origem: string) {
   const url = SEMPRE_PEDIR ? null : linkGuardado(canal);
   rastrear("clique", { c: canal, o: origem });
@@ -105,7 +118,7 @@ export function GateLink({
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
-  /** link aberto direto, sem formulário nem popup */
+  /** link do grupo: quem já se cadastrou abre direto; quem nunca, vê o formulário antes */
   direto?: string;
 }) {
   if (direto)
@@ -116,10 +129,7 @@ export function GateLink({
         rel="noopener"
         className={className}
         style={style}
-        onClick={() => {
-          rastrear("clique", { c: canal, o: origem });
-          rastrear("grupo", { c: canal, o: origem });
-        }}
+        onClick={(e) => cadastroAntes(e, canal, origem, direto)}
       >
         {children}
       </a>

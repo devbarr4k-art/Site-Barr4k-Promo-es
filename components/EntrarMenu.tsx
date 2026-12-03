@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { rastrear } from "@/lib/rastrear";
+import { cadastroAntes } from "./LeadGate";
 import { TelegramIcon, WhatsIcon } from "./Icons";
 import { LINKS } from "@/lib/config";
 
@@ -24,9 +24,9 @@ export function EntrarMenu({ origem, icon }: { origem: string; icon: React.React
     };
   }, [aberto]);
 
-  const ir = (canal: "whatsapp" | "telegram") => {
-    rastrear("clique", { c: canal, o: origem });
-    rastrear("grupo", { c: canal, o: origem });
+  // quem nunca se cadastrou vê o formulário antes de ir pro grupo
+  const ir = (e: React.MouseEvent, canal: "whatsapp" | "telegram", url: string) => {
+    cadastroAntes(e, canal, origem, url);
     setAberto(false);
   };
 
@@ -46,10 +46,10 @@ export function EntrarMenu({ origem, icon }: { origem: string; icon: React.React
       {aberto && (
         <div className="entrar__menu" role="menu">
           <p className="entrar__tit">Grupo principal da ACHOU</p>
-          <a role="menuitem" className="entrar__op entrar__op--wa" href={LINKS.whatsapp} target="_blank" rel="noopener" onClick={() => ir("whatsapp")}>
+          <a role="menuitem" className="entrar__op entrar__op--wa" href={LINKS.whatsapp} target="_blank" rel="noopener" onClick={(e) => ir(e, "whatsapp", LINKS.whatsapp)}>
             <WhatsIcon size={18} /> WhatsApp <span aria-hidden="true">↗</span>
           </a>
-          <a role="menuitem" className="entrar__op entrar__op--tg" href={LINKS.telegram} target="_blank" rel="noopener" onClick={() => ir("telegram")}>
+          <a role="menuitem" className="entrar__op entrar__op--tg" href={LINKS.telegram} target="_blank" rel="noopener" onClick={(e) => ir(e, "telegram", LINKS.telegram)}>
             <TelegramIcon size={18} /> Telegram <span aria-hidden="true">↗</span>
           </a>
         </div>
