@@ -41,10 +41,23 @@ export function GruposWhats({ ligado, jaLigados }: { ligado: boolean; jaLigados:
       const r = await fetch("/api/automacao/grupos-whats");
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro || "Não deu pra buscar.");
-      setGrupos(j.grupos as Grupo[]);
+      const lista = j.grupos as Grupo[];
+      setGrupos(lista);
       setVersao(j.versao ?? null);
+      // já liga sozinho tudo o que é da ACHOU e ainda não estava ligado (cada um no seu nicho)
+      const novos = lista.map((g) => ({ id: g.id, nicho: nichoDo(g) })).filter((g) => g.nicho && !jaLigados.includes(g.id));
+      if (novos.length) {
+        const fd = new FormData();
+        for (const g of novos) {
+          fd.append("chat", g.id);
+          fd.append("nicho", g.nicho);
+        }
+        await addVariosWhats(fd);
+      }
       setPag(1);
     } catch (e) {
+      // o "ligar" volta pra página com o aviso: deixa o Next seguir o redirecionamento
+      if (/NEXT_REDIRECT/.test((e as { digest?: string }).digest ?? (e as Error).message ?? "")) throw e;
       setErro((e as Error).message);
     } finally {
       setCarregando(false);
@@ -76,7 +89,7 @@ export function GruposWhats({ ligado, jaLigados }: { ligado: boolean; jaLigados:
             Perfumes). Pode apagar depois.
           </li>
           <li>
-            Clique em <b>Buscar meus grupos e canais</b> e depois em <b>Ligar todos</b>.
+            Clique em <b>Buscar meus grupos e canais</b>: o painel já liga sozinho cada canal no grupo certo.
           </li>
         </ol>
         <details className="wcanais">

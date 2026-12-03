@@ -5,7 +5,7 @@ import { dentroDoHorario, proximoIntervalo } from "./agenda";
 import { lerCanal, postar, postarFoto } from "./telegram";
 import { fotoComMarca, infoDoTexto } from "./imagem";
 import { ehGrupoWhats, postarWhats, whatsLigado } from "./whatsapp";
-import { processar } from "./oferta";
+import { comRodape, processar } from "./oferta";
 import { ehLinkML, lerProduto } from "./ml";
 import { classificar, nichoDoCanal, nichosDe } from "./nicho";
 import { NICHOS } from "@/lib/config";
@@ -95,16 +95,18 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
     artes.set(nicho, png);
     return png;
   };
+  // rodapé "Buscando outra coisa? … achou.io/grupos" no fim de toda legenda
+  const legenda = comRodape(oferta.texto_final);
   for (const d of destinos) {
     const png = await arteDo(UNIDO_DESTINO(d.nicho));
     try {
       if (ehGrupoWhats(d.chat)) {
         if (!whatsLigado()) throw new Error("WhatsApp não configurado (falta a Evolution na Vercel)");
-        await postarWhats(d.chat, oferta.texto_final, png);
+        await postarWhats(d.chat, legenda, png);
       } else if (png) {
-        await postarFoto(cfg.bot_token, d.chat, png, oferta.texto_final);
+        await postarFoto(cfg.bot_token, d.chat, png, legenda);
       } else {
-        await postar(cfg.bot_token, d.chat, oferta.texto_final);
+        await postar(cfg.bot_token, d.chat, legenda);
       }
       enviou = true;
     } catch (e) {

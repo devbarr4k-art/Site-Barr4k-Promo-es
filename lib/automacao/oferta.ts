@@ -23,6 +23,10 @@ Por: *{preco}*[[/se]][[se desconto]] ({desconto} OFF)[[/se]][[se pix]] no Pix[[/
 ℹ️ Pra pegar o desconto, aplique o cupom {cupom} no carrinho.[[/se]]
 {fechamento} #Publi`;
 
+// Vai no fim de todo post, em todos os grupos (mesmo com modelo de legenda próprio).
+export const RODAPE = "🔍 *Buscando outra coisa?* Confira todos os grupos da ACHOU: achou.io/grupos";
+export const comRodape = (texto: string) => (/achou\.io\/grupos/i.test(texto) ? texto : `${texto.trimEnd()}\n\n${RODAPE}`);
+
 const FECHAMENTOS = [
   "⚡ Corre que é por tempo limitado!",
   "⏳ O preço pode subir a qualquer momento.",
