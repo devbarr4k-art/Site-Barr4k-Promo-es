@@ -65,8 +65,12 @@ export function abrirCadastro(canal: Canal, origem: string) {
 }
 
 /** Quem já se cadastrou vai direto pro grupo; quem não, vê o cadastro */
+// Pedido do cliente (teste): o formulário aparece em TODO clique, mesmo pra quem já se cadastrou.
+// Pra voltar a liberar direto quem já se cadastrou, troque pra false.
+const SEMPRE_PEDIR = true;
+
 export function entrar(canal: Canal, origem: string) {
-  const url = linkGuardado(canal);
+  const url = SEMPRE_PEDIR ? null : linkGuardado(canal);
   rastrear("clique", { c: canal, o: origem });
   if (url) {
     rastrear("grupo", { c: canal, o: origem });
@@ -128,7 +132,7 @@ export function LeadModal() {
   const primeiro = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    conferirCadastro();
+    if (!SEMPRE_PEDIR) conferirCadastro();
   }, []);
 
   useEffect(() => {
