@@ -126,13 +126,8 @@ export type DestinoWhats = { id: string; nome: string; canal?: boolean; ultima?:
  * mensagem vem junto, pra saber qual canal é qual.
  */
 export async function listarGruposWhats(): Promise<DestinoWhats[]> {
-  const r = await fetch(`${base}/group/fetchAllGroups/${instancia}?getParticipants=false`, {
-    headers: { apikey: key },
-    signal: AbortSignal.timeout(25000),
-  });
-  if (!r.ok) throw new Error(`Evolution respondeu ${r.status}`);
-  const j = (await r.json().catch(() => [])) as { id?: string; subject?: string }[];
-  const grupos = (Array.isArray(j) ? j : []).filter((g) => g.id).map((g) => ({ id: g.id!, nome: g.subject || g.id! }));
+  // Só canais: o número oficial do Barr4k está em muitos grupos que não são da ACHOU.
+  // Buscar todos eles a cada abertura do painel pesava e fazia o WhatsApp limitar o número.
 
   const canais = new Map<string, DestinoWhats>();
   const somar = (id: string, nome?: string, ultima?: string) => {
@@ -157,7 +152,7 @@ export async function listarGruposWhats(): Promise<DestinoWhats[]> {
     somar(r.key?.remoteJid || "", undefined, textoDe({ message: r.message }));
   }
 
-  return [...canais.values(), ...grupos];
+  return [...canais.values()];
 }
 
 function traduzir(m: string) {
