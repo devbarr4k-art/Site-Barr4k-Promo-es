@@ -525,7 +525,7 @@ function MapaNichos({ destinos, aba }: { destinos: Canal[]; aba: "telegram" | "w
         <b className="amapa__conta">
           {ligados} de {NICHOS.length}
         </b>{" "}
-        grupos ligados. Cada oferta sai só no grupo do nicho dela.
+        grupos ligados. Cada oferta sai no grupo do nicho dela (ou em todos os que você marcar nela).
       </p>
       <ul className="amapa">
         {NICHOS.map((x) => {
