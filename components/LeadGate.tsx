@@ -62,14 +62,25 @@ async function conferirCadastro() {
 // destino: link do grupo do nicho (landing). Só aceita link de convite do Telegram/WhatsApp.
 const destinoOk = (u?: string) => (u && /^https:\/\/(t\.me|whatsapp\.com|chat\.whatsapp\.com)\//.test(u) ? u : null);
 
+/** Já se cadastrou neste navegador (em qualquer grupo ou canal)? */
+const jaCadastrado = () => Object.values(lerGuardado()).some((x) => typeof x?.url === "string");
+
 export function abrirCadastro(canal: Canal, origem: string, destino?: string, grupo?: string) {
-  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { canal, origem, destino: destinoOk(destino), grupo } }));
+  const ok = destinoOk(destino);
+  // quem já se cadastrou vai direto pro grupo do nicho (o cadastro é um só por pessoa)
+  const direto = SEMPRE_PEDIR || !jaCadastrado() ? null : ok ?? linkGuardado(canal);
+  if (direto) {
+    rastrear("grupo", { c: canal, o: origem });
+    window.open(direto, "_blank", "noopener");
+    return;
+  }
+  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { canal, origem, destino: ok, grupo } }));
 }
 
 /** Quem já se cadastrou vai direto pro grupo; quem não, vê o cadastro */
-// Pedido do cliente (teste): o formulário aparece em TODO clique, mesmo pra quem já se cadastrou.
-// Pra voltar a liberar direto quem já se cadastrou, troque pra false.
-const SEMPRE_PEDIR = true;
+// O formulário aparece uma vez por pessoa: depois do cadastro, os botões levam direto pro grupo.
+// (Se o cadastro for excluído no painel, o formulário volta a aparecer.) true = pede em todo clique.
+const SEMPRE_PEDIR = false;
 
 export function entrar(canal: Canal, origem: string) {
   const url = SEMPRE_PEDIR ? null : linkGuardado(canal);
@@ -176,7 +187,8 @@ export function LeadModal() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Não deu pra enviar. Tente de novo.");
       const final = destino ?? j.url;
-      if (!destino) guardarLink(canal, j.url, typeof j.k === "string" ? j.k : null);
+      // marca o cadastro mesmo quando veio pela landing de um grupo (o link guardado é o geral do canal)
+      guardarLink(canal, j.url, typeof j.k === "string" ? j.k : null);
       setUrl(final);
     } catch (err) {
       setErro((err as Error).message);
