@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { NICHOS, nichoPorId, temLanding, destinoDoNicho } from "@/lib/config";
+import { LINKS, NICHOS, nichoPorId, temLanding, destinoDoNicho } from "@/lib/config";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Leque } from "@/components/Leque";
 import { nichosDoSite } from "@/lib/landings";
 import { fraseLimpa } from "@/components/TituloCor";
 import { GateLink } from "@/components/LeadGate";
-import { WhatsIcon } from "@/components/Icons";
+import { Bolt } from "@/components/Logo";
+import { TelegramIcon, WhatsIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -129,16 +130,21 @@ export default async function Grupos() {
             </div>
             <div className="mais">
               {/* grupo principal do WhatsApp: recebe as ofertas de todos os grupos */}
-              <GateLink canal="whatsapp" origem="grupos-tudo" className="feat feat--grupo feat--tudo">
-                <span className="feat__emoji feat__emoji--fogo" aria-hidden="true">🔥</span>
-                <span className="feat__selo">
-                  <WhatsIcon size={13} /> Grupo principal do WhatsApp
-                </span>
+              <div className="feat feat--grupo feat--tudo">
+                <span className="feat__emoji--logo" aria-hidden="true"><Bolt size={64} /></span>
+                <span className="feat__selo">Grupo principal da ACHOU</span>
                 <span className="feat__marca">ACHOU</span>
                 <span className="feat__nome">Tudo!</span>
                 <span className="feat__frase">Aqui você recebe todas as ofertas!</span>
-                <span className="feat__cta feat__cta--div">Entrar no grupo ↗</span>
-              </GateLink>
+                <span className="feat__cta feat__cta--div feat__ctas">
+                  <GateLink canal="whatsapp" origem="grupos-tudo" direto={LINKS.whatsapp} className="tudo__btn tudo__btn--wa">
+                    <WhatsIcon size={15} /> WhatsApp ↗
+                  </GateLink>
+                  <GateLink canal="telegram" origem="grupos-tudo" direto={LINKS.telegram} className="tudo__btn tudo__btn--tg">
+                    <TelegramIcon size={15} /> Telegram ↗
+                  </GateLink>
+                </span>
+              </div>
               {grupos.map((n) => {
                 const seg = n.nome.replace(/^ACHOU\s+/i, "");
                 const conteudo = (

@@ -2,10 +2,10 @@ import Image from "next/image";
 import { Bolt, Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
-import { GateLink } from "@/components/LeadGate";
 import { BtnTxt } from "@/components/GruposUI";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Rastreio } from "@/components/Rastreio";
+import { EntrarMenu } from "@/components/EntrarMenu";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
 import Link from "next/link";
 import { nichosDoSite } from "@/lib/landings";
@@ -101,40 +101,6 @@ function ChatNicho({ id, sub, posts, so }: { id: string; sub: string; posts: Pos
         <li><Check /> {posts.length + 3} ofertas hoje</li>
       </ul>
     </div>
-  );
-}
-
-// Botão com a animação da BB Agency (ref. kr3w.gg): o círculo cresce e enche a pílula,
-// o ícone sai e entra de novo, e o texto rola pra cima já na cor nova.
-function Btn({
-  canal = "telegram",
-  origem,
-  icon,
-  children,
-  variant = "lime",
-  size = "lg",
-  direto,
-}: {
-  canal?: "telegram" | "whatsapp";
-  origem: string;
-  icon: React.ReactNode;
-  children: string;
-  variant?: "lime" | "white";
-  size?: "lg" | "sm";
-  direto?: string;
-}) {
-  return (
-    <GateLink canal={canal} origem={origem} direto={direto} className={`btn btn--${variant} btn--${size}`}>
-      <span className="btn__fill" aria-hidden="true" />
-      <span className="btn__ico" aria-hidden="true">
-        <span className="btn__ico-a">{icon}</span>
-        <span className="btn__ico-b">{icon}</span>
-      </span>
-      <span className="btn__label">
-        <span>{children}</span>
-        <span aria-hidden="true">{children}</span>
-      </span>
-    </GateLink>
   );
 }
 
@@ -350,10 +316,8 @@ export default async function Home() {
           <Link href="/promocoes" className="is-promo">Promoções</Link>
         </nav>
         <Link className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></Link>
-        {/* Entrar do topo: grupo principal do WhatsApp (ACHOU Ofertas, recebe todas as ofertas) */}
-        <Btn origem="navbar" canal="whatsapp" direto={LINKS.whatsapp} icon={<WhatsIcon size={14} />} size="sm">
-          Entrar
-        </Btn>
+        {/* Entrar do topo: grupo principal (ACHOU Ofertas) no WhatsApp ou no Telegram */}
+        <EntrarMenu origem="navbar" icon={<Bolt size={14} />} />
       </header>
 
       <main id="topo">

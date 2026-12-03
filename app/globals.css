@@ -7617,3 +7617,49 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .feat__selo { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgb(37 211 102 / .15); color: #6ee59b; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 700px) { .feat--tudo { grid-column: 1 / -1; } .feat__selo { position: static; justify-self: start; order: -1; } }
 @media (prefers-reduced-motion: reduce) { .feat__emoji--fogo { animation: none; } }
+
+/* Card ACHOU Tudo: dois botões (WhatsApp e Telegram) */
+.feat--tudo { cursor: default; }
+.feat__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.tudo__btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 99px; font-weight: 700; font-size: 14px; color: #0a0a0a; text-decoration: none; transition: transform .2s, filter .2s; }
+.tudo__btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.tudo__btn--wa { background: #25d366; }
+.tudo__btn--tg { background: #2aabee; color: #fff; }
+
+/* Entrar do topo: menu WhatsApp / Telegram */
+.entrar { position: relative; }
+.entrar > .btn { border: 0; cursor: pointer; font: inherit; }
+.entrar__menu { position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; width: 230px; padding: 10px; border-radius: 18px; background: #121212; border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 20px 50px -10px rgb(0 0 0 / .7); display: grid; gap: 6px; animation: entrarIn .18s ease-out; }
+@keyframes entrarIn { from { opacity: 0; transform: translateY(-6px); } }
+.entrar__tit { margin: 2px 6px 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgb(255 255 255 / .5); }
+.entrar__op { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; background: rgb(255 255 255 / .04); transition: background .2s; }
+.entrar__op span { margin-left: auto; opacity: .6; }
+.entrar__op--wa svg { color: #25d366; }
+.entrar__op--tg svg { color: #2aabee; }
+.entrar__op--wa:hover { background: rgb(37 211 102 / .14); }
+.entrar__op--tg:hover { background: rgb(42 171 238 / .14); }
+
+/* Leque no celular (modelo do Barr4k): os três posts cabem inteiros na tela,
+   laterais menores e um pouco por trás, o da frente no meio por cima */
+@media (max-width: 900px) {
+  .hubposts, .land__arte .hubposts--land { min-height: clamp(330px, 92vw, 400px); }
+  .hubposts .tgpost { width: min(47vw, 206px); font-size: clamp(8.6px, 2.45vw, 10.5px); }
+  .hubposts__tras .tgpost, .hubposts__dir .tgpost { width: min(38vw, 168px); font-size: clamp(7.4px, 2vw, 9px); }
+  .hubposts .tgpost__foto { height: clamp(70px, 21vw, 96px); }
+  .hubposts .tgpost__foto img { max-height: clamp(58px, 17vw, 80px); }
+  .hubposts__tras .tgpost__foto, .hubposts__dir .tgpost__foto { height: clamp(58px, 17vw, 80px); }
+  .hubposts__tras .tgpost__foto img, .hubposts__dir .tgpost__foto img { max-height: clamp(48px, 14vw, 66px); }
+  .hubposts__tras { top: 0; left: 1%; translate: 0 0; rotate: -6deg; scale: 1; opacity: 1; }
+  .hubposts__dir { top: 0; left: 99%; translate: -100% 0; rotate: 6deg; scale: 1; opacity: 1; }
+  .hubposts__frente { top: 30px; left: 50%; translate: -50% 0; rotate: 0deg; }
+  .hubposts__tras .tgpost, .hubposts__dir .tgpost { filter: brightness(.85); }
+}
+@media (max-width: 900px) {
+  .hubposts .tgpost__head { gap: 7px; padding: 7px 8px; }
+  .hubposts .tgpost__head > span { min-width: 0; }
+  .hubposts .tgpost__head b { font-size: 1.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hubposts .tgpost__head small { font-size: .92em; }
+  .hubposts .tgpost__head img { width: 2.6em; height: 2.6em; flex: none; }
+}
+.feat__emoji--logo { display: block; width: 64px; height: 64px; filter: drop-shadow(0 6px 18px rgb(198 255 0 / .35)); animation: fogoTudo 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .feat__emoji--logo { animation: none; } }

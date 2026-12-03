@@ -1,7 +1,7 @@
 // Tudo que o Barr4k pode querer trocar fica aqui.
 export const LINKS = {
   telegram: "https://t.me/achou_ofertas",
-  whatsapp: "https://chat.whatsapp.com/HaCfDtW6ukjFLXRKypQa7M",
+  whatsapp: "https://whatsapp.com/channel/0029VbDxosdJuyA41cTMmN01",
   instagram: "#",
   tiktok: "#",
 };
