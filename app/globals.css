@@ -7661,5 +7661,4 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .hubposts .tgpost__head small { font-size: .92em; }
   .hubposts .tgpost__head img { width: 2.6em; height: 2.6em; flex: none; }
 }
-.feat__emoji--logo { display: block; width: 64px; height: 64px; filter: drop-shadow(0 6px 18px rgb(198 255 0 / .35)); animation: fogoTudo 2.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .feat__emoji--logo { animation: none; } }
+.feat__emoji--logo { display: block; width: 64px; height: 64px; filter: drop-shadow(0 6px 18px rgb(198 255 0 / .35)); }
