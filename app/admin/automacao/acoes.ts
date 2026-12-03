@@ -194,6 +194,17 @@ export async function addCanal(f: FormData) {
   voltar(`@${chat} adicionado.`, "telegram");
 }
 
+/** Canal geral do WhatsApp: recebe todas as ofertas, como "Encaminhada" do canal do nicho. Só um. */
+export async function definirGeral(f: FormData) {
+  await guarda();
+  const chat = txt(f, "chat");
+  if (!/^\d+@newsletter$/i.test(chat)) voltar("Use o id do canal (…@newsletter).", "whatsapp", true);
+  await db().from("auto_grupos").delete().eq("tipo", "destino").eq("nicho", "geral");
+  const { error } = await db().from("auto_grupos").insert({ chat, tipo: "destino", nicho: "geral" });
+  if (error) voltar(`Não salvou: ${error.message}`, "whatsapp", true);
+  voltar("Canal geral ligado.", "whatsapp");
+}
+
 export async function removerCanal(f: FormData) {
   await guarda();
   await db().from("auto_grupos").delete().eq("id", txt(f, "id"));

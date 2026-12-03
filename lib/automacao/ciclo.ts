@@ -4,7 +4,7 @@ import { db, inserirOferta, lerConfig, type Config } from "./db";
 import { dentroDoHorario, proximoIntervalo } from "./agenda";
 import { lerCanal, postar, postarFoto } from "./telegram";
 import { fotoComMarca, infoDoTexto } from "./imagem";
-import { ehGrupoWhats, postarWhats, whatsLigado } from "./whatsapp";
+import { ehGrupoWhats, nomeDoCanal, postarWhats, whatsLigado, type Encaminhar } from "./whatsapp";
 import { comRodape, processar } from "./oferta";
 import { ehLinkML, lerProduto } from "./ml";
 import { classificar, nichoDoCanal, nichosDe } from "./nicho";
@@ -62,7 +62,9 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   // Não tem grupo geral: cada grupo de destino posta só o seu nicho.
   const { data: grupos, error: erroGrupos } = await db().from("auto_grupos").select("chat, nicho").eq("tipo", "destino").eq("ativo", true);
   if (erroGrupos) return /nicho/.test(erroGrupos.message) ? "rode o supabase/nichos.sql no Supabase" : erroGrupos.message;
-  const porNicho = (grupos ?? []).filter((g) => g.nicho) as { chat: string; nicho: string }[];
+  const porNicho = (grupos ?? []).filter((g) => g.nicho && g.nicho !== GERAL) as { chat: string; nicho: string }[];
+  // canal geral do WhatsApp: recebe tudo, como "Encaminhada" do canal do nicho
+  const gerais = (grupos ?? []).filter((g) => g.nicho === GERAL && ehGrupoWhats(g.chat)).map((g) => g.chat);
   const atendidos = [...new Set(porNicho.map((g) => UNIDO_DESTINO(g.nicho)))];
   if (!atendidos.length) return "nenhum grupo de destino com nicho (Canais → Criar os grupos por nicho)";
 
@@ -97,12 +99,14 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   };
   // rodapé "Buscando outra coisa? … achou.io/grupos" no fim de toda legenda
   const legenda = comRodape(oferta.texto_final);
+  let fonte: { chat: string; nicho: string; png: ArrayBuffer | null } | null = null;
   for (const d of destinos) {
     const png = await arteDo(UNIDO_DESTINO(d.nicho));
     try {
       if (ehGrupoWhats(d.chat)) {
         if (!whatsLigado()) throw new Error("WhatsApp não configurado (falta a Evolution na Vercel)");
         await postarWhats(d.chat, legenda, png);
+        if (!fonte && /@newsletter$/i.test(d.chat)) fonte = { chat: d.chat, nicho: UNIDO_DESTINO(d.nicho), png };
       } else if (png) {
         await postarFoto(cfg.bot_token, d.chat, png, legenda);
       } else {
@@ -111,6 +115,18 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
       enviou = true;
     } catch (e) {
       erros.push(`${d.chat}: ${(e as Error).message}`);
+    }
+  }
+  // depois do canal do nicho, a mesma postagem vai pro canal geral, encaminhada dele (uma vez por oferta)
+  if (fonte && gerais.length) {
+    const n = NICHOS.find((x) => x.id === fonte!.nicho);
+    const enc: Encaminhar = { jid: fonte.chat, name: (await nomeDoCanal(fonte.chat).catch(() => null)) ?? `${n?.nome ?? "ACHOU"} ${n?.emoji ?? ""}`.trim() };
+    for (const g of gerais) {
+      try {
+        await postarWhats(g, legenda, fonte.png, enc);
+      } catch (e) {
+        erros.push(`${g} (geral): ${(e as Error).message}`);
+      }
     }
   }
   const agora = new Date();
@@ -131,6 +147,9 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
     .eq("id", 1);
   return enviou ? "enviada" : `erro: ${erros.join(" · ")}`;
 }
+
+// "nicho" do canal geral em auto_grupos
+export const GERAL = "geral";
 
 // grupo de destino antigo de Informática ("tech") posta as ofertas do Games
 function UNIDO_DESTINO(n: string) {

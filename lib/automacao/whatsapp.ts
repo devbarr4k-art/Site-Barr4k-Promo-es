@@ -49,14 +49,29 @@ async function chamar(caminho: string, corpo: unknown) {
 }
 
 /** Posta no grupo: foto com legenda, ou só texto quando não tem foto. */
-export async function postarWhats(grupo: string, texto: string, foto?: ArrayBuffer | null) {
+export type Encaminhar = { jid: string; name: string };
+
+/**
+ * Posta no grupo: foto com legenda, ou só texto quando não tem foto.
+ * `encaminhar`: aparece como "Encaminhada" desse canal, com o botão "Ver canal"
+ * (precisa da Evolution da ACHOU: github.com/devbarr4k-art/evolution-achou).
+ */
+export async function postarWhats(grupo: string, texto: string, foto?: ArrayBuffer | null, encaminhar?: Encaminhar) {
   const number = grupo.trim();
+  const extra = encaminhar ? { forwardedNewsletter: { jid: encaminhar.jid, name: encaminhar.name } } : {};
   if (foto) {
     const base64 = Buffer.from(foto).toString("base64");
-    await chamar("message/sendMedia", { number, mediatype: "image", mimetype: "image/png", fileName: "oferta.png", caption: texto, media: base64 });
+    await chamar("message/sendMedia", { number, mediatype: "image", mimetype: "image/png", fileName: "oferta.png", caption: texto, media: base64, ...extra });
     return;
   }
-  await chamar("message/sendText", { number, text: texto });
+  await chamar("message/sendText", { number, text: texto, ...extra });
+}
+
+/** Nome do canal como está no WhatsApp ("ACHOU Esportes 🥇"); null se a Evolution não souber. */
+export async function nomeDoCanal(jid: string): Promise<string | null> {
+  const chats = await postarEvo<ChatEvo[]>("chat/findChats", { where: { remoteJid: jid } });
+  const c = (Array.isArray(chats) ? chats : []).find((x) => (x.remoteJid || x.id) === jid);
+  return c?.name?.trim() || null;
 }
 
 type ChatEvo = {

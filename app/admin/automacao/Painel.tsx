@@ -17,6 +17,7 @@ import { WhatsConexao } from "./WhatsConexao";
 import { nichosDe } from "@/lib/automacao/nicho";
 import { Interruptor, Menu, NichosMulti, SelectAuto } from "./Controles";
 import {
+  definirGeral,
   addCanal,
   addOferta,
   alternarAprovacaoAuto,
@@ -688,12 +689,37 @@ function AbaTelegram({ cfg, origens, destinos }: { cfg: Config; origens: Canal[]
 }
 
 function AbaWhats({ destinos, ligado }: { destinos: Canal[]; ligado: boolean }) {
+  const geral = destinos.filter((d) => d.nicho === "geral");
   return (
     <section className="auto__secao">
       <WhatsConexao ligado={ligado} />
       <div className="auto__bloco">
         <h2>Grupos de destino</h2>
-        <MapaNichos destinos={destinos} aba="whatsapp" />
+        <MapaNichos destinos={destinos.filter((d) => d.nicho !== "geral")} aba="whatsapp" />
+      </div>
+      <div className="auto__bloco">
+        <h2>Canal geral</h2>
+        <p className="auto__ajuda">
+          Recebe todas as ofertas, como <b>“Encaminhada”</b> do canal do nicho (com o botão “Ver canal”). Quem segue o geral clica e cai no canal do nicho.
+        </p>
+        {geral.length ? (
+          <p className="amapa__chats">
+            {geral.map((g) => (
+              <span key={g.id} className="achip achip--wa">
+                {nomeChat(g)} <code>{g.chat}</code>
+                <Remover c={g} aba="whatsapp" />
+              </span>
+            ))}
+          </p>
+        ) : (
+          <p className="auto__ajuda">Nenhum canal geral ligado.</p>
+        )}
+        <form action={definirGeral} className="auto__linha">
+          <input name="chat" className="auto__campo auto__mono" placeholder="120363…@newsletter" pattern="\d+@newsletter" required aria-label="ID do canal geral" />
+          <BotaoEnviar className="adm__btn" carregando="Salvando…">
+            {geral.length ? "Trocar canal geral" : "Ligar canal geral"}
+          </BotaoEnviar>
+        </form>
       </div>
       <GruposWhats ligado={ligado} jaLigados={destinos.map((d) => d.chat)} />
     </section>
