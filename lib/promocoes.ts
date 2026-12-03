@@ -2,6 +2,7 @@ import { db, dbPronto } from "@/lib/automacao/db";
 import { codigoProduto } from "@/lib/automacao/curto";
 import { classificar, nichosDe, type Ensino } from "@/lib/automacao/nicho";
 import { lerEnsino } from "@/lib/automacao/ensino";
+import { BUCKET, garantirBucket } from "@/lib/landings";
 
 // Vitrine pública (achou.io/promocoes): as ofertas que o robô JÁ disparou nos grupos.
 // Tudo sai do texto do post (título, preço, desconto, cupom). O banco guarda 30 dias de ofertas.
@@ -65,18 +66,43 @@ function montar(o: Linha, ensino: Ensino): Promo | null {
   };
 }
 
+// "Zerar promoções" do painel: a página só mostra o que foi enviado depois dessa data.
+// Não apaga nada do banco (links achou.io/o, métricas e histórico continuam); dá pra desfazer.
+const INICIO = "promocoes.json";
+
+export async function lerInicioPromos(): Promise<string | null> {
+  if (!dbPronto()) return null;
+  try {
+    const { data } = await db().storage.from(BUCKET).download(INICIO);
+    if (!data) return null;
+    const j = JSON.parse(await data.text()) as { desde?: string | null };
+    return j.desde && !Number.isNaN(Date.parse(j.desde)) ? j.desde : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function gravarInicioPromos(desde: string | null) {
+  await garantirBucket();
+  const corpo = new Blob([JSON.stringify({ desde })], { type: "application/json" });
+  const { error } = await db().storage.from(BUCKET).upload(INICIO, corpo, { upsert: true, contentType: "application/json", cacheControl: "0" });
+  if (error) throw new Error(`Storage: ${error.message}`);
+  memo = null;
+}
+
 // a lista muda a cada disparo (minutos): guarda 60 s por servidor pra não ler o banco a cada visita
 let memo: { em: number; lista: Promo[] } | null = null;
 
 export async function todasPromos(): Promise<Promo[]> {
   if (memo && Date.now() - memo.em < 60_000) return memo.lista;
   if (!dbPronto()) return [];
-  const { data } = await db()
+  const desde = await lerInicioPromos();
+  let busca = db()
     .from("auto_ofertas")
     .select("id, texto_final, imagem, nicho, enviado_em, link_afiliado")
-    .eq("status", "enviada")
-    .order("enviado_em", { ascending: false })
-    .limit(1500);
+    .eq("status", "enviada");
+  if (desde) busca = busca.gt("enviado_em", desde);
+  const { data } = await busca.order("enviado_em", { ascending: false }).limit(1500);
   const ensino = await lerEnsino().catch(() => ({}) as Ensino);
   const lista = ((data ?? []) as Linha[]).map((o) => montar(o, ensino)).filter((x): x is Promo => !!x);
   memo = { em: Date.now(), lista };

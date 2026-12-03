@@ -28,11 +28,13 @@ import {
   dispararOferta,
   enviarAgora,
   limparEnviadas,
+  mostrarPromocoesAntigas,
   mudarNicho,
   mudarStatus,
   reclassificar,
   removerCanal,
   resetarTudo,
+  zerarPromocoes,
   rodarAgora,
   salvarBot,
   salvarConfig,
@@ -87,6 +89,7 @@ export function Painel({
   filtro,
   whats,
   ensino,
+  promosDesde,
 }: {
   topo: React.ReactNode;
   msg: { ok?: string; erro?: string };
@@ -98,6 +101,7 @@ export function Painel({
   filtro: Filtro;
   whats: boolean;
   ensino: Ensino;
+  promosDesde: string | null;
 }) {
   const origens = canais.filter((c) => c.tipo === "origem");
   const destinos = canais.filter((c) => c.tipo === "destino");
@@ -167,6 +171,22 @@ export function Painel({
             <form action={resetarTudo}>
               <BotaoResetar className="amenu__item amenu__item--perigo" />
             </form>
+            <hr />
+            <form action={zerarPromocoes}>
+              <BotaoResetar
+                className="amenu__item amenu__item--perigo"
+                rotulo="Zerar página de Promoções"
+                carregando="Zerando…"
+                confirmacao={"Zerar a página achou.io/promocoes?\n\nEla fica vazia e passa a mostrar só as ofertas enviadas a partir de agora. Nada é apagado: os links, as métricas e as ofertas enviadas continuam, e dá pra desfazer aqui mesmo."}
+              />
+            </form>
+            {promosDesde && (
+              <form action={mostrarPromocoesAntigas}>
+                <BotaoEnviar className="amenu__item" carregando="Voltando…">
+                  Promoções zeradas em {new Date(promosDesde).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · desfazer
+                </BotaoEnviar>
+              </form>
+            )}
           </Menu>
         </div>
       </section>

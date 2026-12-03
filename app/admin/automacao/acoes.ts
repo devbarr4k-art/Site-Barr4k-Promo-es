@@ -1,5 +1,6 @@
 "use server";
 
+import { gravarInicioPromos } from "@/lib/promocoes";
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isLoggedIn } from "@/lib/auth";
@@ -377,6 +378,22 @@ export async function resetarTudo() {
       ? `Fila de aprovação limpa (${qtd} ${qtd === 1 ? "oferta removida" : "ofertas removidas"}). As aprovadas continuam na fila de envio.`
       : "Fila de aprovação já estava vazia. Os canais voltam a puxar as últimas promoções.",
   );
+}
+
+/** Página /promocoes começa do zero: só aparece o que for enviado a partir de agora (nada é apagado do banco). */
+export async function zerarPromocoes() {
+  await guarda();
+  await gravarInicioPromos(new Date().toISOString());
+  revalidatePath("/promocoes", "layout");
+  voltar("Página de Promoções zerada: a partir de agora só aparecem as ofertas que forem enviadas daqui pra frente.");
+}
+
+/** Desfaz o "zerar": a página volta a mostrar todas as enviadas (dos últimos 30 dias). */
+export async function mostrarPromocoesAntigas() {
+  await guarda();
+  await gravarInicioPromos(null);
+  revalidatePath("/promocoes", "layout");
+  voltar("Página de Promoções voltou a mostrar todas as ofertas enviadas.");
 }
 
 export async function limparEnviadas() {

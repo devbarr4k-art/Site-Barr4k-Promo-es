@@ -1,5 +1,6 @@
 import { filtroTemNicho, nichosDe } from "@/lib/automacao/nicho";
 import { lerEnsino } from "@/lib/automacao/ensino";
+import { lerInicioPromos } from "@/lib/promocoes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isLoggedIn } from "@/lib/auth";
@@ -108,6 +109,7 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
       filtro={{ aba, s: sFila, p: pFila, n: nFila, q: qFila }}
       whats={whatsLigado()}
       ensino={await lerEnsino()}
+      promosDesde={await lerInicioPromos()}
     />
   );
 }
