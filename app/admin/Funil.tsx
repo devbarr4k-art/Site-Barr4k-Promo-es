@@ -19,6 +19,7 @@ function inicio(p: string) {
   return new Date(meiaNoite.getTime() - dias * 86_400_000);
 }
 
+const NOME_FONTE: Record<string, string> = { ig: "Instagram", fb: "Facebook", yt: "YouTube", tt: "TikTok", wa: "WhatsApp", tg: "Telegram" };
 const n = (x: number) => x.toLocaleString("pt-BR");
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 
@@ -27,9 +28,9 @@ export async function Funil({ periodo }: { periodo: string }) {
   const desde = inicio(p).toISOString();
 
   const topo = (
-    <div className="fun__topo">
+    <div className="ld-fun__topo">
       <h2>Funil do site</h2>
-      <nav className="auto__filtros" aria-label="Período">
+      <nav className="ld-seg" aria-label="Período">
         {PERIODOS.map(([k, nome]) => (
           <a key={k} href={`/admin?f=${k}`} aria-current={k === p ? "page" : undefined}>
             {nome}
@@ -47,7 +48,7 @@ export async function Funil({ periodo }: { periodo: string }) {
   ]);
   if (tot.error) {
     return (
-      <section className="fun">
+      <section className="ld-fun">
         {topo}
         <p className="adm__aviso">
           Falta ligar o contador: rode o arquivo <b>supabase/funil.sql</b> no SQL Editor do Supabase.
@@ -73,48 +74,77 @@ export async function Funil({ periodo }: { periodo: string }) {
 
   const vazio = etapas.every((e) => e.v === 0);
   const nomePeriodo = PERIODOS.find(([k]) => k === p)?.[1].toLowerCase();
+  const fim = etapas[etapas.length - 1].v;
+  const totFontes = fontes.reduce((s, f) => s + Number(f.unicos), 0) || 1;
+  const maxFonte = Math.max(1, ...fontes.map((f) => Number(f.unicos)));
+  const totDias = dias.reduce((s, [, v]) => s + v, 0);
+  const diaCurto = (d: string) => d.split("-").reverse().slice(0, 2).join("/");
+  const semana = (d: string) => new Date(`${d}T12:00:00-03:00`).toLocaleDateString("pt-BR", { weekday: "short", timeZone: "America/Sao_Paulo" }).replace(".", "");
 
   return (
-    <section className="fun">
-      {topo}
-      <p className="fun__sub">Pessoas únicas · {nomePeriodo}</p>
-
-      <ol className="fun__passos">
-        {etapas.map((e, i) => (
-          <li key={e.nome} className={`fun__passo ${vazio ? "is-vazio" : ""}`}>
-            {i > 0 && <span className="fun__conv">{pct(e.v, etapas[i - 1].v)}</span>}
-            <span className="fun__rot">
-              <i>{i + 1}</i>
-              {e.nome}
-            </span>
-            <b>{n(e.v)}</b>
-            <div className="fun__coluna">
-              <span style={{ height: `${visitas ? Math.max(6, (e.v / visitas) * 100) : 100 - i * 22}%` }} />
-            </div>
-            <small>{i === 0 ? "base do funil" : `${pct(e.v, visitas)} do total`}</small>
-          </li>
-        ))}
-      </ol>
-      {vazio && (
-        <p className="fun__vazio">
-          O contador começou agora. Visitas, cliques e cadastros aparecem aqui conforme as pessoas entram no site.
-        </p>
-      )}
-
-      <div className="fun__cards">
-        <div className="fun__card">
-          <span>Cliques nas ofertas</span>
-          <b>{n(Number(t.oferta?.total ?? 0))}</b>
-          <small>links achou.io/o/ abertos no canal</small>
+    <section className="ld-fun">
+      <div className="ld-fun__topo">
+        <div>
+          <h2>Funil do site</h2>
+          <p>Pessoas únicas · {nomePeriodo}</p>
         </div>
-        <div className="fun__card">
-          <span>De onde vêm</span>
+        <nav className="ld-seg" aria-label="Período">
+          {PERIODOS.map(([k, nome]) => (
+            <a key={k} href={`/admin?f=${k}`} aria-current={k === p ? "page" : undefined}>
+              {nome}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <div className="ld-fun__corpo">
+        <ol className="ld-passos">
+          {etapas.map((e, i) => (
+            <li key={e.nome} className="ld-passo">
+              <div className="ld-passo__lin">
+                <span className="ld-passo__n">{i + 1}</span>
+                <span className="ld-passo__nome">{e.nome}</span>
+                <b className="ld-passo__v">{n(e.v)}</b>
+              </div>
+              <div className="ld-passo__trilho">
+                <span style={{ width: `${visitas ? Math.max(1.5, (e.v / visitas) * 100) : 0}%` }} />
+              </div>
+              {i > 0 && (
+                <small className="ld-passo__conv">
+                  <i aria-hidden="true">↳</i> {pct(e.v, etapas[i - 1].v)} da etapa anterior · {pct(e.v, visitas)} das visitas
+                </small>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div className="ld-taxa">
+          <span>Conversão do funil</span>
+          <b>{pct(fim, visitas)}</b>
+          <small>
+            de cada 100 visitas, {visitas ? Math.round((fim / visitas) * 100) : 0} terminam com o grupo aberto
+          </small>
+        </div>
+      </div>
+      {vazio && <p className="ld-fun__vazio">O contador começou agora. Visitas, cliques e cadastros aparecem aqui conforme as pessoas entram no site.</p>}
+
+      <div className="ld-fun__cards">
+        <div className="ld-card">
+          <span className="ld-card__rot">Cliques nas ofertas</span>
+          <b className="ld-card__num">{n(Number(t.oferta?.total ?? 0))}</b>
+          <small>links achou.io/o/ abertos nos grupos</small>
+        </div>
+        <div className="ld-card">
+          <span className="ld-card__rot">De onde vêm</span>
           {fontes.length ? (
-            <ul>
-              {fontes.map((f) => (
+            <ul className="ld-fontes">
+              {fontes.slice(0, 6).map((f) => (
                 <li key={f.fonte}>
-                  <em>{f.fonte}</em>
+                  <span className="ld-fontes__nome">{NOME_FONTE[f.fonte] ?? f.fonte}</span>
+                  <span className="ld-fontes__barra">
+                    <i style={{ width: `${(Number(f.unicos) / maxFonte) * 100}%` }} />
+                  </span>
                   <b>{n(Number(f.unicos))}</b>
+                  <em>{Math.round((Number(f.unicos) / totFontes) * 100)}%</em>
                 </li>
               ))}
             </ul>
@@ -122,13 +152,19 @@ export async function Funil({ periodo }: { periodo: string }) {
             <small>aparece quando chegarem visitas</small>
           )}
         </div>
-        <div className="fun__card">
-          <span>Visitas por dia</span>
+        <div className="ld-card ld-card--dias">
+          <span className="ld-card__rot">
+            Visitas por dia <em>{n(totDias)} no período</em>
+          </span>
           {dias.length ? (
-            <div className="fun__dias">
+            <div className="ld-dias" style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))` }}>
               {dias.map(([d, v]) => (
-                <div key={d} title={`${d.split("-").reverse().slice(0, 2).join("/")}: ${v}`}>
-                  <span style={{ height: `${(v / maxDia) * 100}%` }} />
+                <div key={d} className="ld-dias__col" title={`${diaCurto(d)}: ${n(v)} visitas`}>
+                  <b>{n(v)}</b>
+                  <span className="ld-dias__barra">
+                    <i style={{ height: `${Math.max(4, (v / maxDia) * 100)}%` }} />
+                  </span>
+                  {dias.length <= 14 && <small>{dias.length <= 7 ? semana(d) : diaCurto(d)}</small>}
                 </div>
               ))}
             </div>
