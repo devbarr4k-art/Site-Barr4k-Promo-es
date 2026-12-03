@@ -54,6 +54,11 @@ const PALAVRAS: Record<string, string[]> = {
     "persiana", "tapete", "edredom", "jogo de cama", "lencol", "toalha", "cobertor", "manta", "almofada",
     "decoracao", "organizador", "pote", "potes", "talheres", "pratos", "copos", "jogo de jantar", "faqueiro",
     "garrafa termica", "lixeira", "varal", "tabua", "escorredor", "utensilios", "panificadora",
+    // revisão da fila (03/12): cozinha, banheiro, ar, cadeira de escritório e Natal
+    "torneira", "torneira de parede", "torneira gourmet", "misturador", "cuba", "pia", "chuveiro", "ducha", "assento sanitario",
+    "churrasqueira", "churrasco", "assadeira", "assadeiras", "forma de bolo", "travessa", "marinex", "maquina de gelo",
+    "ar split", "split", "btu", "btus", "cadeira de escritorio", "cadeira escritorio", "cadeira presidente", "apoio lombar", "nr 17",
+    "enfeite", "enfeites", "natal", "arvore de natal", "pisca pisca", "decoracao natalina", "caixa organizadora", "cesto",
   ],
   mercado: [
     "cerveja", "chopp", "vinho", "espumante", "whisky", "vodka", "gin", "cachaca", "licor", "refrigerante",
@@ -64,6 +69,7 @@ const PALAVRAS: Record<string, string[]> = {
     "limpador", "esponja", "saco de lixo", "kit limpeza", "fardo", "atacado",
     "sabonete", "creme dental", "pasta de dente", "escova de dente", "enxaguante", "desodorante", "absorvente",
     "acucar", "sal", "tempero", "molho", "atum", "sardinha", "granola", "aveia", "cha",
+    "melatonina", "gomas", "pasta de amendoim", "alfajor",
   ],
   auto: [
     "pneu", "pneus", "aro", "roda", "rodas", "calota", "carro", "automotivo", "automotiva", "veicular", "veiculo",
@@ -84,14 +90,16 @@ const PALAVRAS: Record<string, string[]> = {
     "bola", "camisa de time", "corrida", "running", "musculacao", "crossfit", "luva de boxe", "boxe", "legging",
     "top fitness", "dry fit", "squeeze", "coqueteleira", "natacao", "oculos de natacao", "skate", "patins",
     // meias e marcas esportivas (kit de meias Puma, Nike, Adidas...)
-    "meia", "meias", "meia esportiva", "meia invisivel", "meia soquete", "sapatilha", "puma", "nike", "adidas",
-    "olympikus", "mizuno", "asics", "under armour", "fila", "umbro", "penalty", "lupo sport",
+    "meia esportiva", "meias esportivas", "meia invisivel", "meias invisiveis", "meia soquete", "sapatilha", "puma", "nike", "adidas",
+    "olympikus", "asics", "under armour", "fila", "umbro", "penalty", "lupo sport",
+    "ciclismo", "oculos esportivo", "oculos de ciclismo", "bone", "academia em casa", "shorts de corrida",
   ],
   pets: [
     "racao", "pet", "pets", "cachorro", "caes", "cao", "gato", "gatos", "felino", "canino", "petisco", "sache",
     "areia sanitaria", "areia para gato", "tapete higienico", "coleira", "peitoral", "guia", "arranhador",
     "aquario", "comedouro", "bebedouro pet", "caminha pet", "casinha", "antipulgas", "vermifugo", "bravecto",
     "nexgard", "simparic", "golden", "premier pet", "royal canin", "whiskas", "pedigree", "friskies",
+    "veterinario", "veterinaria",
   ],
   ferramentas: [
     "furadeira", "parafusadeira", "serra", "serra circular", "serra tico tico", "ferramenta", "ferramentas",
@@ -99,12 +107,14 @@ const PALAVRAS: Record<string, string[]> = {
     "nivel a laser", "esmerilhadeira", "lixadeira", "tupia", "plaina", "compressor", "solda", "inversora",
     "broca", "brocas", "soquete", "catraca", "torquimetro", "makita", "dewalt", "bosch", "black decker",
     "vonder", "stanley", "tramontina pro", "mondial ferramentas", "escada", "multimetro", "morsa", "bancada",
+    "chave de impacto", "brushless", "bateria 21v", "a bateria", "lavadora de alta pressao", "kit de brocas",
   ],
   infantil: [
     "brinquedo", "brinquedos", "bebe", "bebes", "infantil", "fralda", "fraldas", "lenco umedecido", "mamadeira",
     "chupeta", "boneca", "boneco", "pelucia", "berco", "carrinho de bebe", "bebe conforto", "cadeirinha",
     "enxoval", "crianca", "criancas", "kids", "mordedor", "andador", "banheira", "babá eletronica", "baba eletronica",
     "hot wheels", "barbie", "fisher price", "massinha", "quebra cabeca", "jogo de tabuleiro", "patinete infantil",
+    "figurinha", "figurinhas", "album de figurinhas", "album da copa",
   ],
   aventura: [
     "camping", "barraca", "saco de dormir", "trilha", "lanterna", "lanterna tatica", "canivete", "faca tatica",
@@ -130,6 +140,11 @@ const PALAVRAS: Record<string, string[]> = {
     "chapinha", "prancha", "babyliss", "escova rotativa", "escova secadora", "barbeador", "aparador", "depilador",
     "esmalte", "creme facial", "base", "corretivo", "po compacto", "paleta de sombras", "delineador", "sabonete facial",
     "vitamina c", "acido hialuronico", "retinol", "cerave", "la roche posay", "loreal", "nivea", "neutrogena",
+    // unhas: kit manicure tem alicate, mas é beleza
+    "manicure", "pedicure", "kit manicure", "unha", "unhas", "cuticula", "cuticulas", "cortador de unha",
+    "alicate de unha", "alicate de cuticula", "lixa de unha", "empurrador de cuticula", "desencravador", "estojo manicure",
+    "kerastase", "kit capilar", "tratamento capilar", "gloss", "lip", "labial", "cortar cabelo", "maquina de cortar cabelo",
+    "maquina de acabamento", "kemei", "barba", "pelos", "perfumaria capilar", "wella", "redken", "lola", "salon line",
   ],
   modafeminina: [
     "vestido", "blusa feminina", "saia", "cropped", "bolsa feminina", "bolsa", "sandalia feminina", "salto",
@@ -224,7 +239,8 @@ export function nichoDoCanal(chat: string | null | undefined): string | null {
  * Id do nicho da oferta. `titulo` é o nome do produto (o que mais vale), `extra` o texto do post,
  * `dica` o nicho do canal de origem (desempata e cobre quando nada bate). null = "Sem nicho".
  */
-export function classificar(titulo: string, extra = "", dica: string | null = null, ensino?: Ensino | null): string | null {
+/** Pontos de cada nicho só pelo produto (título vale o dobro) e pelo que foi ensinado no painel; sem a dica do canal. */
+export function pontosDoProduto(titulo: string, extra = "", ensino?: Ensino | null): Record<string, number> {
   const pTitulo = pontuar(titulo);
   const pExtra = extra ? pontuar(extra) : {};
   const total: Record<string, number> = {};
@@ -249,6 +265,11 @@ export function classificar(titulo: string, extra = "", dica: string | null = nu
       if (p) total[id] = (total[id] ?? 0) + p;
     }
   }
+  return total;
+}
+
+export function classificar(titulo: string, extra = "", dica: string | null = null, ensino?: Ensino | null): string | null {
+  const total = pontosDoProduto(titulo, extra, ensino);
   if (dica && nichoValido(dica)) total[dica] = (total[dica] ?? 0) + 1.5;
   let melhor: string | null = null;
   let max = 0;
