@@ -537,61 +537,106 @@ function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; e
   const fim = new Date(agora.getTime() + 30 * 864e5);
   return (
     <section className="rka-sec rka-rks">
-      <form action={salvarRanking} className="rka-form" encType="multipart/form-data">
-        <h2>{ed ? `Editar: ${ed.titulo}` : "Novo ranking"}</h2>
+      <form action={salvarRanking} className="rka-form rka-novo" encType="multipart/form-data">
+        <div className="rka-novo__cab">
+          <h2>{ed ? `Editar ranking` : "Novo ranking"}</h2>
+          <p>{ed ? ed.titulo : "Monte o período e os prêmios. Ele aparece na hora em /ranking."}</p>
+        </div>
         <input type="hidden" name="volta" value={volta} />
         {ed && <input type="hidden" name="id" value={ed.id} />}
-        <label>
-          Nome do ranking
-          <input name="titulo" defaultValue={ed?.titulo ?? ""} className="auto__campo" placeholder="Ex.: Ranking de Dezembro" required />
-        </label>
-        <div className="rka-form__3">
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>1</b> Nome
+          </legend>
+          <input name="titulo" defaultValue={ed?.titulo ?? ""} className="auto__campo" placeholder="Ex.: Ranking de Dezembro" aria-label="Nome do ranking" required />
+        </fieldset>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>2</b> Prêmios do top 3
+          </legend>
+          <div className="rka-premios">
+            {(
+              [
+                ["premio", "🥇", "1º lugar", ed?.premio, "Ex.: PS5"],
+                ["premio2", "🥈", "2º lugar", ed?.premio2, "Ex.: Fone JBL"],
+                ["premio3", "🥉", "3º lugar", ed?.premio3, "Ex.: Vale R$ 100"],
+              ] as const
+            ).map(([nome, med, pos, valor, ex], i) => (
+              <label key={nome} className={`rka-premio rka-premio--${i + 1}`}>
+                <span className="rka-premio__med" aria-hidden="true">
+                  {med}
+                </span>
+                <span className="rka-premio__pos">{pos}</span>
+                <input name={nome} defaultValue={valor ?? ""} className="auto__campo" placeholder={ex} />
+              </label>
+            ))}
+          </div>
+          <small className="rka-dica">Deixou em branco? Na página aparece “Prêmio surpresa”.</small>
+        </fieldset>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>3</b> Período e situação
+          </legend>
+          <div className="rka-datas">
+            <label>
+              Valem compras de
+              <input name="inicio" type="datetime-local" defaultValue={paraInput(ed?.inicio ?? agora.toISOString())} className="auto__campo" required />
+            </label>
+            <label>
+              Até
+              <input name="fim" type="datetime-local" defaultValue={paraInput(ed?.fim ?? fim.toISOString())} className="auto__campo" required />
+            </label>
+          </div>
+          <div className="rka-sit" role="radiogroup" aria-label="Situação">
+            <label>
+              <input type="radio" name="status" value="aberto" defaultChecked={!ed || ed.status === "aberto"} />
+              <span>
+                <b>● Aberto</b>
+                <small>Recebendo pedidos</small>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="status" value="encerrado" defaultChecked={!!ed && ed.status !== "aberto"} />
+              <span>
+                <b>Encerrado</b>
+                <small>Só mostra o resultado</small>
+              </span>
+            </label>
+          </div>
+          <small className="rka-dica">Só contam pedidos feitos entre essas datas (horário de Brasília).</small>
+        </fieldset>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>4</b> Extras <i>(opcional)</i>
+          </legend>
+          <label className="rka-foto">
+            {ed?.imagem && (
+              // eslint-disable-next-line @next/next/no-img-element -- prévia da foto atual
+              <img src={ed.imagem} alt="Foto atual dos prêmios" />
+            )}
+            <span>
+              Foto dos prêmios
+              <input name="imagem" type="file" accept="image/jpeg,image/png,image/webp" />
+            </span>
+          </label>
+          {ed?.imagem && (
+            <label className="rka-check">
+              <input type="checkbox" name="tirar_imagem" /> Tirar a foto atual
+            </label>
+          )}
           <label>
-            🥇 Prêmio do 1º
-            <input name="premio" defaultValue={ed?.premio ?? ""} className="auto__campo" placeholder="Ex.: PS5 (vazio = Prêmio surpresa)" />
+            Regras extras (aparecem no fim da página)
+            <textarea name="descricao" defaultValue={ed?.descricao ?? ""} className="auto__campo" rows={3} placeholder="Ex.: Prêmios entregues até 10 dias depois do fim." />
           </label>
-          <label>
-            🥈 Prêmio do 2º
-            <input name="premio2" defaultValue={ed?.premio2 ?? ""} className="auto__campo" placeholder="Ex.: Fone JBL" />
-          </label>
-          <label>
-            🥉 Prêmio do 3º
-            <input name="premio3" defaultValue={ed?.premio3 ?? ""} className="auto__campo" placeholder="Ex.: Vale R$ 100" />
-          </label>
-        </div>
-        <div className="rka-form__3">
-          <label>
-            Valem compras a partir de
-            <input name="inicio" type="datetime-local" defaultValue={paraInput(ed?.inicio ?? agora.toISOString())} className="auto__campo" required />
-          </label>
-          <label>
-            Até
-            <input name="fim" type="datetime-local" defaultValue={paraInput(ed?.fim ?? fim.toISOString())} className="auto__campo" required />
-          </label>
-          <label>
-            Situação
-            <select name="status" defaultValue={ed?.status === "aberto" || !ed ? "aberto" : "encerrado"} className="auto__campo">
-              <option value="aberto">Aberto (recebendo pedidos)</option>
-              <option value="encerrado">Encerrado</option>
-            </select>
-          </label>
-        </div>
-        <label>
-          Foto dos prêmios (opcional)
-          <input name="imagem" type="file" accept="image/jpeg,image/png,image/webp" className="auto__campo" />
-        </label>
-        {ed?.imagem && (
-          <label className="rka-check">
-            <input type="checkbox" name="tirar_imagem" /> Tirar a foto atual
-          </label>
-        )}
-        <label>
-          Regras extras (opcional, aparece na página)
-          <textarea name="descricao" defaultValue={ed?.descricao ?? ""} className="auto__campo" rows={3} />
-        </label>
-        <div className="rka-form__acoes">
-          <BotaoEnviar className="adm__btn" carregando="Salvando…">
-            {ed ? "Salvar ranking" : "Criar ranking"}
+        </fieldset>
+
+        <div className="rka-form__acoes rka-novo__acoes">
+          <BotaoEnviar className="adm__btn rka-novo__salvar" carregando="Salvando…">
+            {ed ? "Salvar alterações" : "Criar ranking"}
           </BotaoEnviar>
           {ed && (
             <Link className="adm__btn adm__btn--ghost" href={link({ aba: "rankings" })}>
@@ -613,7 +658,7 @@ function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; e
                   {dia(x.inicio)} a {dia(x.fim)} · {x.status === "aberto" ? "aberto" : "encerrado"}
                 </small>
                 <small>
-                  🥇 {x.premio} {x.premio2 && `· 🥈 ${x.premio2}`} {x.premio3 && `· 🥉 ${x.premio3}`}
+                  🥇 {x.premio || "Prêmio surpresa"} · 🥈 {x.premio2 || "Prêmio surpresa"} · 🥉 {x.premio3 || "Prêmio surpresa"}
                 </small>
               </div>
               <div className="rka-lista__acoes">
