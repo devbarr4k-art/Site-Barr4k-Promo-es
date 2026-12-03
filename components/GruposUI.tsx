@@ -37,7 +37,6 @@ export function GrupoTopo({ nicho }: { nicho?: Nicho }) {
         <Link href="/">Início</Link>
         <Link href="/grupos">Todos os grupos</Link>
         <Link href="/#como-funciona">Como funciona</Link>
-        <Link href="/#duvidas">Dúvidas</Link>
         <Link href="/promocoes" className="is-promo">
           Promoções
         </Link>
