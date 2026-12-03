@@ -52,7 +52,14 @@ export default async function Grupos() {
     <>
       <div className="grain" aria-hidden="true" />
       <SmoothScroll />
-      <GrupoTopo links={[{ href: "#grupo-tudo", nome: "Grupo principal" }, { href: "#hub-todos", nome: "Todos os grupos" }]} />
+      <GrupoTopo
+        links={[
+          { href: "#grupo-tudo", nome: "Grupo principal" },
+          { href: "#hub-todos", nome: "Todos os grupos" },
+          { href: "/promocoes", nome: "Promoções" },
+          { href: "/ranking", nome: "Ranking" },
+        ]}
+      />
 
       <main className="hub">
         {/* HERO: texto + mosaico 3D dos grupos */}
