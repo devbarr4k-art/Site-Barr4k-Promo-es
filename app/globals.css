@@ -8146,3 +8146,40 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .rk-linha--vaga { opacity: .5; border-bottom-style: dashed; }
 .rk-linha--vaga .rk-av { color: var(--g2); border-style: dashed; }
 .rk-linha--vaga .rk-linha__nome { color: var(--g1); }
+
+/* foto do prêmio no lugar da medalha */
+.rk-podio__item { grid-template-columns: auto minmax(0, 1fr) !important; grid-template-areas: "med pos" "med premio" "med quem" !important; }
+.rk-podio__med--foto { position: relative; width: 64px; height: 64px; border-radius: 14px; background: #fff; border: 2px solid #e8b23a; }
+.rk-podio__med--2 { border-color: #c9ccd6; }
+.rk-podio__med--3 { border-color: #c27a45; }
+.rk-podio__med--foto img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
+.rk-podio__med--foto b { position: absolute; right: -7px; bottom: -7px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 800; color: #111; background: #e8b23a; border: 2px solid #111; }
+.rk-podio__med--2 b { background: #c9ccd6; }
+.rk-podio__med--3 b { background: #c27a45; }
+@media (max-width: 560px) { .rk-podio__med--foto { width: 54px; height: 54px; } }
+
+/* regras extras: caixas no painel e lista na página */
+.rka-regras__rot { display: grid; gap: 8px; }
+.rka-regras__rot > span { font-size: 13px; font-weight: 600; color: var(--g1); }
+.rka-regras { display: grid; gap: 10px; min-width: 0; }
+.rka-regras__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rka-regras__item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgb(255 255 255 / .04); border: 1px solid var(--line); }
+.rka-regras__item:has(input) { grid-template-columns: minmax(0, 1fr) auto; }
+.rka-regras__n { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 800; color: #111; background: var(--lime); }
+.rka-regras__txt { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.rka-regras__acoes { display: flex; gap: 6px; }
+.rka-regras__acoes .adm__btn { padding: 8px 12px; font-size: 13px; }
+.rka-regras__nova { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.rka-regras__dica { color: var(--g2, #888); font-size: 12px; }
+@media (max-width: 560px) {
+  .rka-regras__item, .rka-regras__item:has(input) { grid-template-columns: auto minmax(0, 1fr); }
+  .rka-regras__item:has(input) { grid-template-columns: minmax(0, 1fr); }
+  .rka-regras__acoes { grid-column: 1 / -1; justify-content: flex-end; }
+  .rka-regras__nova { grid-template-columns: minmax(0, 1fr); }
+}
+.rk-regras__extras { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.rk-regras__extras li { position: relative; padding: 16px 18px 16px 44px; border-radius: 14px; border: 1px solid var(--line); background: rgb(255 255 255 / .03); color: var(--g1); line-height: 1.55; overflow-wrap: anywhere; }
+.rk-regras__extras li::before { content: ""; position: absolute; left: 20px; top: 24px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+
+/* respiro entre o título e a frase do hero */
+.rk-hero__tit + .rk-hero__sub, .rk-hero__sub { margin-top: clamp(18px, 2.4vw, 30px) !important; }

@@ -8,6 +8,7 @@ import LoginForm from "../LoginForm";
 import Sair from "../Sair";
 import { Paginacao } from "../Paginacao";
 import { FotoPremio } from "@/components/ranking/FotoPremio";
+import { RegrasExtras } from "@/components/ranking/RegrasExtras";
 import { BotaoEnviar } from "../automacao/BotaoEnviar";
 import { salvarAvatar, aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, juntarPessoas, pendenteEnvio, puxarVendas, recusarEnvio, salvarRanking } from "./acoes";
 
@@ -651,10 +652,10 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
           <legend>
             <b>4</b> Regras extras <i>(opcional)</i>
           </legend>
-          <label>
-            Regras extras (aparecem no fim da página)
-            <textarea name="descricao" defaultValue={ed?.descricao ?? ""} className="auto__campo" rows={3} placeholder="Ex.: Prêmios entregues até 10 dias depois do fim." />
-          </label>
+          <div className="rka-regras__rot">
+            <span>Aparecem no fim da página, depois das regras fixas.</span>
+            <RegrasExtras key={ed?.id ?? "novo"} inicial={ed?.descricao ?? null} />
+          </div>
         </fieldset>
 
         <div className="rka-form__acoes rka-novo__acoes">

@@ -44,6 +44,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
   const aberto = s?.status === "aberto";
   const premios = s ? [s.premio, s.premio2, s.premio3] : ["", "", ""];
 
+  const regrasExtras = (s?.descricao ?? "").split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
   return (
     <>
       <div className="grain" aria-hidden="true" />
@@ -116,17 +117,19 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
                   const quem = s ? linhas[i] : undefined;
                   return (
                     <li key={i} className={`rk-podio__item rk-podio__item--${i + 1} ${quem ? "" : "rk-podio__item--vago"}`}>
-                      <span className="rk-podio__med" aria-hidden="true">
-                        {["🥇", "🥈", "🥉"][i]}
-                      </span>
+                      {fotosP[i] ? (
+                        <span className={`rk-podio__med rk-podio__med--foto rk-podio__med--${i + 1}`}>
+                          <Image src={fotosP[i]!} alt={premios[i] || `Prêmio do ${i + 1}º`} width={160} height={160} sizes="72px" />
+                          <b aria-hidden="true">{i + 1}</b>
+                        </span>
+                      ) : (
+                        <span className="rk-podio__med" aria-hidden="true">
+                          {["🥇", "🥈", "🥉"][i]}
+                        </span>
+                      )}
                       <span className="rk-podio__pos">{i + 1}º lugar</span>
                       <span className="rk-podio__premio">{premios[i] || "Prêmio surpresa"}</span>
                       <span className="rk-podio__quem">{quem ? `${nomeCurto(quem.pessoa.nome)} · ${num(quem.chances)} pts` : "Vaga aberta: pode ser você"}</span>
-                      {fotosP[i] && (
-                        <span className="rk-podio__foto">
-                          <Image src={fotosP[i]!} alt={premios[i] || `Prêmio do ${i + 1}º`} width={160} height={160} sizes="80px" />
-                        </span>
-                      )}
                     </li>
                   );
                 })}
@@ -291,7 +294,13 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
                   </details>
                 ))}
               </div>
-              {s.descricao && <p className="rk-regras__extra">{s.descricao}</p>}
+              {regrasExtras.length > 0 && (
+                <ul className="rk-regras__extras">
+                  {regrasExtras.map((r, i) => (
+                    <li key={i}>{r}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </section>
         )}
