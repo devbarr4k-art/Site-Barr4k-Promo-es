@@ -71,7 +71,9 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               <p className="rk-hero__sub">
                 Comprou no Mercado Livre pelos links da ACHOU?
                 <br />
-                Participe agora mesmo: <b>cada R$ 1 vira 1 ponto</b>. Quem fechar no <b>top 3</b> do ranking leva prêmio.
+                Participe agora mesmo: <b>cada R$ 1 vira 1 ponto</b>.
+                <br />
+                Quem fechar no <b>top 3</b> do ranking leva prêmio.
               </p>
               {s && (
                 <p className="rk-hero__periodo">
@@ -142,31 +144,43 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
         </section>
 
         {/* COMO FUNCIONA */}
-        <section className="rk-sec" aria-labelledby="rk-como">
+        <section className="rk-sec rk-como" aria-labelledby="rk-como">
           <div className="rk-in">
             <h2 id="rk-como" className="rk-h2">
               Como funciona
             </h2>
             <ol className="rk-passos">
               <li>
-                <b>01</b>
+                <b>
+                  01
+                  <span>/04</span>
+                </b>
                 <p className="rk-passos__t">Compre pelos links da ACHOU</p>
                 <p>
                   Qualquer produto do Mercado Livre que a ACHOU postar nos <Link href="/grupos">grupos</Link>.
                 </p>
               </li>
               <li>
-                <b>02</b>
+                <b>
+                  02
+                  <span>/04</span>
+                </b>
                 <p className="rk-passos__t">Mande o ID do pedido</p>
                 <p>Com nome, e-mail e telefone, no formulário aqui embaixo. Só isso, sem print.</p>
               </li>
               <li>
-                <b>03</b>
+                <b>
+                  03
+                  <span>/04</span>
+                </b>
                 <p className="rk-passos__t">A gente confere</p>
                 <p>O pedido é conferido no Mercado Livre. Bateu? Cada R$ 1 da compra vira 1 ponto.</p>
               </li>
               <li>
-                <b>04</b>
+                <b>
+                  04
+                  <span>/04</span>
+                </b>
                 <p className="rk-passos__t">Top 3 leva prêmio</p>
                 <p>No fim do período, quem estiver em 1º, 2º e 3º no ranking recebe o prêmio.</p>
               </li>
@@ -183,60 +197,55 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               </h2>
               {s && <p className="rk-sec__info">{linhas.length ? `${num(linhas.length)} participantes · ${num(total)} pontos` : "Ninguém ainda: seja o primeiro!"}</p>}
             </div>
-            {pedaco.length ? (
-              <>
-                <ol className="rk-lista">
-                  {pedaco.map((l, i) => {
-                    const pos = (pagina - 1) * POR_PAGINA + i + 1;
-                    return (
-                      <li key={l.pessoa.id} className={`rk-linha ${pos <= 3 ? `rk-linha--top rk-linha--${pos}` : ""}`}>
-                        <span className={`rk-av ${pos <= 3 ? `rk-av--${pos}` : ""}`} aria-hidden="true">
-                          {fotos.get(l.pessoa.id) ? (
-                            <Image src={fotos.get(l.pessoa.id)!} alt="" width={96} height={96} sizes="52px" />
-                          ) : (
-                            iniciais(l.pessoa.nome)
-                          )}
-                          <span className="rk-av__pos">{pos}</span>
-                        </span>
-                        <span className="rk-linha__nome">{nomeCurto(l.pessoa.nome)}</span>
-                        <span className="rk-linha__ped">
-                          {l.pedidos} {l.pedidos === 1 ? "pedido" : "pedidos"}
-                        </span>
-                        <span className="rk-linha__ch">
-                          <b>{num(l.chances)}</b> pts
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-                {paginas > 1 && <Paginacao pagina={pagina} paginas={paginas} total={linhas.length} link={(p) => `/ranking?p=${p}#ranking`} />}
-              </>
-            ) : (
-              <>
-                <ol className="rk-lista rk-lista--fantasma" aria-hidden="true">
-                  {[1, 2, 3].map((m) => (
-                    <li key={m} className="rk-linha">
-                      <span className={`rk-av rk-av--${m}`}>
-                        ?<span className="rk-av__pos">{m}</span>
-                      </span>
-                      <span className="rk-linha__nome">Seu nome aqui</span>
-                      <span className="rk-linha__ped">— pedidos</span>
-                      <span className="rk-linha__ch">
-                        <b>0</b> pts
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="rk-lista__chamada">
-                  {aberto ? (
-                    <>
-                      Ninguém pontuou ainda. <a href="#participar">Mande seu pedido e saia na frente →</a>
-                    </>
-                  ) : (
-                    "O próximo ranking aparece aqui. Fica de olho nos grupos e na live!"
-                  )}
-                </p>
-              </>
+            <ol className="rk-lista">
+              {pedaco.map((l, i) => {
+                const pos = (pagina - 1) * POR_PAGINA + i + 1;
+                return (
+                  <li key={l.pessoa.id} className={`rk-linha ${pos <= 3 ? `rk-linha--top rk-linha--${pos}` : ""}`}>
+                    <span className={`rk-av ${pos <= 3 ? `rk-av--${pos}` : ""}`} aria-hidden="true">
+                      {fotos.get(l.pessoa.id) ? (
+                        <Image src={fotos.get(l.pessoa.id)!} alt="" width={96} height={96} sizes="52px" />
+                      ) : (
+                        iniciais(l.pessoa.nome)
+                      )}
+                      <span className="rk-av__pos">{pos}</span>
+                    </span>
+                    <span className="rk-linha__nome">{nomeCurto(l.pessoa.nome)}</span>
+                    <span className="rk-linha__ped">
+                      {l.pedidos} {l.pedidos === 1 ? "pedido" : "pedidos"}
+                    </span>
+                    <span className="rk-linha__ch">
+                      <b>{num(l.chances)}</b> pts
+                    </span>
+                  </li>
+                );
+              })}
+              {/* até o 10º sempre aparece: as posições que ninguém pegou ficam como vaga */}
+              {pagina === 1 &&
+                Array.from({ length: Math.max(0, POR_PAGINA - pedaco.length) }, (_, i) => pedaco.length + i + 1).map((pos) => (
+                  <li key={`vaga-${pos}`} className="rk-linha rk-linha--vaga" aria-hidden="true">
+                    <span className={`rk-av ${pos <= 3 ? `rk-av--${pos}` : ""}`}>
+                      ?<span className="rk-av__pos">{pos}</span>
+                    </span>
+                    <span className="rk-linha__nome">Seu nome aqui</span>
+                    <span className="rk-linha__ped">— pedidos</span>
+                    <span className="rk-linha__ch">
+                      <b>0</b> pts
+                    </span>
+                  </li>
+                ))}
+            </ol>
+            {paginas > 1 && <Paginacao pagina={pagina} paginas={paginas} total={linhas.length} link={(p) => `/ranking?p=${p}#ranking`} />}
+            {pagina === 1 && pedaco.length < POR_PAGINA && (
+              <p className="rk-lista__chamada">
+                {aberto ? (
+                  <>
+                    {pedaco.length ? "Ainda tem vaga no top 10." : "Ninguém pontuou ainda."} <a href="#participar">Mande seu pedido e saia na frente →</a>
+                  </>
+                ) : (
+                  "O próximo ranking aparece aqui. Fica de olho nos grupos e na live!"
+                )}
+              </p>
             )}
           </div>
         </section>

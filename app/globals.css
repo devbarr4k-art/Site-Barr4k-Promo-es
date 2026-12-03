@@ -8134,3 +8134,15 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .rk-faq summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(var(--lime), var(--lime)) center / 100% 2px no-repeat, linear-gradient(var(--lime), var(--lime)) center / 2px 100% no-repeat; transition: transform .3s ease; }
 .rk-faq details[open] summary::after { transform: rotate(45deg); }
 .rk-faq details p { margin: 0; padding: 0 0 24px; max-width: 44rem; color: var(--g1); line-height: 1.6; }
+
+/* como funciona: igual à seção de números da home (número cheio em verde, sufixo cinza, brilho de fundo) */
+.rk-como { position: relative; isolation: isolate; overflow: clip; }
+.rk-como::before { content: ""; position: absolute; z-index: -1; top: -30%; right: -20%; width: min(1100px, 120vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(130, 200, 20, .2), rgba(35, 70, 25, .14) 45%, transparent 72%); pointer-events: none; }
+.rk-passos li { padding-top: 28px; }
+.rk-passos li > b { color: var(--lime); -webkit-text-stroke: 0; font: 800 clamp(3.4rem, 6.5vw, 6.2rem) / .9 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+.rk-passos li > b span { font-size: .32em; color: var(--g2); letter-spacing: -.02em; }
+.rk-passos .rk-passos__t { font: 700 20px var(--display); letter-spacing: -.02em; }
+.rk-passos p { font-size: 15px; }
+.rk-linha--vaga { opacity: .5; border-bottom-style: dashed; }
+.rk-linha--vaga .rk-av { color: var(--g2); border-style: dashed; }
+.rk-linha--vaga .rk-linha__nome { color: var(--g1); }
