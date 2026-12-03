@@ -2,7 +2,7 @@
 // Quem chama: pg_cron do Supabase, a cada minuto (ver supabase/automacao.sql).
 import { db, inserirOferta, lerConfig, type Config } from "./db";
 import { dentroDoHorario, proximoIntervalo } from "./agenda";
-import { lerCanal, postar, postarFoto } from "./telegram";
+import { encaminhar, lerCanal, postar, postarFoto } from "./telegram";
 import { fotoComMarca, infoDoTexto } from "./imagem";
 import { comEmojiDoProduto } from "./emoji";
 import { ehGrupoWhats, nomeDoCanal, postarWhats, whatsLigado, type Encaminhar } from "./whatsapp";
@@ -66,6 +66,8 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   const porNicho = (grupos ?? []).filter((g) => g.nicho && g.nicho !== GERAL) as { chat: string; nicho: string }[];
   // canal geral do WhatsApp: recebe tudo, como "Encaminhada" do canal do nicho
   const gerais = (grupos ?? []).filter((g) => g.nicho === GERAL && ehGrupoWhats(g.chat)).map((g) => g.chat);
+  // canal geral do Telegram (@achou_ofertas): recebe tudo, encaminhado do canal do nicho
+  const geraisTg = (grupos ?? []).filter((g) => g.nicho === GERAL && !ehGrupoWhats(g.chat)).map((g) => g.chat);
   const atendidos = [...new Set(porNicho.map((g) => UNIDO_DESTINO(g.nicho)))];
   if (!atendidos.length) return "nenhum grupo de destino com nicho (Canais → Criar os grupos por nicho)";
 
@@ -82,7 +84,7 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   const destinos = porNicho.filter((g) => nichos.includes(UNIDO_DESTINO(g.nicho)));
   if (!destinos.length) return `o grupo de ${nichos.join(", ")} não está em Canais`;
   // token do bot só é obrigatório se houver canal de Telegram entre os destinos
-  if (!cfg.bot_token && destinos.some((d) => !ehGrupoWhats(d.chat))) return "falta o token do bot";
+  if (!cfg.bot_token && (geraisTg.length || destinos.some((d) => !ehGrupoWhats(d.chat)))) return "falta o token do bot";
 
   const erros: string[] = [];
   let enviou = false;
@@ -102,6 +104,7 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   // 🔥 do título vira o emoji do produto (📚 livro, 🎧 fone…) ou do grupo
   const legenda = comRodape(comEmojiDoProduto(oferta.texto_final, oferta.nicho));
   let fonte: { chat: string; nicho: string; png: ArrayBuffer | null } | null = null;
+  let fonteTg: { chat: string; msg: number | null; png: ArrayBuffer | null } | null = null;
   for (const d of destinos) {
     const png = await arteDo(UNIDO_DESTINO(d.nicho));
     try {
@@ -109,10 +112,9 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
         if (!whatsLigado()) throw new Error("WhatsApp não configurado (falta a Evolution na Vercel)");
         await postarWhats(d.chat, legenda, png);
         if (!fonte && /@newsletter$/i.test(d.chat)) fonte = { chat: d.chat, nicho: UNIDO_DESTINO(d.nicho), png };
-      } else if (png) {
-        await postarFoto(cfg.bot_token, d.chat, png, legenda);
       } else {
-        await postar(cfg.bot_token, d.chat, legenda);
+        const msg = png ? await postarFoto(cfg.bot_token, d.chat, png, legenda) : await postar(cfg.bot_token, d.chat, legenda);
+        if (!fonteTg) fonteTg = { chat: d.chat, msg, png };
       }
       enviou = true;
     } catch (e) {
@@ -129,6 +131,20 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
       } catch (e) {
         erros.push(`${g} (geral): ${(e as Error).message}`);
       }
+    }
+  }
+  // geral do Telegram: encaminha a postagem do canal do nicho; se não deu pra postar no nicho, posta direto
+  for (const g of geraisTg) {
+    try {
+      if (fonteTg?.msg) await encaminhar(cfg.bot_token, fonteTg.chat, fonteTg.msg, g);
+      else {
+        const png = fonteTg?.png ?? (await arteDo(UNIDO_DESTINO(destinos[0].nicho)));
+        if (png) await postarFoto(cfg.bot_token, g, png, legenda);
+        else await postar(cfg.bot_token, g, legenda);
+      }
+      enviou = true;
+    } catch (e) {
+      erros.push(`${g} (geral): ${(e as Error).message}`);
     }
   }
   const agora = new Date();

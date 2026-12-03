@@ -18,6 +18,7 @@ import { nichosDe } from "@/lib/automacao/nicho";
 import { Interruptor, Menu, NichosMulti, SelectAuto } from "./Controles";
 import {
   definirGeral,
+  definirGeralTg,
   addCanal,
   addOferta,
   alternarAprovacaoAuto,
@@ -646,6 +647,33 @@ function AbaTelegram({ cfg, origens, destinos }: { cfg: Config; origens: Canal[]
       </div>
 
       <div className="auto__bloco">
+        <h2>Canal geral</h2>
+        <p className="auto__ajuda">
+          Recebe <b>tudo</b> o que for disparado nos grupos dos nichos, como <b>“Encaminhada”</b> do canal do nicho. O bot precisa ser administrador dele também.
+        </p>
+        {destinos.some((d) => d.nicho === "geral") ? (
+          <p className="amapa__chats">
+            {destinos
+              .filter((d) => d.nicho === "geral")
+              .map((g) => (
+                <span key={g.id} className="achip achip--tg">
+                  {g.chat}
+                  <Remover c={g} aba="telegram" />
+                </span>
+              ))}
+          </p>
+        ) : (
+          <p className="auto__ajuda">Nenhum canal geral ligado.</p>
+        )}
+        <form action={definirGeralTg} className="auto__linha">
+          <input name="chat" className="auto__campo" placeholder="@achou_ofertas" required aria-label="Canal geral do Telegram" />
+          <BotaoEnviar className="adm__btn" carregando="Salvando…">
+            {destinos.some((d) => d.nicho === "geral") ? "Trocar canal geral" : "Ligar canal geral"}
+          </BotaoEnviar>
+        </form>
+      </div>
+
+      <div className="auto__bloco">
         <div className="auto__blocohead">
           <div>
             <h2>Grupos de destino</h2>
@@ -656,7 +684,7 @@ function AbaTelegram({ cfg, origens, destinos }: { cfg: Config; origens: Canal[]
             </BotaoEnviar>
           </form>
         </div>
-        <MapaNichos destinos={destinos} aba="telegram" />
+        <MapaNichos destinos={destinos.filter((d) => d.nicho !== "geral")} aba="telegram" />
         <form action={addCanal} className="auto__linha">
           <input type="hidden" name="tipo" value="destino" />
           <input name="chat" className="auto__campo" placeholder="@grupo ou t.me/grupo" required aria-label="Grupo de destino" />

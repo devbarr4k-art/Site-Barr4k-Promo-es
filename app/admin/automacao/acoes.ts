@@ -200,10 +200,21 @@ export async function definirGeral(f: FormData) {
   await guarda();
   const chat = txt(f, "chat");
   if (!/^\d+@newsletter$/i.test(chat)) voltar("Use o id do canal (…@newsletter).", "whatsapp", true);
-  await db().from("auto_grupos").delete().eq("tipo", "destino").eq("nicho", "geral");
+  await db().from("auto_grupos").delete().eq("tipo", "destino").eq("nicho", "geral").like("chat", "%@newsletter");
   const { error } = await db().from("auto_grupos").insert({ chat, tipo: "destino", nicho: "geral" });
   if (error) voltar(`Não salvou: ${error.message}`, "whatsapp", true);
   voltar("Canal geral ligado.", "whatsapp");
+}
+
+/** Canal geral do Telegram: recebe todas as ofertas, encaminhadas do canal do nicho. Só um. */
+export async function definirGeralTg(f: FormData) {
+  await guarda();
+  const chat = nomeCanal(txt(f, "chat"));
+  if (!chat) voltar("Coloque o @ do canal.", "telegram", true);
+  await db().from("auto_grupos").delete().eq("tipo", "destino").eq("nicho", "geral").like("chat", "@%");
+  const { error } = await db().from("auto_grupos").insert({ chat: `@${chat}`, tipo: "destino", nicho: "geral" });
+  if (error) voltar(`Não salvou: ${error.message}`, "telegram", true);
+  voltar(`Canal geral @${chat} ligado.`, "telegram");
 }
 
 export async function removerCanal(f: FormData) {

@@ -71,8 +71,9 @@ export function paraHtml(texto: string) {
 const alvoDe = (chat: string) => (/^-?\d+$/.test(chat.trim()) ? chat.trim() : `@${nomeCanal(chat)}`);
 
 async function resposta(r: Response) {
-  const j = (await r.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  const j = (await r.json().catch(() => ({}))) as { ok?: boolean; description?: string; result?: { message_id?: number } };
   if (!j.ok) throw new Error(traduzir(j.description ?? `Telegram respondeu ${r.status}`));
+  return j.result?.message_id ?? null;
 }
 
 export async function postar(token: string, chat: string, texto: string) {
@@ -87,7 +88,7 @@ export async function postar(token: string, chat: string, texto: string) {
     }),
     signal: AbortSignal.timeout(15000),
   });
-  await resposta(r);
+  return resposta(r);
 }
 
 /** Foto com legenda (limite do Telegram: 1024 caracteres na legenda). */
@@ -100,7 +101,18 @@ export async function postarFoto(token: string, chat: string, foto: ArrayBuffer,
   f.set("parse_mode", "HTML");
   f.set("photo", new Blob([foto], { type: "image/png" }), "oferta.png");
   const r = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: f, signal: AbortSignal.timeout(20000) });
-  await resposta(r);
+  return resposta(r);
+}
+
+/** Encaminha uma postagem de um canal pra outro (aparece "Encaminhada de …" com o nome do canal de origem). */
+export async function encaminhar(token: string, de: string, mensagem: number, para: string) {
+  const r = await fetch(`https://api.telegram.org/bot${token}/forwardMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: alvoDe(para), from_chat_id: alvoDe(de), message_id: mensagem }),
+    signal: AbortSignal.timeout(15000),
+  });
+  return resposta(r);
 }
 
 function traduzir(m: string) {
