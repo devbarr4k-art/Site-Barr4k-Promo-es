@@ -119,7 +119,7 @@ export const NICHOS: Nicho[] = [
     desc: "Tênis, suplemento, equipamento e roupa fitness.",
     href: "https://t.me/achou_esportes",
     hero: {
-      frase: "*Seu treino* não precisa custar caro!",
+      frase: "*Seu treino*|não precisa|custar caro!",
       final: "*Seu treino*|não precisa|custar caro!",
       sub: "Tênis, roupa, whey e equipamento. Do treino em casa ao futebol de domingo.",
       cats: [
