@@ -113,6 +113,7 @@ function Btn({
   children,
   variant = "lime",
   size = "lg",
+  direto,
 }: {
   canal?: "telegram" | "whatsapp";
   origem: string;
@@ -120,9 +121,10 @@ function Btn({
   children: string;
   variant?: "lime" | "white";
   size?: "lg" | "sm";
+  direto?: string;
 }) {
   return (
-    <GateLink canal={canal} origem={origem} className={`btn btn--${variant} btn--${size}`}>
+    <GateLink canal={canal} origem={origem} direto={direto} className={`btn btn--${variant} btn--${size}`}>
       <span className="btn__fill" aria-hidden="true" />
       <span className="btn__ico" aria-hidden="true">
         <span className="btn__ico-a">{icon}</span>
@@ -349,7 +351,7 @@ export default async function Home() {
         </nav>
         <Link className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></Link>
         {/* Entrar do topo: grupo principal do WhatsApp (ACHOU Ofertas, recebe todas as ofertas) */}
-        <Btn origem="navbar" canal="whatsapp" icon={<WhatsIcon size={14} />} size="sm">
+        <Btn origem="navbar" canal="whatsapp" direto={LINKS.whatsapp} icon={<WhatsIcon size={14} />} size="sm">
           Entrar
         </Btn>
       </header>

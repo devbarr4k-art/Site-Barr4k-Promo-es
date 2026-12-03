@@ -98,13 +98,32 @@ export function GateLink({
   className,
   style,
   children,
+  direto,
 }: {
   canal?: Canal;
   origem: string;
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
+  /** link aberto direto, sem formulário nem popup */
+  direto?: string;
 }) {
+  if (direto)
+    return (
+      <a
+        href={direto}
+        target="_blank"
+        rel="noopener"
+        className={className}
+        style={style}
+        onClick={() => {
+          rastrear("clique", { c: canal, o: origem });
+          rastrear("grupo", { c: canal, o: origem });
+        }}
+      >
+        {children}
+      </a>
+    );
   return (
     <a
       href="#entrar"
