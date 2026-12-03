@@ -59,8 +59,50 @@ export async function postarWhats(grupo: string, texto: string, foto?: ArrayBuff
   await chamar("message/sendText", { number, text: texto });
 }
 
-/** Grupos e canais do WhatsApp do número conectado (pra escolher onde postar). */
-export async function listarGruposWhats(): Promise<{ id: string; nome: string; canal?: boolean }[]> {
+type ChatEvo = {
+  remoteJid?: string;
+  id?: string;
+  name?: string;
+  pushName?: string;
+  lastMessage?: { message?: { conversation?: string; extendedTextMessage?: { text?: string }; imageMessage?: { caption?: string } } };
+};
+const textoDe = (m?: ChatEvo["lastMessage"]) =>
+  (m?.message?.conversation || m?.message?.extendedTextMessage?.text || m?.message?.imageMessage?.caption || "").trim().slice(0, 80);
+
+async function postarEvo<T>(caminho: string, corpo: unknown): Promise<T | null> {
+  try {
+    const r = await fetch(`${base}/${caminho}/${instancia}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", apikey: key },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(25000),
+    });
+    return r.ok ? ((await r.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Versão da Evolution (canais do WhatsApp só funcionam nas versões novas). */
+export async function versaoEvolution(): Promise<string | null> {
+  try {
+    const r = await fetch(`${base}/`, { headers: { apikey: key }, signal: AbortSignal.timeout(10000) });
+    const j = (await r.json().catch(() => ({}))) as { version?: string };
+    return j.version ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export type DestinoWhats = { id: string; nome: string; canal?: boolean; ultima?: string };
+
+/**
+ * Grupos e canais do WhatsApp do número conectado (pra escolher onde postar).
+ * O WhatsApp não lista canais: um canal só aparece aqui depois que passa uma mensagem nele
+ * com o número conectado (ex.: o dono posta "casa" no ACHOU Casa). O texto da última
+ * mensagem vem junto, pra saber qual canal é qual.
+ */
+export async function listarGruposWhats(): Promise<DestinoWhats[]> {
   const r = await fetch(`${base}/group/fetchAllGroups/${instancia}?getParticipants=false`, {
     headers: { apikey: key },
     signal: AbortSignal.timeout(25000),
@@ -68,22 +110,28 @@ export async function listarGruposWhats(): Promise<{ id: string; nome: string; c
   if (!r.ok) throw new Error(`Evolution respondeu ${r.status}`);
   const j = (await r.json().catch(() => [])) as { id?: string; subject?: string }[];
   const grupos = (Array.isArray(j) ? j : []).filter((g) => g.id).map((g) => ({ id: g.id!, nome: g.subject || g.id! }));
-  // canais (…@newsletter) aparecem nas conversas do número; se a Evolution não listar, fica só com os grupos
-  const canais = await fetch(`${base}/chat/findChats/${instancia}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", apikey: key },
-    body: "{}",
-    signal: AbortSignal.timeout(25000),
-  })
-    .then((x) => (x.ok ? x.json() : []))
-    .then((l: { remoteJid?: string; id?: string; name?: string; pushName?: string }[]) =>
-      (Array.isArray(l) ? l : [])
-        .map((c) => ({ id: c.remoteJid || c.id || "", nome: c.name || c.pushName || "" }))
-        .filter((c) => /@newsletter$/.test(c.id))
-        .map((c) => ({ id: c.id, nome: c.nome || c.id, canal: true })),
-    )
-    .catch(() => []);
-  return [...canais, ...grupos];
+
+  const canais = new Map<string, DestinoWhats>();
+  const somar = (id: string, nome?: string, ultima?: string) => {
+    if (!/@newsletter$/.test(id)) return;
+    const atual = canais.get(id);
+    canais.set(id, { id, canal: true, nome: nome || atual?.nome || "Canal do WhatsApp", ultima: ultima || atual?.ultima });
+  };
+  // 1) conversas do número (a Evolution guarda a última mensagem de cada uma)
+  const chats = await postarEvo<ChatEvo[]>("chat/findChats", {});
+  for (const c of Array.isArray(chats) ? chats : []) somar(c.remoteJid || c.id || "", c.name || c.pushName, textoDe(c.lastMessage));
+  // 2) versões novas da Evolution têm uma rota só de canais
+  const ch = await postarEvo<{ records?: { remoteJid?: string }[] } | { remoteJid?: string }[]>("chat/findChannels", { page: 1, limit: 100 });
+  const lista = Array.isArray(ch) ? ch : (ch?.records ?? []);
+  for (const c of lista) somar(c.remoteJid || "");
+  // 3) mensagens recentes (pega canal que não virou "conversa")
+  const msgs = await postarEvo<{ messages?: { records?: { key?: { remoteJid?: string }; message?: NonNullable<ChatEvo["lastMessage"]>["message"] }[] } }>(
+    "chat/findMessages",
+    { where: {}, page: 1, offset: 500 },
+  );
+  for (const m of msgs?.messages?.records ?? []) somar(m.key?.remoteJid || "", undefined, textoDe({ message: m.message }));
+
+  return [...canais.values(), ...grupos];
 }
 
 function traduzir(m: string) {

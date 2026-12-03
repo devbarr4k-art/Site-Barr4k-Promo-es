@@ -7257,3 +7257,7 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .tgl__linha strong { font-size: 13.5px; }
   .tgl__prev { font-size: 12.5px; }
 }
+.wpassos { display: grid; gap: 6px; margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--off); }
+.wpassos li::marker { color: var(--lime); font-weight: 700; }
+.wmanual { margin-top: 12px; }
+.wmanual form { margin-top: 10px; }
