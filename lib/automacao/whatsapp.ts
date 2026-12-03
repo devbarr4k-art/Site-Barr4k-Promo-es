@@ -186,3 +186,21 @@ export async function testarWhats(chat: string, fotoUrl: string | null, encaminh
   const foto = fotoUrl ? await crua("message/sendMedia", { number: chat, mediatype: "image", mimetype: "image/jpeg", fileName: "teste.jpg", caption: "Teste com foto (pode apagar)", media: fotoUrl, ...extra }) : null;
   return { texto, foto };
 }
+
+/** Diagnóstico (painel): últimas mensagens que a Evolution guardou de um grupo/canal, com o status de entrega. */
+export async function ultimasMensagens(jid: string, limite = 10) {
+  const r = await postarEvo<unknown>("chat/findMessages", { where: { key: { remoteJid: jid } }, page: 1, offset: limite });
+  const lista = (Array.isArray(r) ? r : ((r as { messages?: { records?: unknown[] } })?.messages?.records ?? [])) as Record<string, unknown>[];
+  return lista.slice(0, limite).map((m) => {
+    const msg = (m.message ?? {}) as Record<string, { caption?: string; text?: string } | string>;
+    const corpo = msg.imageMessage as { caption?: string } | undefined;
+    const ext = msg.extendedTextMessage as { text?: string } | undefined;
+    return {
+      quando: m.messageTimestamp,
+      tipo: m.messageType,
+      status: m.status ?? (m.MessageUpdate as { status?: string }[] | undefined)?.at?.(-1)?.status ?? null,
+      deMim: (m.key as { fromMe?: boolean } | undefined)?.fromMe ?? null,
+      texto: String(corpo?.caption ?? ext?.text ?? msg.conversation ?? "").slice(0, 80),
+    };
+  });
+}
