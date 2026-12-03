@@ -7431,18 +7431,34 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .gate__carregando { color: var(--g2); font-size: 13px !important; }
 @media (max-width: 380px) { .gate__grupos { grid-template-columns: 1fr; } }
 
-/* painel: recorte do ícone do grupo (zoom + arrastar + aparar bordas) */
+/* painel: recorte de qualquer foto (janela por cima: formato, zoom, arrastar, aparar bordas) */
 .lped__icone-bts { display: flex; flex-wrap: wrap; gap: 8px; }
-.lped__recorte { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 14px; border-radius: 16px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .02); }
-.lped__recorte-area { flex: none; position: relative; display: grid; place-items: center; border-radius: 14px; overflow: hidden; cursor: grab; touch-action: none; outline: 2px solid var(--cor, var(--lime)); outline-offset: -2px;
+.lped__recorte { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line-2); border-radius: 20px; background: #111; color: var(--off); }
+.lped__recorte::backdrop { background: rgb(0 0 0 / .7); backdrop-filter: blur(3px); }
+.lped__recorte-box { display: grid; gap: 12px; padding: 18px; }
+.lped__recorte-box h3 { margin: 0; font-size: 18px; }
+.lped__recorte-fmt { display: flex; flex-wrap: wrap; gap: 6px; }
+.lped__recorte-fmt button { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--off); font: inherit; font-size: 13px; cursor: pointer; }
+.lped__recorte-fmt button.is-on { background: var(--lime); border-color: var(--lime); color: #050505; font-weight: 700; }
+.lped__recorte-palco { display: grid; place-items: center; min-height: 316px; padding: 8px; border-radius: 14px; background: #0a0a0a; }
+.lped__recorte-area { position: relative; display: grid; place-items: center; max-width: 100%; overflow: hidden; cursor: grab; touch-action: none; outline: 2px solid var(--lime); border-radius: 4px;
   background: repeating-conic-gradient(#e9e9e9 0 25%, #fff 0 50%) 0 0 / 20px 20px; color: #555; font-size: 13px; }
 .lped__recorte-area:active { cursor: grabbing; }
 .lped__recorte-area canvas { display: block; pointer-events: none; }
-.lped__recorte-ctl { flex: 1 1 220px; display: grid; gap: 10px; min-width: 0; }
-.lped__recorte-ctl label { display: grid; gap: 6px; font-size: 13px; color: var(--g1); }
-.lped__recorte-ctl input[type="range"] { width: 100%; accent-color: var(--cor, var(--lime)); }
-.lped__recorte-ctl p { margin: 0; font-size: 12.5px; color: var(--g2); }
-.lped__recorte-bts { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (max-width: 400px) { .lped__recorte-area { width: 100% !important; aspect-ratio: 1; height: auto !important; } .lped__recorte-area canvas { width: 100% !important; height: auto !important; } }
+.lped__recorte-zoom { display: grid; gap: 6px; font-size: 13px; color: var(--g1); }
+.lped__recorte-zoom input { width: 100%; accent-color: var(--lime); }
+.lped__recorte-dica { margin: 0; font-size: 12.5px; color: var(--g2); }
+.lped__recorte-bts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lped__recorte-esp { flex: 1; }
+@media (max-width: 400px) { .lped__recorte-area { aspect-ratio: auto; } .lped__recorte-palco { min-height: 0; } }
 .lped__trocar--recorte { right: auto; left: 12px; background: var(--cor, var(--lime)); color: #050505; }
+.lped__cat .lped__trocar, .lped__provaed .lped__trocar { height: 30px; padding: 0 10px; font-size: 12px; right: 8px; bottom: 8px; }
+.lped__cat .lped__trocar--recorte, .lped__provaed .lped__trocar--recorte { left: 8px; right: auto; }
 .lped__trocar--recorte:hover { background: #050505; color: var(--off); }
+/* quadro estreito (card da comparação, celular): botões menores e o de recorte só com a tesoura */
+.lped__foto { container-type: inline-size; }
+@container (max-width: 320px) {
+  .lped__foto .lped__trocar { height: 30px; padding: 0 10px; font-size: 12px; right: 8px; bottom: 8px; }
+  .lped__foto .lped__trocar--recorte { left: 8px; right: auto; width: 30px; padding: 0; }
+  .lped__foto .lped__trocar--recorte span { display: none; }
+}

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { CardDepoimento } from "@/components/Depoimentos";
 import { Bolt } from "@/components/Logo";
 import { NICHOS_LANDING, brl, perfilDoNicho, type Nicho } from "@/lib/config";
@@ -104,6 +105,7 @@ async function reduzir(f: File): Promise<{ blob: Blob; w: number; h: number }> {
 /** Avatar redondo da avaliação: troca (sobe pro Storage) ou tira (volta pras iniciais). */
 function Avatar({ nicho, src, nome, onFoto, onErro }: { nicho: string; src: string; nome: string; onFoto: (url: string) => void; onErro: (m: string) => void }) {
   const [subindo, setSubindo] = useState(false);
+  const [recortando, setRecortando] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const iniciais = (nome || "?").split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("");
   const subir = async (f?: File | null) => {
@@ -144,10 +146,16 @@ function Avatar({ nicho, src, nome, onFoto, onErro }: { nicho: string; src: stri
         {subindo ? "Enviando…" : src ? "Trocar" : "Pôr foto"}
       </button>
       {src && (
+        <button type="button" onClick={() => setRecortando(true)} disabled={subindo}>
+          ✂ Recortar
+        </button>
+      )}
+      {src && (
         <button type="button" className="is-fora" onClick={() => onFoto("")} disabled={subindo}>
           Tirar
         </button>
       )}
+      {recortando && src && <Recorte nicho={nicho} src={src} aspectoAtual={1} formatoInicial="quadrado" onPronto={(url) => onFoto(url)} onFechar={() => setRecortando(false)} onErro={onErro} />}
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => subir(e.target.files?.[0])} />
     </div>
   );
@@ -159,8 +167,9 @@ const off = (de: number, por: number) => (de > 0 && por > 0 && por < de ? Math.r
 const soNumero = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 /** Caixa de foto: arrasta ou clica, reduz e sobe pro Storage. */
-function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro, onRecortar }: { nicho: string; src: string; w: number; h: number; alto?: number; onFoto: (url: string, w: number, h: number) => void; onErro: (m: string) => void; onRecortar?: () => void }) {
+function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro, recortarAoSubir, formatoRecorte }: { nicho: string; src: string; w: number; h: number; alto?: number; onFoto: (url: string, w: number, h: number) => void; onErro: (m: string) => void; recortarAoSubir?: boolean; formatoRecorte?: Formato }) {
   const [subindo, setSubindo] = useState(false);
+  const [recortando, setRecortando] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const subir = async (f?: File | null) => {
     if (!f) return;
@@ -174,6 +183,7 @@ function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro, onRecortar }: { ni
       const r = await enviarFoto(fd);
       if (!r.ok) throw new Error(r.erro);
       onFoto(r.url, r0.w, r0.h);
+      if (recortarAoSubir) setRecortando(true);
     } catch (e) {
       onErro(e instanceof Error ? e.message : "Não deu pra enviar a foto.");
     } finally {
@@ -196,10 +206,13 @@ function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro, onRecortar }: { ni
       <button type="button" className="lped__trocar" onClick={() => input.current?.click()} disabled={subindo}>
         {subindo ? "Enviando…" : "Trocar imagem"}
       </button>
-      {onRecortar && src && !subindo && (
-        <button type="button" className="lped__trocar lped__trocar--recorte" onClick={onRecortar}>
-          ✂ Recortar / aumentar
+      {src && !subindo && (
+        <button type="button" className="lped__trocar lped__trocar--recorte" onClick={() => setRecortando(true)} title="Recortar / aumentar">
+          ✂ <span>Recortar</span>
         </button>
+      )}
+      {recortando && src && (
+        <Recorte nicho={nicho} src={src} aspectoAtual={w && h ? w / h : 1} formatoInicial={formatoRecorte} onPronto={onFoto} onFechar={() => setRecortando(false)} onErro={onErro} />
       )}
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => subir(e.target.files?.[0])} />
     </div>
@@ -207,11 +220,21 @@ function Foto({ nicho, src, w, h, alto = 200, onFoto, onErro, onRecortar }: { ni
 }
 
 /**
- * Recorte do ícone do grupo: aumenta (zoom), arrasta pra posicionar e apara a sobra em volta.
- * Sai um PNG/WebP quadrado de 512 px com o fundo transparente preservado.
+ * Recorte de qualquer foto do painel (ícone, tópicos, card, posts, avaliações, avatar), numa janela por cima.
+ * Aumenta (zoom), arrasta pra posicionar, escolhe o formato e apara a sobra em volta.
+ * Sai um WebP (fundo transparente preservado) com o lado maior de até 900 px.
  */
-const VIEW = 260;
-const SAIDA = 512;
+const CAIXA = 300; // lado maior da prévia, em px
+const LADO_SAIDA = 900;
+
+type Formato = "atual" | "quadrado" | "deitado" | "em-pe" | "justo";
+const FORMATOS: { id: Formato; nome: string }[] = [
+  { id: "atual", nome: "Como está" },
+  { id: "quadrado", nome: "Quadrado" },
+  { id: "deitado", nome: "Deitado" },
+  { id: "em-pe", nome: "Em pé" },
+  { id: "justo", nome: "Justo no objeto" },
+];
 
 async function carregarBitmap(src: string) {
   const r = await fetch(src, { cache: "no-store" });
@@ -245,18 +268,75 @@ function caixaDoDesenho(bmp: ImageBitmap) {
   return { x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k };
 }
 
-function RecorteIcone({ nicho, src, onPronto, onFechar, onErro }: { nicho: string; src: string; onPronto: (url: string, w: number, h: number) => void; onFechar: () => void; onErro: (m: string) => void }) {
+function Recorte({ nicho, src, aspectoAtual, formatoInicial = "atual", onPronto, onFechar, onErro }: { nicho: string; src: string; aspectoAtual: number; formatoInicial?: Formato; onPronto: (url: string, w: number, h: number) => void; onFechar: () => void; onErro: (m: string) => void }) {
   const [bmp, setBmp] = useState<ImageBitmap | null>(null);
+  const [formato, setFormato] = useState<Formato>(formatoInicial);
+  const [justo, setJusto] = useState(1); // proporção do objeto (formato "justo")
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [salvando, setSalvando] = useState(false);
   const arrasto = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
   const tela = useRef<HTMLCanvasElement>(null);
+  const dialogo = useRef<HTMLDialogElement>(null);
+
+  const aspecto = Math.min(4, Math.max(0.25, { atual: aspectoAtual || 1, quadrado: 1, deitado: 16 / 9, "em-pe": 4 / 5, justo }[formato]));
+  const vw = aspecto >= 1 ? CAIXA : CAIXA * aspecto;
+  const vh = aspecto >= 1 ? CAIXA / aspecto : CAIXA;
+  const base = bmp ? Math.min(vw / bmp.width, vh / bmp.height) : 1;
+  const escala = base * zoom;
+
+  const desenhar = (ctx: CanvasRenderingContext2D, f: number) => {
+    if (!bmp) return;
+    const w = bmp.width * escala;
+    const h = bmp.height * escala;
+    ctx.clearRect(0, 0, vw * f, vh * f);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bmp, (vw / 2 + pos.x - w / 2) * f, (vh / 2 + pos.y - h / 2) * f, w * f, h * f);
+  };
+  useEffect(() => {
+    const c = tela.current;
+    if (!c || !bmp) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.round(vw * dpr);
+    c.height = Math.round(vh * dpr);
+    desenhar(c.getContext("2d")!, dpr);
+  });
+
+  // encaixa o objeto (sem a sobra em volta) no quadro, com uma folguinha
+  const aparar = (fmt: Formato = formato) => bmp && encaixar(bmp, fmt);
+  function encaixar(bmp: ImageBitmap, fmt: Formato) {
+    const cx = caixaDoDesenho(bmp);
+    if (!cx) return onErro("A imagem parece vazia.");
+    const a = Math.min(4, Math.max(0.25, { atual: aspectoAtual || 1, quadrado: 1, deitado: 16 / 9, "em-pe": 4 / 5, justo: cx.w / cx.h }[fmt]));
+    const w = a >= 1 ? CAIXA : CAIXA * a;
+    const h = a >= 1 ? CAIXA / a : CAIXA;
+    const folga = fmt === "justo" ? 0.98 : 0.92;
+    const s = Math.min((w * folga) / cx.w, (h * folga) / cx.h);
+    const b0 = Math.min(w / bmp.width, h / bmp.height);
+    setZoom(s / b0);
+    setPos({ x: (bmp.width / 2 - (cx.x + cx.w / 2)) * s, y: (bmp.height / 2 - (cx.y + cx.h / 2)) * s });
+  }
+
+  const trocarFormato = (f: Formato) => {
+    setFormato(f);
+    if (f === "justo") aparar("justo");
+    else {
+      setZoom(1);
+      setPos({ x: 0, y: 0 });
+    }
+  };
 
   useEffect(() => {
+    dialogo.current?.showModal();
     let vivo = true;
     carregarBitmap(src)
-      .then((b) => vivo && setBmp(b))
+      .then((b) => {
+        if (!vivo) return;
+        setBmp(b);
+        const cx = caixaDoDesenho(b);
+        if (cx) setJusto(cx.w / cx.h);
+        if (formatoInicial === "justo") encaixar(b, "justo");
+      })
       .catch((e) => {
         onErro(e instanceof Error ? e.message : "Não deu pra abrir a imagem.");
         onFechar();
@@ -266,39 +346,7 @@ function RecorteIcone({ nicho, src, onPronto, onFechar, onErro }: { nicho: strin
     };
   }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const base = bmp ? VIEW / Math.max(bmp.width, bmp.height) : 1;
-  const escala = base * zoom;
-
-  // desenha a prévia (o mesmo cálculo da imagem final, só que em 260 px)
-  const desenhar = (ctx: CanvasRenderingContext2D, lado: number) => {
-    if (!bmp) return;
-    const f = lado / VIEW;
-    const w = bmp.width * escala;
-    const h = bmp.height * escala;
-    ctx.clearRect(0, 0, lado, lado);
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bmp, (VIEW / 2 + pos.x - w / 2) * f, (VIEW / 2 + pos.y - h / 2) * f, w * f, h * f);
-  };
-  useEffect(() => {
-    const c = tela.current;
-    if (!c || !bmp) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = VIEW * dpr;
-    c.height = VIEW * dpr;
-    desenhar(c.getContext("2d")!, VIEW * dpr);
-  });
-
-  const aparar = () => {
-    if (!bmp) return;
-    const cx = caixaDoDesenho(bmp);
-    if (!cx) return onErro("A imagem parece vazia.");
-    const s = (VIEW * 0.92) / Math.max(cx.w, cx.h);
-    setZoom(s / base);
-    setPos({ x: (bmp.width / 2 - (cx.x + cx.w / 2)) * s, y: (bmp.height / 2 - (cx.y + cx.h / 2)) * s });
-  };
-
   const mexerZoom = (z: number) => {
-    // aumenta mantendo o centro da prévia no lugar
     const k = z / zoom;
     setPos((p) => ({ x: p.x * k, y: p.y * k }));
     setZoom(z);
@@ -309,18 +357,19 @@ function RecorteIcone({ nicho, src, onPronto, onFechar, onErro }: { nicho: strin
     setSalvando(true);
     avisarSubida(1);
     try {
+      const f = LADO_SAIDA / CAIXA;
       const c = document.createElement("canvas");
-      c.width = SAIDA;
-      c.height = SAIDA;
-      desenhar(c.getContext("2d")!, SAIDA);
-      const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.92));
+      c.width = Math.round(vw * f);
+      c.height = Math.round(vh * f);
+      desenhar(c.getContext("2d")!, f);
+      const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.9));
       if (!blob) throw new Error("Não deu pra gerar a imagem.");
       const fd = new FormData();
       fd.set("nicho", nicho);
-      fd.set("foto", new File([blob], "icone.webp", { type: "image/webp" }));
+      fd.set("foto", new File([blob], "recorte.webp", { type: "image/webp" }));
       const r = await enviarFoto(fd);
       if (!r.ok) throw new Error(r.erro);
-      onPronto(r.url, SAIDA, SAIDA);
+      onPronto(r.url, c.width, c.height);
       onFechar();
     } catch (e) {
       onErro(e instanceof Error ? e.message : "Não deu pra salvar o recorte.");
@@ -330,36 +379,46 @@ function RecorteIcone({ nicho, src, onPronto, onFechar, onErro }: { nicho: strin
     }
   };
 
-  const zoomMax = 6;
-  return (
-    <div className="lped__recorte">
-      <div
-        className="lped__recorte-area"
-        style={{ width: VIEW, height: VIEW }}
-        onPointerDown={(e) => {
-          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-          arrasto.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
-        }}
-        onPointerMove={(e) => {
-          const a = arrasto.current;
-          // no celular a prévia encolhe: converte o movimento pra escala de 260 px
-          const f = VIEW / ((e.currentTarget as HTMLElement).clientWidth || VIEW);
-          if (a) setPos({ x: a.x + (e.clientX - a.px) * f, y: a.y + (e.clientY - a.py) * f });
-        }}
-        onPointerUp={() => (arrasto.current = null)}
-        onPointerCancel={() => (arrasto.current = null)}
-        onWheel={(e) => mexerZoom(Math.min(zoomMax, Math.max(0.5, zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08))))}
-      >
-        {bmp ? <canvas ref={tela} style={{ width: VIEW, height: VIEW }} aria-label="Prévia do recorte (arraste pra posicionar)" /> : <span>Abrindo a imagem…</span>}
-      </div>
-      <div className="lped__recorte-ctl">
-        <label>
+  const zoomMax = 8;
+  return createPortal(
+    <dialog ref={dialogo} className="lped__recorte" onClose={onFechar} onClick={(e) => e.target === dialogo.current && !salvando && onFechar()}>
+      <div className="lped__recorte-box">
+        <h3>Recortar imagem</h3>
+        <div className="lped__recorte-fmt" role="group" aria-label="Formato">
+          {FORMATOS.map((f) => (
+            <button key={f.id} type="button" className={formato === f.id ? "is-on" : ""} aria-pressed={formato === f.id} onClick={() => trocarFormato(f.id)} disabled={!bmp}>
+              {f.nome}
+            </button>
+          ))}
+        </div>
+        <div className="lped__recorte-palco">
+          <div
+            className="lped__recorte-area"
+            style={{ width: vw, height: vh }}
+            onPointerDown={(e) => {
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              arrasto.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
+            }}
+            onPointerMove={(e) => {
+              const a = arrasto.current;
+              // no celular a prévia encolhe: converte o movimento pra escala da prévia
+              const f = vw / ((e.currentTarget as HTMLElement).clientWidth || vw);
+              if (a) setPos({ x: a.x + (e.clientX - a.px) * f, y: a.y + (e.clientY - a.py) * f });
+            }}
+            onPointerUp={() => (arrasto.current = null)}
+            onPointerCancel={() => (arrasto.current = null)}
+            onWheel={(e) => mexerZoom(Math.min(zoomMax, Math.max(0.3, zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08))))}
+          >
+            {bmp ? <canvas ref={tela} style={{ width: "100%", height: "100%" }} aria-label="Prévia do recorte (arraste pra posicionar)" /> : <span>Abrindo a imagem…</span>}
+          </div>
+        </div>
+        <label className="lped__recorte-zoom">
           <span>Tamanho</span>
-          <input type="range" min={0.5} max={zoomMax} step={0.01} value={zoom} onChange={(e) => mexerZoom(Number(e.target.value))} disabled={!bmp} />
+          <input type="range" min={0.3} max={zoomMax} step={0.01} value={zoom} onChange={(e) => mexerZoom(Number(e.target.value))} disabled={!bmp} />
         </label>
-        <p>Arraste a imagem pra posicionar. A rodinha do mouse também aumenta.</p>
+        <p className="lped__recorte-dica">Arraste a imagem pra posicionar. A rodinha do mouse também aumenta. “Aparar bordas” encaixa o objeto no quadro.</p>
         <div className="lped__recorte-bts">
-          <button type="button" className="adm__btn adm__btn--ghost" onClick={aparar} disabled={!bmp}>
+          <button type="button" className="adm__btn adm__btn--ghost" onClick={() => aparar()} disabled={!bmp}>
             ✂ Aparar bordas
           </button>
           <button
@@ -373,6 +432,7 @@ function RecorteIcone({ nicho, src, onPronto, onFechar, onErro }: { nicho: strin
           >
             Desfazer
           </button>
+          <span className="lped__recorte-esp" />
           <button type="button" className="adm__btn adm__btn--ghost" onClick={onFechar} disabled={salvando}>
             Cancelar
           </button>
@@ -381,7 +441,8 @@ function RecorteIcone({ nicho, src, onPronto, onFechar, onErro }: { nicho: strin
           </button>
         </div>
       </div>
-    </div>
+    </dialog>,
+    document.body,
   );
 }
 
@@ -475,7 +536,6 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const [secao, setSecao] = useState<Secao>("leque");
   const [prova, setProva] = useState(0);
   const [pagProvas, setPagProvas] = useState(0);
-  const [recortando, setRecortando] = useState(false);
   const [subindo, setSubindo] = useState(0);
   useEffect(() => {
     const f = (e: Event) => setSubindo((n) => Math.max(0, n + ((e as CustomEvent).detail as number)));
@@ -506,7 +566,6 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
   const trocarNicho = (novo: string) => {
     if (novo === id) return;
     if (mudou && !confirm("Tem alteração sem salvar nessa landing. Trocar mesmo assim?")) return;
-    setRecortando(false);
     const n = NICHOS_LANDING.find((x) => x.id === novo)!;
     setId(novo);
     setForm(formDe(n, salvos[novo]));
@@ -738,22 +797,11 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
               w={form.icone?.w || nicho.w || 512}
               h={form.icone?.h || nicho.h || 512}
               alto={170}
-              onFoto={(img, w, h) => {
-                setForm((f) => ({ ...f, icone: { img, w, h } }));
-                setRecortando(true); // ícone novo: já abre o recorte pra ajustar o tamanho
-              }}
+              onFoto={(img, w, h) => setForm((f) => ({ ...f, icone: { img, w, h } }))}
               onErro={erro}
-              onRecortar={() => setRecortando(true)}
+              recortarAoSubir
+              formatoRecorte="justo"
             />
-            {recortando && (form.icone?.img || nicho.img) ? (
-              <RecorteIcone
-                nicho={id}
-                src={form.icone?.img || nicho.img || ""}
-                onPronto={(img, w, h) => setForm((f) => ({ ...f, icone: { img, w, h } }))}
-                onFechar={() => setRecortando(false)}
-                onErro={erro}
-              />
-            ) : (
               <div className="lped__icone-bts">
                 {form.icone?.img && form.icone.img !== nicho.img && (
                   <button type="button" className="adm__btn adm__btn--ghost" onClick={() => setForm((f) => ({ ...f, icone: { img: nicho.img ?? "", w: nicho.w ?? 512, h: nicho.h ?? 512 } }))}>
@@ -761,7 +809,6 @@ export function Editor({ inicial, cfg: cfgInicial }: { inicial: string; cfg: Con
                   </button>
                 )}
               </div>
-            )}
           </div>
         </Bloco>
 
