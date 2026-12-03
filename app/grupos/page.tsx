@@ -8,6 +8,8 @@ import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Leque } from "@/components/Leque";
 import { nichosDoSite } from "@/lib/landings";
 import { fraseLimpa } from "@/components/TituloCor";
+import { GateLink } from "@/components/LeadGate";
+import { WhatsIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
   title: "Grupos da ACHOU · um pra cada coisa",
@@ -126,6 +128,17 @@ export default async function Grupos() {
               <p>Entre em quantos quiser, cada grupo só posta do próprio assunto.</p>
             </div>
             <div className="mais">
+              {/* grupo principal do WhatsApp: recebe as ofertas de todos os grupos */}
+              <GateLink canal="whatsapp" origem="grupos-tudo" className="feat feat--grupo feat--tudo">
+                <span className="feat__emoji feat__emoji--fogo" aria-hidden="true">🔥</span>
+                <span className="feat__selo">
+                  <WhatsIcon size={13} /> Grupo principal do WhatsApp
+                </span>
+                <span className="feat__marca">ACHOU</span>
+                <span className="feat__nome">Tudo!</span>
+                <span className="feat__frase">Aqui você recebe todas as ofertas!</span>
+                <span className="feat__cta feat__cta--div">Entrar no grupo ↗</span>
+              </GateLink>
               {grupos.map((n) => {
                 const seg = n.nome.replace(/^ACHOU\s+/i, "");
                 const conteudo = (

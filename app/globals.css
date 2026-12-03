@@ -7593,3 +7593,27 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .ld-seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .ld-seg a { flex: none; }
 }
+
+/* celular: leque mais aberto — os posts de trás saem pros lados (aparece metade de cada um) em vez de sumirem atrás do da frente */
+@media (max-width: 900px) {
+  .hubposts, .land__arte .hubposts--land { max-width: 420px; min-height: 400px; }
+  .hubposts .tgpost { width: 208px; }
+  .hubposts__tras { top: 34px; left: -9%; translate: 0 0; rotate: -10deg; opacity: .92; scale: .9; }
+  .hubposts__dir { top: 34px; left: 109%; translate: -100% 0; rotate: 10deg; opacity: .92; scale: .9; }
+  .hubposts__frente { top: 8px; }
+  .hubposts__tras .tgpost, .hubposts__dir .tgpost { filter: brightness(.8); }
+}
+
+/* comparações (home, /grupos e landings): o grupo bagunçado ("Ofertas do Zé") com borda vermelha.
+   O cinza e a transparência vão pro conteúdo, pra borda continuar vermelha forte. */
+.chat--spam { filter: none; opacity: 1; border: 2px solid #ff3b3b; box-shadow: 0 0 0 4px rgb(255 59 59 / .12), 0 0 40px -10px rgb(255 59 59 / .5); }
+.chat--spam > * { filter: grayscale(1); opacity: .6; }
+
+/* /grupos: card do grupo principal do WhatsApp (ACHOU Tudo!) — ocupa 2 colunas e brilha no lima */
+.feat--tudo { --cor: var(--lime); grid-column: span 2; position: relative; border-color: rgb(198 255 0 / .55) !important; background: radial-gradient(120% 120% at 100% 0, rgb(198 255 0 / .18), transparent 60%), #0e0e0e; cursor: pointer; }
+.feat--tudo .feat__nome { color: var(--lime); }
+.feat__emoji--fogo { font-size: 64px; line-height: 1; filter: drop-shadow(0 6px 16px rgb(255 120 0 / .45)); animation: fogoTudo 2.4s ease-in-out infinite; }
+@keyframes fogoTudo { 50% { transform: translateY(-4px) scale(1.06); } }
+.feat__selo { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgb(37 211 102 / .15); color: #6ee59b; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 700px) { .feat--tudo { grid-column: 1 / -1; } .feat__selo { position: static; justify-self: start; order: -1; } }
+@media (prefers-reduced-motion: reduce) { .feat__emoji--fogo { animation: none; } }

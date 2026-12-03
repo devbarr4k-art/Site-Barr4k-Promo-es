@@ -348,7 +348,8 @@ export default async function Home() {
           <Link href="/promocoes" className="is-promo">Promoções</Link>
         </nav>
         <Link className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></Link>
-        <Btn origem="navbar" icon={<TelegramIcon size={14} />} size="sm">
+        {/* Entrar do topo: grupo principal do WhatsApp (ACHOU Ofertas, recebe todas as ofertas) */}
+        <Btn origem="navbar" canal="whatsapp" icon={<WhatsIcon size={14} />} size="sm">
           Entrar
         </Btn>
       </header>
