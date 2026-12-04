@@ -12,6 +12,7 @@ import { processar, TEMPLATE_PADRAO } from "@/lib/automacao/oferta";
 import { gravarEnsino, lerEnsino, limparEnsino } from "@/lib/automacao/ensino";
 import { canalDoNicho, classificar, nichoDoCanal, nichoValido, tituloDaLegenda, juntarNichos, nichosDe } from "@/lib/automacao/nicho";
 import { NICHOS } from "@/lib/config";
+import { classificarOferta, novoCiclo } from "@/lib/automacao/nicho-ia";
 
 /** nicho vindo do formulário: id válido ou null ("sem nicho") */
 const nichoDo = (f: FormData, k = "nicho") => {
@@ -336,7 +337,8 @@ export async function addOferta(f: FormData) {
   const r = await processar(msg, [], cfg);
   if (!r.ok) voltar(`Não entrou: ${r.motivo}.`, "fila", true, txt(f, "volta"));
   // colou dentro da seção de um nicho: entra nele; senão, o robô descobre pelo nome do produto
-  const nicho = nichoDo(f) ?? classificar(r.titulo, msg, null, await lerEnsino());
+  novoCiclo();
+  const nicho = nichoDo(f) ?? (await classificarOferta(r.titulo, msg, r.imagem, null, await lerEnsino()));
   await inserirOferta({
     origem: "manual",
     imagem: r.imagem,
