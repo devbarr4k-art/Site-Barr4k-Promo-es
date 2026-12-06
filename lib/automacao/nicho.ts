@@ -311,3 +311,35 @@ export const juntarNichos = (ids: string[]): string | null => {
 
 /** Filtro do PostgREST: o campo contém esse nicho (sozinho ou no meio da lista). */
 export const filtroTemNicho = (id: string) => `nicho.eq.${id},nicho.like."${id},*",nicho.like."*,${id}",nicho.like."*,${id},*"`;
+
+// ───────── segundo grupo ─────────
+// Alguns produtos são de dois grupos ao mesmo tempo (pedido do cliente em 06/12/2026):
+// short tactel de academia = Esportes + Moda; cadeira ergonômica/gamer = Games + Casa.
+// Regras fixas em vez de pontos: o filtro de palavras tem "não" que separam esses grupos de propósito.
+const ROUPA = /\b(short|shorts|bermuda|bermudas|camiseta|camisetas|camisa|regata|calca|calcas|legging|top|cropped|conjunto|jaqueta|corta vento|moletom|blusa|macaquinho|macacao|bone|meia|meias|tenis)\b/;
+const ESPORTIVO = /\b(academia|fitness|treino|dry ?fit|corrida|running|esportiv[oa]s?|tactel|crossfit|futebol|volei|ciclismo|caminhada|musculacao)\b/;
+const MASC = /\bmasculin[oa]s?\b/;
+const FEM = /\b(feminin[oa]s?|legging|cropped|top|para mulher)\b/;
+const MOVEL_PC = /\b(cadeira (de )?(escritorio|gamer|presidente|diretor|ergonomica)|cadeira .*\b(ergonomica|gamer|home office|escritorio)|mesa gamer|mesa (para|pra) (pc|computador)|escrivaninha|home office)\b/;
+const RELOGIO_ESPORTE = /\b(smartwatch|relogio inteligente|smartband)\b.*\b(esport|sport|corrida|fitness|gps)|\b(esport|sport|corrida|fitness|gps)\b.*\b(smartwatch|relogio inteligente|smartband)\b/;
+
+/** Par de grupos que o produto pede (ex.: ["esportes","modamasculina"]), ou null se nenhuma regra serve. */
+function parDoProduto(titulo: string): string[] | null {
+  const t = limpar(titulo);
+  if (ROUPA.test(t) && ESPORTIVO.test(t)) return ["esportes", ...(MASC.test(t) ? ["modamasculina"] : FEM.test(t) ? ["modafeminina"] : [])];
+  if (MOVEL_PC.test(t)) return ["games", "casa"];
+  if (RELOGIO_ESPORTE.test(t)) return ["games", "esportes"];
+  return null;
+}
+
+/**
+ * Principal + o segundo grupo, já no formato do banco ("esportes,modamasculina"). No máximo 2 grupos.
+ * Se a regra do par serve e o principal não tem nada a ver com ele (short de academia caiu em Aventura),
+ * vale o par.
+ */
+export function comExtras(titulo: string, principal: string | null): string | null {
+  const par = parDoProduto(titulo)?.filter((x) => nichoValido(x));
+  if (!par?.length) return principal;
+  const base = principal && par.includes(principal) ? principal : par[0];
+  return juntarNichos([base, ...par.filter((x) => x !== base)].slice(0, 2));
+}

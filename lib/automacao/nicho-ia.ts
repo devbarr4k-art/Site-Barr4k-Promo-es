@@ -2,7 +2,7 @@
 // Só entra quando as palavras-chave não têm certeza (nada bateu, ou dois grupos quase empatados).
 // Sem GEMINI_API_KEY na Vercel, cota do dia estourada ou erro: vale o filtro de palavras de sempre.
 import { NICHOS } from "@/lib/config";
-import { classificar, nichoValido, pontosDoProduto, type Ensino } from "./nicho";
+import { classificar, comExtras, nichoValido, pontosDoProduto, type Ensino } from "./nicho";
 
 // o modelo leve tem a maior cota grátis; se o nome sair do ar, tenta o Flash normal
 const MODELOS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"].filter(Boolean) as string[];
@@ -99,6 +99,7 @@ export async function nichoPelaFoto(titulo: string, texto: string, imagem: strin
  */
 export async function classificarOferta(titulo: string, texto: string, imagem: string | null, dica: string | null, ensino?: Ensino | null) {
   const certo = certeza(pontosDoProduto(titulo, texto, ensino));
-  if (certo) return certo;
-  return (await nichoPelaFoto(titulo, texto, imagem)) ?? classificar(titulo, texto, dica, ensino);
+  const principal = certo ?? (await nichoPelaFoto(titulo, texto, imagem)) ?? classificar(titulo, texto, dica, ensino);
+  // alguns produtos entram em dois grupos (short de academia: Esportes + Moda; cadeira gamer: Games + Casa)
+  return comExtras(titulo, principal);
 }
