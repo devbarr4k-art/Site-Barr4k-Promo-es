@@ -42,10 +42,11 @@ function lerValor(v: string) {
 const dataBr = (v: string) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? new Date(`${v}:00-03:00`).toISOString() : null);
 
 /** Textos da página vindos do formulário. Igual ao padrão = não grava (assim melhorias no padrão chegam sozinhas). */
-function lerTextos(f: FormData): Partial<Textos> {
-  const t: Partial<Textos> = {};
+function lerTextos(f: FormData): Partial<Textos> & { marcado?: boolean } {
+  // marcado: o título já vem do seletor de destaque (o que está entre ==assim== fica verde)
+  const t: Partial<Textos> & { marcado?: boolean } = { marcado: true };
   for (const k of ["chamada", "destaque", "subtitulo", "botao"] as const) {
-    const v = String(f.get(`tx_${k}`) ?? "").replace(/\r/g, "").trim().slice(0, k === "subtitulo" ? 600 : 60);
+    const v = String(f.get(`tx_${k}`) ?? "").replace(/\r/g, "").trim().slice(0, k === "subtitulo" ? 600 : k === "botao" ? 40 : 90);
     if (v && v !== PADRAO[k]) t[k] = v;
   }
   const passos = [0, 1, 2, 3]

@@ -8174,3 +8174,13 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .rk-hero { min-height: calc(100svh - 110px); display: grid; align-content: center; padding: 40px 0 90px; }
 @media (max-width: 900px) { .rk-hero { min-height: 0; padding: 30px 0 70px; } }
 .rka-site__dica { margin: 0 20px; }
+/* painel › Editar site: escolher as palavras do título com fundo verde */
+.rka-tit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 10px; }
+.rka-tit__linha { display: grid; gap: 8px; align-content: start; }
+.rka-tit__linha label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--g1); }
+.rka-tit__palavras { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; padding: 8px; border-radius: 12px; border: 1px dashed var(--line-2); background: #0a0a0a; }
+.rka-tit__p { padding: 4px 9px; border: 1px solid var(--line-2); border-radius: 6px; background: #151515; color: var(--off); font: 800 13px var(--display); text-transform: uppercase; cursor: pointer; transition: background .15s, color .15s; }
+.rka-tit__p:hover { border-color: var(--lime); }
+.rka-tit__p.is-hl { background: var(--lime); border-color: var(--lime); color: #0a0a0a; }
+.rka-tit__dica { grid-column: 1 / -1; }
+@media (max-width: 700px) { .rka-tit { grid-template-columns: minmax(0, 1fr); } }

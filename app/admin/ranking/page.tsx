@@ -7,6 +7,7 @@ import { avatares, BUCKET, fotosPremios, giros, iniciais, nomeCurto, premiosDe, 
 import { textosDe } from "@/lib/ranking/textos";
 import { Roleta } from "@/components/ranking/Roleta";
 import { PerguntasEditor } from "@/components/ranking/PerguntasEditor";
+import { TituloDestaque } from "@/components/ranking/TituloDestaque";
 import LoginForm from "../LoginForm";
 import Sair from "../Sair";
 import { Paginacao } from "../Paginacao";
@@ -624,14 +625,9 @@ async function AbaSite({ atual, volta }: { atual: Sorteio | null; volta: string 
             <b>1</b> Topo da página
           </legend>
           <div className="rka-tx">
-            <label>
-              Título (1ª linha)
-              <input name="tx_chamada" defaultValue={T.chamada} className="auto__campo" maxLength={60} />
-            </label>
-            <label>
-              Título (2ª linha, em verde)
-              <input name="tx_destaque" defaultValue={T.destaque} className="auto__campo" maxLength={60} />
-            </label>
+            <div className="rka-tx__largo">
+              <TituloDestaque chamada={T.chamada} destaque={T.destaque} />
+            </div>
             <label className="rka-tx__largo">
               Texto embaixo do título
               <textarea name="tx_subtitulo" defaultValue={T.subtitulo} className="auto__campo" rows={3} maxLength={600} />

@@ -10,7 +10,8 @@ export type Passo = { t: string; d: string };
 export type Pergunta = { p: string; r: string };
 export type Textos = {
   chamada: string; // 1ª linha do título grande
-  destaque: string; // 2ª linha (verde)
+  destaque: string; // 2ª linha
+  // nas duas linhas, o que está entre ==assim== ganha o fundo verde (escolhido clicando nas palavras no painel)
   subtitulo: string; // pode ter várias linhas
   botao: string; // botão principal
   passos: Passo[]; // "Como funciona" (até 4)
@@ -19,7 +20,7 @@ export type Textos = {
 
 export const PADRAO: Textos = {
   chamada: "Compre e",
-  destaque: "concorra a prêmios!",
+  destaque: "==concorra a prêmios!==",
   subtitulo:
     "Comprou no Mercado Livre pelos links da ACHOU? Participe do sorteio:\n**cada R$ 1 = 1 entrada.**\nQuanto mais você compra, mais chances de ganhar.",
   botao: "Quero participar",
@@ -58,8 +59,10 @@ export function textosDe(salvo: unknown): Textos {
     ? (t.regras as Pergunta[]).map((x) => ({ p: limpa(x?.p, 160), r: limpa(x?.r, 800) })).filter((x) => x.p && x.r)
     : [];
   return {
-    chamada: limpa(t.chamada, 60) || PADRAO.chamada,
-    destaque: limpa(t.destaque, 60) || PADRAO.destaque,
+    chamada: limpa(t.chamada, 90) || PADRAO.chamada,
+    // salvo antes do seletor de destaque (sem ==): a 2ª linha inteira continua verde, como era
+    // ("marcado" = salvo já com o seletor; aí sem == quer dizer sem destaque nenhum)
+    destaque: ((d) => (d && !(t as { marcado?: boolean }).marcado && !/==/.test(d + String(t.chamada ?? "")) ? `==${d}==` : d))(limpa(t.destaque, 90)) || PADRAO.destaque,
     subtitulo: limpa(t.subtitulo, 600) || PADRAO.subtitulo,
     botao: limpa(t.botao, 40) || PADRAO.botao,
     passos: passos.length ? passos.slice(0, 4) : PADRAO.passos,
@@ -71,3 +74,14 @@ export function textosDe(salvo: unknown): Textos {
 export function preencher(texto: string, v: { inicio: string; fim: string; sorteio: string }) {
   return texto.replaceAll("{inicio}", v.inicio).replaceAll("{fim}", v.fim).replaceAll("{sorteio}", v.sorteio);
 }
+
+/** "Compre e ==concorra== já" → [{ t: "Compre e ", hl: false }, { t: "concorra", hl: true }, { t: " já", hl: false }] */
+export function partesDestaque(linha: string) {
+  return linha
+    .split(/(==[^=]+==)/g)
+    .filter(Boolean)
+    .map((p) => (/^==[^=]+==$/.test(p) ? { t: p.slice(2, -2), hl: true } : { t: p, hl: false }));
+}
+
+/** Tira as marcas de destaque (pra mostrar o texto puro). */
+export const semDestaque = (linha: string) => linha.replace(/==/g, "");

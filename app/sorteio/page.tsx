@@ -20,7 +20,7 @@ import {
   type Giro,
   type Sorteio,
 } from "@/lib/ranking/servidor";
-import { preencher, textosDe } from "@/lib/ranking/textos";
+import { partesDestaque, preencher, textosDe } from "@/lib/ranking/textos";
 import { FormRanking } from "@/components/ranking/FormRanking";
 import { MinhasChances } from "@/components/ranking/MinhasChances";
 import { Contagem } from "@/components/ranking/Contagem";
@@ -119,9 +119,13 @@ export default async function SorteioPage() {
           <div className="rk-in rk-hero__in">
             <div className="rk-hero__txt">
               <h1 className="mega rk-hero__tit">
-                {tx(T.chamada)}
-                <br />
-                <span className="hl">{tx(T.destaque)}</span>
+                {[T.chamada, T.destaque].map((linha, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && <br />}
+                    {/* o que foi marcado no painel (Editar site) ganha o fundo verde */}
+                    {partesDestaque(tx(linha)).map((p, j) => (p.hl ? <span key={j} className="hl">{p.t}</span> : p.t))}
+                  </Fragment>
+                ))}
               </h1>
               <p className="rk-hero__sub">
                 <Rico t={tx(T.subtitulo)} />
