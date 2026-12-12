@@ -146,87 +146,6 @@ function Ticker() {
   );
 }
 
-// Peças que voam na "enxurrada": [tipo, conteúdo, x (vw), y (vh), z inicial (-2200..0), início na timeline, opacidade inicial, fica no final?]
-// A 1ª onda já entra visível e espalhada pelo palco (nada de tela preta ou produto solto),
-// o spam passa e some pela câmera, e os achados limpos emolduram a frase final.
-type PecaTempestade = {
-  tipo: "img" | "tag" | "spam";
-  c: string;
-  x: number;
-  y: number;
-  z0: number;
-  ini: number;
-  op0: number;
-  fica?: boolean;
-};
-
-const TEMPESTADE: PecaTempestade[] = [
-  // ── Onda 1: já visível assim que a seção aparece abaixo do letreiro (sem sobreposição)
-  { tipo: "img", c: "0", x: -30, y: -12, z0: -380, ini: 0, op0: 1 },
-  { tipo: "spam", c: "CORREEEE!!! 🔥", x: 28, y: -22, z0: -460, ini: 0, op0: 0.95 },
-  { tipo: "tag", c: "-40%", x: -10, y: 26, z0: -520, ini: 0, op0: 0.9 },
-  { tipo: "img", c: "1", x: 29, y: 14, z0: -680, ini: 0, op0: 0.9 },
-  { tipo: "spam", c: "GRUPO VIP R$ 19,90", x: -32, y: 20, z0: -760, ini: 0, op0: 0.85 },
-  { tipo: "img", c: "4", x: 4, y: -28, z0: -920, ini: 0, op0: 0.8 },
-  { tipo: "tag", c: "CUPOM ACHOU15", x: -16, y: -34, z0: -780, ini: 0, op0: 0.85 },
-
-  // ── Onda 2: enxurrada principal (spam + ofertas cruzam a câmera)
-  { tipo: "img", c: "2", x: -22, y: 12, z0: -1450, ini: 0.08, op0: 0 },
-  { tipo: "tag", c: "MENOR PREÇO 90D", x: 18, y: -8, z0: -1550, ini: 0.14, op0: 0 },
-  { tipo: "spam", c: "link expirado", x: 32, y: -28, z0: -1650, ini: 0.2, op0: 0 },
-  { tipo: "img", c: "3", x: 24, y: 24, z0: -1750, ini: 0.26, op0: 0 },
-  { tipo: "spam", c: "SÓ HOJE!!! ÚLTIMAS UNIDADES", x: -14, y: -24, z0: -1850, ini: 0.34, op0: 0 },
-  { tipo: "tag", c: "FRETE GRÁTIS", x: 32, y: -2, z0: -1950, ini: 0.42, op0: 0 },
-  { tipo: "img", c: "5", x: -34, y: -4, z0: -2050, ini: 0.5, op0: 0 },
-  { tipo: "spam", c: "bit.ly/3xK9q…", x: 10, y: 28, z0: -2150, ini: 0.58, op0: 0 },
-  { tipo: "tag", c: "R$ 269,90", x: -22, y: 28, z0: -2200, ini: 0.66, op0: 0 },
-  { tipo: "spam", c: "promoção falsa", x: 20, y: -32, z0: -2250, ini: 0.74, op0: 0 },
-  { tipo: "spam", c: "CUPOM INVÁLIDO 😭", x: -32, y: -18, z0: -2300, ini: 0.82, op0: 0 },
-  { tipo: "tag", c: "-52%", x: 8, y: -16, z0: -2350, ini: 0.9, op0: 0 },
-  { tipo: "spam", c: "FRETE R$ 89,00", x: -6, y: 22, z0: -2400, ini: 0.98, op0: 0 },
-
-  // ── Onda 3: o ruído foi embora; só os achados limpos ficam nas bordas com a frase
-  { tipo: "img", c: "ps5", x: -33, y: -18, z0: -2400, ini: 1.05, op0: 0, fica: true },
-  { tipo: "img", c: "1", x: 34, y: 18, z0: -2400, ini: 1.12, op0: 0, fica: true },
-  { tipo: "tag", c: "PIX -10%", x: 31, y: -22, z0: -2400, ini: 1.18, op0: 0, fica: true },
-  { tipo: "tag", c: "CONFERIDO", x: -31, y: 22, z0: -2400, ini: 1.24, op0: 0, fica: true },
-];
-
-function Tempestade() {
-  return (
-    <section className="storm" aria-label="A gente garimpa tudo. Só chega o que vale a pena.">
-      <div className="storm__stage">
-        <div className="storm__space" aria-hidden="true">
-          {TEMPESTADE.map((p, i) => {
-            const prod = p.tipo === "img" ? (p.c === "ps5" ? console8 : OFERTAS[Number(p.c)]) : null;
-            return (
-              <div
-                key={i}
-                className={`storm__item storm__item--${p.tipo}${p.fica ? " is-stay" : ""}`}
-                data-z0={p.z0}
-                data-ini={p.ini}
-                data-op0={p.op0}
-                data-stay={p.fica ? "1" : undefined}
-                style={{ "--x": p.x, "--y": p.y } as React.CSSProperties}
-              >
-                {prod ? (
-                  <Image src={prod.img} alt="" width={prod.w} height={prod.h} sizes="300px" loading="eager" />
-                ) : (
-                  <span>{p.c}</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <h2 className="storm__title">
-          <span>A gente garimpa tudo.</span>
-          <span className="lime">Só chega o que vale a pena.</span>
-        </h2>
-      </div>
-    </section>
-  );
-}
-
 // Nomes/falas/fotos estavam trocados (26/11/2026): só volta com os dados certos de cada pessoa.
 const MOSTRAR_DEPOIMENTOS = true;
 
@@ -313,7 +232,7 @@ export default async function Home() {
           <a href="#como-funciona">Como funciona</a>
           <a href="#grupos">Grupos</a>
           <a href="#duvidas">Dúvidas</a>
-          <Link href="/ranking">Ranking</Link>
+          <Link href="/sorteio">Sorteio</Link>
           <Link href="/promocoes" className="is-promo">Promoções</Link>
         </nav>
         <Link className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></Link>
@@ -357,8 +276,6 @@ export default async function Home() {
         </section>
 
         <Ticker />
-
-        <Tempestade />
 
         <Nichos lista={grupos} />
 
@@ -491,7 +408,7 @@ export default async function Home() {
             <p>A gente acha. Você economiza.</p>
           </div>
           <nav className="foot__links" aria-label="Rodapé">
-            <a href="/ranking">Ranking de compradores</a>
+            <a href="/sorteio">Sorteio de prêmios</a>
             <a href="/termos">Termos de uso</a>
             <a href="/privacidade">Privacidade</a>
             <a href={LINKS.telegram} target="_blank" rel="noopener">Telegram</a>

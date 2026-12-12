@@ -3,7 +3,10 @@ import Link from "next/link";
 import { isLoggedIn } from "@/lib/auth";
 import { db, dbPronto } from "@/lib/automacao/db";
 import { Logo } from "@/components/Logo";
-import { avatares, BUCKET, fotosPremios, iniciais, nomeCurto, ranking, type Envio, type Pessoa, type Sorteio, type Venda } from "@/lib/ranking/servidor";
+import { avatares, BUCKET, fotosPremios, giros, iniciais, nomeCurto, premiosDe, ranking, rotulo, type Envio, type Pessoa, type Sorteio, type Venda } from "@/lib/ranking/servidor";
+import { textosDe } from "@/lib/ranking/textos";
+import { Roleta } from "@/components/ranking/Roleta";
+import { PerguntasEditor } from "@/components/ranking/PerguntasEditor";
 import LoginForm from "../LoginForm";
 import Sair from "../Sair";
 import { Paginacao } from "../Paginacao";
@@ -13,7 +16,7 @@ import { BotaoEnviar } from "../automacao/BotaoEnviar";
 import { salvarAvatar, aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, juntarPessoas, pendenteEnvio, puxarVendas, recusarEnvio, salvarRanking } from "./acoes";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ranking · ACHOU", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Sorteio · ACHOU", robots: { index: false, follow: false } };
 
 /** 34.99 → "34,99" pro campo de valor (vazio se não tem) */
 const reais = (v: number | string | null | undefined) => (v == null || v === "" ? "" : Number(v).toFixed(2).replace(".", ","));
@@ -25,6 +28,7 @@ const STATUS = [
   ["recusado", "Recusados"],
   ["todos", "Todos"],
 ] as const;
+const SIT = { aberto: "aberto", encerrado: "encerrado", sorteado: "sorteado" } as const;
 const ML_STATUS: Record<string, string> = { IN_REVIEW: "Em revisão", APPROVED: "Aprovada", REJECTED: "Não efetivada", CANCELED: "Cancelada" };
 
 const brl = (n: number | null | undefined) => (n == null ? "—" : Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
@@ -56,7 +60,7 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
         <Link href="/admin/automacao">Automação</Link>
         <Link href="/admin/landings">Landing Pages</Link>
         <Link href="/admin/ranking" aria-current="page">
-          Ranking
+          Sorteio
         </Link>
       </nav>
       <div className="adm__actions">
@@ -79,7 +83,7 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
   ]);
   const rankings = (rks ?? []) as Sorteio[];
   const atual = rankings.find((x) => x.id === sp.r) ?? rankings.find((x) => x.status === "aberto") ?? rankings[0] ?? null;
-  const aba = sp.aba === "pessoas" || sp.aba === "rankings" ? sp.aba : "envios";
+  const aba = sp.aba === "pessoas" || sp.aba === "rankings" || sp.aba === "sortear" ? sp.aba : "envios";
   const base = { aba, r: atual?.id ?? "", s: sp.s ?? "", q: sp.q ?? "", p: sp.p ?? "" };
   const link = (mud: Partial<typeof base>) => {
     const q = new URLSearchParams(Object.entries({ ...base, ...mud }).filter(([, v]) => v) as [string, string][]);
@@ -96,10 +100,10 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
 
       <section className="rka-cab">
         <div>
-          <h1 className="rka-tit">Ranking de compradores</h1>
+          <h1 className="rka-tit">Sorteio de compradores</h1>
           <p className="rka-sub">
-            R$ 1 = 1 ponto · top 3 leva prêmio ·{" "}
-            <Link href="/ranking" target="_blank">
+            R$ 1 = 1 entrada · quanto mais entradas, mais chance ·{" "}
+            <Link href="/sorteio" target="_blank">
               ver página pública ↗
             </Link>
           </p>
@@ -107,10 +111,10 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
         {rankings.length > 0 && (
           <form className="rka-escolhe" action="/admin/ranking">
             <input type="hidden" name="aba" value={aba} />
-            <select name="r" defaultValue={atual?.id} className="auto__campo" aria-label="Ranking">
+            <select name="r" defaultValue={atual?.id} className="auto__campo" aria-label="Sorteio">
               {rankings.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.titulo} {x.status === "aberto" ? "· aberto" : "· encerrado"}
+                  {x.titulo} · {SIT[x.status]}
                 </option>
               ))}
             </select>
@@ -141,21 +145,25 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
 
       <nav className="rka-abas" aria-label="Seções">
         <Link href={link({ aba: "envios", p: "" })} aria-current={aba === "envios" ? "page" : undefined}>
-          Participantes
+          Pedidos
         </Link>
         <Link href={link({ aba: "pessoas", p: "", s: "" })} aria-current={aba === "pessoas" ? "page" : undefined}>
-          Ranking
+          Participantes
+        </Link>
+        <Link href={link({ aba: "sortear", p: "", s: "", q: "" })} aria-current={aba === "sortear" ? "page" : undefined}>
+          🎰 Sortear
         </Link>
         <Link href={link({ aba: "rankings", p: "", s: "", q: "" })} aria-current={aba === "rankings" ? "page" : undefined}>
-          Rankings e prêmios
+          Sorteios, prêmios e textos
         </Link>
       </nav>
 
       {aba === "envios" && atual && <AbaEnvios r={atual} sp={sp} link={link} volta={volta} />}
       {aba === "pessoas" && atual && <AbaPessoas r={atual} sp={sp} link={link} volta={volta} />}
+      {aba === "sortear" && atual && <AbaSortear r={atual} />}
       {aba !== "rankings" && !atual && (
         <p className="rka-vazio">
-          Nenhum ranking criado ainda. <Link href={link({ aba: "rankings" })}>Crie o primeiro em “Rankings e prêmios”</Link> pra liberar o formulário na página.
+          Nenhum sorteio criado ainda. <Link href={link({ aba: "rankings" })}>Crie o primeiro em “Sorteios, prêmios e textos”</Link> pra liberar o formulário na página.
         </p>
       )}
       {aba === "rankings" && <AbaRankings rankings={rankings} editar={sp.editar} volta={volta} link={link} />}
@@ -284,7 +292,7 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
                     <span className={`rka-pill rka-pill--${e.status}`}>{e.status}</span>
                     {e.status === "aprovado" && (
                       <b>
-                        {brl(e.valor)} = {e.chances.toLocaleString("pt-BR")} pts
+                        {brl(e.valor)} = {e.chances.toLocaleString("pt-BR")} entradas
                       </b>
                     )}
                     {e.motivo && <span className="rka-envio__mot">{e.motivo}</span>}
@@ -393,14 +401,15 @@ async function AbaEnvios({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Lin
   );
 }
 
-// ───────── ranking e pessoas ─────────
+// ───────── participantes ─────────
 
 async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Link_; volta: string }) {
   const pagina = Math.max(1, Number(sp.p) || 1);
   const q = limpaBusca(sp.q ?? "").toLowerCase();
   const [linhas, fotos] = await Promise.all([ranking(r.id), avatares().catch(() => new Map<string, string>())]);
   const pontos = new Map(linhas.map((l, i) => [l.pessoa.id, { ...l, pos: i + 1 }]));
-  // todo mundo que mandou pedido neste ranking (aprovado ou não)
+  const totalEntradas = linhas.reduce((t, l) => t + l.chances, 0);
+  // todo mundo que mandou pedido neste sorteio (aprovado ou não)
   const { data: envs } = await db().from("rk_envios").select("pessoa_id, status").eq("sorteio_id", r.id).limit(20000);
   const ids = [...new Set((envs ?? []).map((e) => e.pessoa_id))];
   const { data: ps } = ids.length ? await db().from("rk_pessoas").select("*").in("id", ids) : { data: [] };
@@ -425,25 +434,12 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
     : pessoas;
   const paginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
   const pedaco = filtradas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
-  const premios = [r.premio, r.premio2, r.premio3];
 
   return (
     <section className="rka-sec">
-      <ol className="rka-podio">
-        {[0, 1, 2].map((i) => (
-          <li key={i}>
-            <span>{["🥇", "🥈", "🥉"][i]}</span>
-            <b>{linhas[i] ? linhas[i].pessoa.nome : "—"}</b>
-            <small>
-              {linhas[i] ? `${linhas[i].chances.toLocaleString("pt-BR")} pts · ${telBonito(linhas[i].pessoa.telefone)}` : "vaga aberta"} · prêmio: {premios[i] || "—"}
-            </small>
-          </li>
-        ))}
-      </ol>
-
       <div className="rka-filtros">
         <p className="rka-info">
-          {pessoas.length} {pessoas.length === 1 ? "pessoa" : "pessoas"} · {dup.size ? `⚠️ ${dup.size} com cadastro possivelmente repetido` : "nenhum cadastro repetido"}
+          {pessoas.length} {pessoas.length === 1 ? "pessoa" : "pessoas"} · {totalEntradas.toLocaleString("pt-BR")} entradas aprovadas · {dup.size ? `⚠️ ${dup.size} com cadastro possivelmente repetido` : "nenhum cadastro repetido"}
         </p>
         <form className="rka-busca" action="/admin/ranking">
           <input type="hidden" name="aba" value="pessoas" />
@@ -454,7 +450,7 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
       </div>
 
       {!pedaco.length ? (
-        <p className="rka-vazio">{q ? "Ninguém com essa busca." : "Ninguém mandou pedido neste ranking ainda."}</p>
+        <p className="rka-vazio">{q ? "Ninguém com essa busca." : "Ninguém mandou pedido neste sorteio ainda."}</p>
       ) : (
         <ul className="rka-pessoas">
           {pedaco.map((p) => {
@@ -463,7 +459,7 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
             return (
               <li key={p.id} className={`rka-pessoa ${dup.has(p.id) ? "is-dup" : ""}`}>
                 <div className="rka-pessoa__cab">
-                  <span className="rka-pessoa__pos">{l ? `${l.pos}º` : "—"}</span>
+                  <span className="rka-pessoa__pos">{l && totalEntradas ? `${((l.chances / totalEntradas) * 100).toFixed(1).replace(".", ",")}%` : "—"}</span>
                   <span className="rk-av rk-av--sm" aria-hidden="true">
                     {fotos.get(p.id) ? (
                       // eslint-disable-next-line @next/next/no-img-element -- foto pequena do bucket público
@@ -480,7 +476,7 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
                     {dup.has(p.id) && <small className="rka-pessoa__dup">⚠️ Pode ser a mesma pessoa de outro cadastro (mesmo nome ou e-mail)</small>}
                   </div>
                   <div className="rka-pessoa__pts">
-                    <b>{(l?.chances ?? 0).toLocaleString("pt-BR")} pts</b>
+                    <b>{(l?.chances ?? 0).toLocaleString("pt-BR")} entradas</b>
                     <small>
                       {l ? `${l.pedidos} aprovado${l.pedidos === 1 ? "" : "s"} · ${brl(l.valor)}` : "nenhum aprovado"}
                       {pend.get(p.id) ? ` · ${pend.get(p.id)} pendente${pend.get(p.id) === 1 ? "" : "s"}` : ""}
@@ -501,7 +497,7 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
                       )}
                     </span>
                     <label className="rka-avatar__campo">
-                      Foto do avatar (aparece no ranking)
+                      Foto do avatar (aparece na lista do sorteio)
                       <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" />
                     </label>
                     {fotos.get(p.id) && (
@@ -565,19 +561,49 @@ async function AbaPessoas({ r, sp, link, volta }: { r: Sorteio; sp: SP; link: Li
   );
 }
 
-// ───────── rankings e prêmios ─────────
+// ───────── sortear ─────────
+
+async function AbaSortear({ r }: { r: Sorteio }) {
+  const [linhas, gs] = await Promise.all([ranking(r.id), giros(r.id).catch(() => null)]);
+  if (!gs) return <p className="rka-vazio">Falta rodar a parte nova do supabase/ranking.sql (tabela rk_giros) no Supabase pra liberar a roleta.</p>;
+  const ids = [...new Set(gs.map((g) => g.ganhador_id).filter(Boolean) as string[])];
+  const { data: ps } = ids.length ? await db().from("rk_pessoas").select("id, nome, telefone, email").in("id", ids) : { data: [] };
+  const contatos = Object.fromEntries(((ps ?? []) as Pessoa[]).map((p) => [p.id, { nome: p.nome, telefone: p.telefone, email: p.email }]));
+  // quem já ganhou (ou está sorteado esperando confirmação) sai da prévia da fita
+  const ja = new Set(gs.filter((g) => g.status === "confirmado" || g.status === "sorteado").map((g) => g.ganhador_id));
+  const previa = linhas.filter((l) => !ja.has(l.pessoa.id)).map((l) => ({ label: rotulo(l.pessoa), weight: l.chances }));
+  return (
+    <section className="rka-sec">
+      <p className="rka-info">
+        {r.status === "aberto" && "⚠️ O sorteio ainda está aberto pra envios. O normal é sortear depois do fim das compras, com os pedidos conferidos. "}
+        Cada prêmio é sorteado separado, entre todas as entradas aprovadas. Quem ganha um prêmio sai da roleta dos próximos. O resultado é verificável:
+        a lista é gravada antes e o número que escolhe vem do drand (público). Confirmado, o ganhador aparece em /sorteio com o botão “Conferir”.
+      </p>
+      <Roleta
+        sorteioId={r.id}
+        premios={premiosDe(r)}
+        giros={gs.map(({ id, premio, status, ganhador_label, ganhador_id, lista, total }) => ({ id, premio, status, ganhador_label, ganhador_id, lista, total }))}
+        contatos={contatos}
+        previa={previa}
+      />
+    </section>
+  );
+}
+
+// ───────── sorteios, prêmios e textos ─────────
 
 async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; editar?: string; volta: string; link: Link_ }) {
   const ed = rankings.find((x) => x.id === editar) ?? null;
   const fotos = ed ? await fotosPremios(ed.id).catch(() => [null, null, null]) : [null, null, null];
+  const T = textosDe(ed?.textos);
   const agora = new Date();
   const fim = new Date(agora.getTime() + 30 * 864e5);
   return (
     <section className="rka-sec rka-rks">
       <form action={salvarRanking} className="rka-form rka-novo" encType="multipart/form-data">
         <div className="rka-novo__cab">
-          <h2>{ed ? `Editar ranking` : "Novo ranking"}</h2>
-          <p>{ed ? ed.titulo : "Monte o período e os prêmios. Ele aparece na hora em /ranking."}</p>
+          <h2>{ed ? `Editar sorteio` : "Novo sorteio"}</h2>
+          <p>{ed ? ed.titulo : "Monte o período, os prêmios e os textos. Ele aparece na hora em /sorteio."}</p>
         </div>
         <input type="hidden" name="volta" value={volta} />
         {ed && <input type="hidden" name="id" value={ed.id} />}
@@ -586,19 +612,19 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
           <legend>
             <b>1</b> Nome
           </legend>
-          <input name="titulo" defaultValue={ed?.titulo ?? ""} className="auto__campo" placeholder="Ex.: Ranking de Dezembro" aria-label="Nome do ranking" required />
+          <input name="titulo" defaultValue={ed?.titulo ?? ""} className="auto__campo" placeholder="Ex.: Sorteio de Natal" aria-label="Nome do sorteio" required />
         </fieldset>
 
         <fieldset className="rka-bloco">
           <legend>
-            <b>2</b> Prêmios do top 3
+            <b>2</b> Prêmios
           </legend>
           <div className="rka-premios">
             {(
               [
-                ["premio", "🥇", "1º lugar", ed?.premio, "Ex.: PS5"],
-                ["premio2", "🥈", "2º lugar", ed?.premio2, "Ex.: Fone JBL"],
-                ["premio3", "🥉", "3º lugar", ed?.premio3, "Ex.: Vale R$ 100"],
+                ["premio", "🎁", "1º prêmio", ed?.premio, "Ex.: PS5"],
+                ["premio2", "🎁", "2º prêmio (opcional)", ed?.premio2, "Ex.: Fone JBL"],
+                ["premio3", "🎁", "3º prêmio (opcional)", ed?.premio3, "Ex.: Vale R$ 100"],
               ] as const
             ).map(([nome, med, pos, valor, ex], i) => (
               <div key={nome} className={`rka-premio rka-premio--${i + 1}`}>
@@ -607,17 +633,17 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
                   <span className="rka-premio__pos">
                     <span aria-hidden="true">{med}</span> {pos}
                   </span>
-                  <input name={nome} defaultValue={valor ?? ""} className="auto__campo" placeholder={ex} aria-label={`Prêmio do ${pos}`} />
+                  <input name={nome} defaultValue={valor ?? ""} className="auto__campo" placeholder={ex} aria-label={pos} required={i === 0} />
                 </label>
               </div>
             ))}
           </div>
-          <small className="rka-dica">Toque no quadrado pra pôr a foto de cada prêmio. Nome em branco? Na página aparece “Prêmio surpresa”.</small>
+          <small className="rka-dica">Toque no quadrado pra pôr a foto de cada prêmio. 2º e 3º em branco não aparecem na página. Cada prêmio é sorteado separado.</small>
         </fieldset>
 
         <fieldset className="rka-bloco">
           <legend>
-            <b>3</b> Período e situação
+            <b>3</b> Datas e situação
           </legend>
           <div className="rka-datas">
             <label>
@@ -627,6 +653,10 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
             <label>
               Até
               <input name="fim" type="datetime-local" defaultValue={paraInput(ed?.fim ?? fim.toISOString())} className="auto__campo" required />
+            </label>
+            <label>
+              Dia do sorteio
+              <input name="sorteio_em" type="datetime-local" defaultValue={paraInput(ed?.sorteio_em ?? null)} className="auto__campo" />
             </label>
           </div>
           <div className="rka-sit" role="radiogroup" aria-label="Situação">
@@ -638,29 +668,76 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
               </span>
             </label>
             <label>
-              <input type="radio" name="status" value="encerrado" defaultChecked={!!ed && ed.status !== "aberto"} />
+              <input type="radio" name="status" value="encerrado" defaultChecked={!!ed && ed.status === "encerrado"} />
               <span>
                 <b>Encerrado</b>
-                <small>Só mostra o resultado</small>
+                <small>Fechou os envios</small>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="status" value="sorteado" defaultChecked={!!ed && ed.status === "sorteado"} />
+              <span>
+                <b>🎉 Sorteado</b>
+                <small>Mostra o resultado</small>
               </span>
             </label>
           </div>
-          <small className="rka-dica">Só contam pedidos feitos entre essas datas (horário de Brasília).</small>
+          <small className="rka-dica">Só contam pedidos feitos entre o início e o fim (horário de Brasília). O dia do sorteio aparece com contagem regressiva na página; em branco, a contagem vai até o fim das compras. Vira “Sorteado” sozinho quando todos os prêmios têm ganhador confirmado.</small>
         </fieldset>
 
         <fieldset className="rka-bloco">
           <legend>
-            <b>4</b> Regras extras <i>(opcional)</i>
+            <b>4</b> Textos da página
+          </legend>
+          <small className="rka-dica">
+            Já vem com o texto padrão: é só mudar o que quiser. Dá pra usar <code>{"{inicio}"}</code>, <code>{"{fim}"}</code> e <code>{"{sorteio}"}</code> (viram as datas) e{" "}
+            <code>**negrito**</code>. Campo apagado volta pro padrão.
+          </small>
+          <div className="rka-tx">
+            <label>
+              Título (1ª linha)
+              <input name="tx_chamada" defaultValue={T.chamada} className="auto__campo" maxLength={60} />
+            </label>
+            <label>
+              Título (2ª linha, em verde)
+              <input name="tx_destaque" defaultValue={T.destaque} className="auto__campo" maxLength={60} />
+            </label>
+            <label className="rka-tx__largo">
+              Texto embaixo do título
+              <textarea name="tx_subtitulo" defaultValue={T.subtitulo} className="auto__campo" rows={3} maxLength={600} />
+            </label>
+            <label>
+              Botão principal
+              <input name="tx_botao" defaultValue={T.botao} className="auto__campo" maxLength={40} />
+            </label>
+          </div>
+          <p className="rka-mini__tit">Como funciona (4 passos)</p>
+          <div className="rka-tx rka-tx--passos">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="rka-tx__passo">
+                <span className="rka-regras__n">{i + 1}</span>
+                <input name={`tx_passo${i}_t`} defaultValue={T.passos[i]?.t ?? ""} className="auto__campo" placeholder="Título do passo" aria-label={`Título do passo ${i + 1}`} maxLength={80} />
+                <textarea name={`tx_passo${i}_d`} defaultValue={T.passos[i]?.d ?? ""} className="auto__campo" placeholder="Texto do passo" aria-label={`Texto do passo ${i + 1}`} rows={2} maxLength={300} />
+              </div>
+            ))}
+          </div>
+          <p className="rka-mini__tit">Dúvidas da página (perguntas e respostas)</p>
+          <PerguntasEditor key={ed?.id ?? "novo"} inicial={T.regras} />
+        </fieldset>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>5</b> Regras extras <i>(opcional)</i>
           </legend>
           <div className="rka-regras__rot">
-            <span>Aparecem no fim da página, depois das regras fixas.</span>
+            <span>Aparecem no fim da página, depois das Dúvidas.</span>
             <RegrasExtras key={ed?.id ?? "novo"} inicial={ed?.descricao ?? null} />
           </div>
         </fieldset>
 
         <div className="rka-form__acoes rka-novo__acoes">
           <BotaoEnviar className="adm__btn rka-novo__salvar" carregando="Salvando…">
-            {ed ? "Salvar alterações" : "Criar ranking"}
+            {ed ? "Salvar alterações" : "Criar sorteio"}
           </BotaoEnviar>
           {ed && (
             <Link className="adm__btn adm__btn--ghost" href={link({ aba: "rankings" })}>
@@ -671,19 +748,18 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
       </form>
 
       <div className="rka-lista">
-        <h2>Rankings</h2>
-        {!rankings.length && <p className="rka-vazio">Nenhum ranking ainda. Crie o primeiro ao lado.</p>}
+        <h2>Sorteios</h2>
+        {!rankings.length && <p className="rka-vazio">Nenhum sorteio ainda. Crie o primeiro ao lado.</p>}
         <ul>
           {rankings.map((x) => (
             <li key={x.id} className={x.status === "aberto" ? "is-aberto" : ""}>
               <div>
                 <b>{x.titulo}</b>
                 <small>
-                  {dia(x.inicio)} a {dia(x.fim)} · {x.status === "aberto" ? "aberto" : "encerrado"}
+                  {dia(x.inicio)} a {dia(x.fim)}
+                  {x.sorteio_em ? ` · sorteio ${dia(x.sorteio_em)}` : ""} · {SIT[x.status]}
                 </small>
-                <small>
-                  🥇 {x.premio || "Prêmio surpresa"} · 🥈 {x.premio2 || "Prêmio surpresa"} · 🥉 {x.premio3 || "Prêmio surpresa"}
-                </small>
+                <small>🎁 {premiosDe(x).map((p) => p.nome || "Prêmio surpresa").join(" · ")}</small>
               </div>
               <div className="rka-lista__acoes">
                 <Link className="adm__btn adm__btn--ghost" href={`/admin/ranking?aba=rankings&editar=${x.id}&r=${x.id}`}>
@@ -692,12 +768,15 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
                 <Link className="adm__btn adm__btn--ghost" href={`/admin/ranking?aba=envios&r=${x.id}`}>
                   Pedidos
                 </Link>
+                <Link className="adm__btn adm__btn--ghost" href={`/admin/ranking?aba=sortear&r=${x.id}`}>
+                  Sortear
+                </Link>
                 <details className="rka-mais rka-mais--perigo">
                   <summary>Excluir</summary>
                   <form action={excluirRanking}>
                     <input type="hidden" name="id" value={x.id} />
                     <input type="hidden" name="volta" value={volta} />
-                    <p>Apaga o ranking, todos os pedidos enviados e os prints. Não dá pra desfazer.</p>
+                    <p>Apaga o sorteio, todos os pedidos enviados, os prints e o resultado. Não dá pra desfazer.</p>
                     <BotaoEnviar className="adm__btn rka-nao" carregando="Excluindo…">
                       Excluir de vez
                     </BotaoEnviar>

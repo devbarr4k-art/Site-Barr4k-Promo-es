@@ -12,9 +12,9 @@ const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png",
 const MAX = 4 * 1024 * 1024;
 const erro = (msg: string, status = 400) => NextResponse.json({ ok: false, erro: msg }, { status });
 
-// Formulário do /ranking: nome, e-mail, telefone e ID do pedido (print opcional).
+// Formulário do /sorteio: nome, e-mail, telefone e ID do pedido (print opcional).
 export async function POST(req: Request) {
-  if (!dbPronto()) return erro("O ranking ainda não está ligado.", 503);
+  if (!dbPronto()) return erro("O sorteio ainda não está ligado.", 503);
   if (!(await dentroDoLimite(`rk-envio:${ipDe(req)}`, 8, 600))) return erro(MUITAS, 429);
 
   const f = await req.formData().catch(() => null);
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro("Confira o e-mail.");
   if (!telefone) return erro("Confira o telefone (com DDD).");
   if (!pedido) return erro("Confira o ID do pedido: são só números (ex.: 2000019878014632).");
-  if (f.get("aceite") !== "on") return erro("Marque que leu e aceita as regras do ranking.");
+  if (f.get("aceite") !== "on") return erro("Marque que leu e aceita as regras do sorteio.");
   // o print é opcional (o formulário não pede mais; a conferência é pelo painel do ML)
   const temArquivo = arquivo instanceof File && arquivo.size > 0;
   if (temArquivo && arquivo.size > MAX) return erro("O arquivo passou de 4 MB. Mande uma imagem menor.");
@@ -39,15 +39,15 @@ export async function POST(req: Request) {
   if (temArquivo && !ext) return erro("O comprovante tem que ser imagem (JPG, PNG, WEBP) ou PDF.");
 
   const { data: s } = await db().from("rk_sorteios").select("id, status, fim").eq("id", sorteioId).maybeSingle();
-  if (!s) return erro("Ranking não encontrado. Recarregue a página.");
-  if (s.status !== "aberto" || new Date(s.fim).getTime() + 864e5 < Date.now()) return erro("Os envios deste ranking já fecharam.");
+  if (!s) return erro("Sorteio não encontrado. Recarregue a página.");
+  if (s.status !== "aberto" || new Date(s.fim).getTime() + 864e5 < Date.now()) return erro("Os envios deste sorteio já fecharam.");
 
   // o mesmo pedido não vale duas vezes
   const { data: ja } = await db().from("rk_envios").select("id").eq("pedido", pedido).neq("status", "recusado").limit(1);
   if (ja?.length) return erro("Esse pedido já foi enviado. Cada pedido vale uma vez só.");
 
   // pessoa = telefone. Quem já tem cadastro mantém o nome e o e-mail do primeiro envio
-  // (um erro de digitação depois não troca o nome no ranking); o painel corrige se precisar.
+  // (um erro de digitação depois não troca o nome na lista do sorteio); o painel corrige se precisar.
   let { data: pessoa } = await db().from("rk_pessoas").select("id, email").eq("telefone", telefone).maybeSingle();
   if (!pessoa) {
     const novo = await db().from("rk_pessoas").insert({ telefone, nome, email }).select("id, email").single();

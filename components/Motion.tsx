@@ -66,62 +66,6 @@ export function Motion() {
           gsap.fromTo(t, { xPercent: 0 }, { xPercent: -50, ease: "none", repeat: -1, duration: desktop ? 90 : 50, force3D: true });
         });
 
-        // ── A enxurrada: já entra viva abaixo do letreiro, o spam passa pela câmera e sobram os achados limpos
-        const itens = gsap.utils.toArray<HTMLElement>(".storm__item");
-        if (itens.length) {
-          gsap.fromTo(
-            ".storm__space",
-            { scale: 0.84, y: 40 },
-            {
-              scale: 1,
-              y: 0,
-              ease: "none",
-              scrollTrigger: { trigger: ".storm", start: "top 95%", end: "top top", scrub: 0.35 },
-            },
-          );
-
-          gsap.set(itens, { xPercent: -50, yPercent: -50 });
-          const st = gsap.timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: ".storm",
-              start: "top top",
-              end: desktop ? "+=1150" : "+=850",
-              scrub: 0.35,
-              pin: ".storm__stage",
-            },
-          });
-
-          itens.forEach((el, i) => {
-            const z0 = Number(el.dataset.z0 ?? -2400);
-            const ini = Number(el.dataset.ini ?? 0);
-            const op0 = Number(el.dataset.op0 ?? 0);
-            const fica = el.dataset.stay === "1";
-            const ang = (i % 2 === 0 ? -1 : 1) * (4 + ((i * 3) % 10));
-
-            if (fica) {
-              st.fromTo(el, { z: z0, rotate: ang }, { z: -260, rotate: ang * 0.35, duration: 1.25, ease: "power2.out" }, ini);
-              st.fromTo(el, { opacity: 0 }, { opacity: desktop ? 0.88 : 0.72, duration: 0.75, ease: "power1.out" }, ini);
-            } else {
-              const dur = ini === 0 ? 1.05 + Math.abs(z0) / 1300 : 1.75;
-              st.fromTo(el, { z: z0, rotate: ang }, { z: 820, rotate: 0, duration: dur }, ini);
-              st.fromTo(
-                el,
-                { opacity: op0 },
-                { keyframes: { opacity: [op0, 1, 1, 0] }, duration: dur },
-                ini,
-              );
-            }
-          });
-
-          st.fromTo(
-            ".storm__title span",
-            { opacity: 0, yPercent: 38, scale: 0.92 },
-            { opacity: 1, yPercent: 0, scale: 1, duration: 0.55, stagger: 0.24, ease: "power2.out" },
-            1.65,
-          ).to({}, { duration: 0.55 });
-        }
-
         // ── Queda de preço: seção fixa, preço cai com a rolagem
         const drop = document.querySelector<HTMLElement>(".drop");
         if (drop) {

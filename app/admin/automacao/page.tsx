@@ -32,7 +32,7 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
           Automação
         </Link>
         <Link href="/admin/landings">Landing Pages</Link>
-        <Link href="/admin/ranking">Ranking</Link>
+        <Link href="/admin/ranking">Sorteio</Link>
       </nav>
       <div className="adm__actions">
         <Sair />

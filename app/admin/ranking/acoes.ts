@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { isLoggedIn } from "@/lib/auth";
 import { db } from "@/lib/automacao/db";
 import { garantirBucket } from "@/lib/landings";
-import { BUCKET, BUCKET_AVATAR, PASTA_AVATAR, PASTA_PREMIO, chancesDe, pedidoLimpo, sincronizarVendas, telefoneLimpo } from "@/lib/ranking/servidor";
+import { BUCKET, BUCKET_AVATAR, PASTA_AVATAR, PASTA_PREMIO, chancesDe, decidirGiro, pedidoLimpo, sincronizarVendas, sortear, telefoneLimpo, type Giro } from "@/lib/ranking/servidor";
+import { PADRAO, type Textos } from "@/lib/ranking/textos";
 
 const AQUI = "/admin/ranking";
 const txt = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -17,7 +18,7 @@ async function guarda() {
 /** Volta pro painel mantendo filtros (campo "volta" do formulário) com a mensagem. */
 function voltar(f: FormData, msg: string, erro = false): never {
   revalidatePath(AQUI);
-  revalidatePath("/ranking");
+  revalidatePath("/sorteio");
   refresh();
   const q = new URLSearchParams(txt(f, "volta", 400).replace(/^\?/, ""));
   q.delete("ok");
@@ -40,7 +41,28 @@ function lerValor(v: string) {
 /** "2026-12-01T10:00" (horário de Brasília, do input datetime-local) → ISO */
 const dataBr = (v: string) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? new Date(`${v}:00-03:00`).toISOString() : null);
 
-// ───────── rankings (temporadas) ─────────
+/** Textos da página vindos do formulário. Igual ao padrão = não grava (assim melhorias no padrão chegam sozinhas). */
+function lerTextos(f: FormData): Partial<Textos> {
+  const t: Partial<Textos> = {};
+  for (const k of ["chamada", "destaque", "subtitulo", "botao"] as const) {
+    const v = String(f.get(`tx_${k}`) ?? "").replace(/\r/g, "").trim().slice(0, k === "subtitulo" ? 600 : 60);
+    if (v && v !== PADRAO[k]) t[k] = v;
+  }
+  const passos = [0, 1, 2, 3]
+    .map((i) => ({ t: txt(f, `tx_passo${i}_t`, 80), d: String(f.get(`tx_passo${i}_d`) ?? "").replace(/\r/g, "").trim().slice(0, 300) }))
+    .filter((p) => p.t || p.d);
+  if (JSON.stringify(passos) !== JSON.stringify(PADRAO.passos)) t.passos = passos;
+  try {
+    const regras = (JSON.parse(String(f.get("tx_regras") ?? "[]")) as { p?: string; r?: string }[])
+      .map((x) => ({ p: String(x?.p ?? "").trim().slice(0, 160), r: String(x?.r ?? "").trim().slice(0, 800) }))
+      .filter((x) => x.p && x.r)
+      .slice(0, 20);
+    if (JSON.stringify(regras) !== JSON.stringify(PADRAO.regras)) t.regras = regras;
+  } catch {}
+  return t;
+}
+
+// ───────── sorteios (cada período com seus prêmios) ─────────
 
 export async function salvarRanking(f: FormData) {
   await guarda();
@@ -53,11 +75,15 @@ export async function salvarRanking(f: FormData) {
     descricao: txt(f, "descricao", 2000) || null,
     inicio: dataBr(txt(f, "inicio", 20)),
     fim: dataBr(txt(f, "fim", 20)),
-    status: ["aberto", "encerrado"].includes(txt(f, "status")) ? txt(f, "status") : "aberto",
+    sorteio_em: dataBr(txt(f, "sorteio_em", 20)),
+    status: ["aberto", "encerrado", "sorteado"].includes(txt(f, "status")) ? txt(f, "status") : "aberto",
+    textos: lerTextos(f),
   };
-  if (!dados.titulo) voltar(f, "Coloque o nome do ranking.", true);
+  if (!dados.titulo) voltar(f, "Coloque o nome do sorteio.", true);
+  if (!dados.premio) voltar(f, "Coloque o nome do 1º prêmio.", true);
   if (!dados.inicio || !dados.fim) voltar(f, "Confira as datas de início e fim.", true);
   if (new Date(dados.fim as string) <= new Date(dados.inicio as string)) voltar(f, "O fim tem que ser depois do início.", true);
+  if (dados.sorteio_em && new Date(dados.sorteio_em as string) < new Date(dados.fim as string)) voltar(f, "O dia do sorteio tem que ser depois do fim das compras.", true);
 
   // confere as fotos antes de salvar qualquer coisa
   const fotos = [1, 2, 3].map((n) => f.get(`foto${n}`));
@@ -86,12 +112,12 @@ export async function salvarRanking(f: FormData) {
         const { error } = await db()
           .storage.from(BUCKET_AVATAR)
           .upload(`${PASTA_PREMIO}/${rid}-${n}-${Date.now().toString(36)}.${ext}`, foto, { contentType: foto.type, cacheControl: "31536000" });
-        if (error) voltar(f, `Ranking salvo, mas a foto do ${n}º não subiu: ${error.message}`, true);
+        if (error) voltar(f, `Sorteio salvo, mas a foto do ${n}º prêmio não subiu: ${error.message}`, true);
       }
       if (velhas.length) await db().storage.from(BUCKET_AVATAR).remove(velhas);
     }
   }
-  voltar(f, id ? "Ranking salvo." : "Ranking criado.");
+  voltar(f, id ? "Sorteio salvo." : "Sorteio criado.");
 }
 
 export async function excluirRanking(f: FormData) {
@@ -110,7 +136,7 @@ export async function excluirRanking(f: FormData) {
   const q = new URLSearchParams(txt(f, "volta", 400).replace(/^\?/, ""));
   q.delete("r");
   f.set("volta", q.toString());
-  voltar(f, "Ranking excluído.");
+  voltar(f, "Sorteio excluído.");
 }
 
 // ───────── envios (pedidos) ─────────
@@ -125,7 +151,7 @@ export async function aprovarEnvio(f: FormData) {
     .update({ status: "aprovado", valor, chances: chancesDe(valor), motivo: null, auto: false, decidido_em: new Date().toISOString() })
     .eq("id", txt(f, "id", 40));
   if (error) voltar(f, /rk_envios_pedido_unico|duplicate/.test(error.message) ? "Esse pedido já está aprovado em outro envio." : error.message, true);
-  voltar(f, `Aprovado: +${chancesDe(valor)} pontos.`);
+  voltar(f, `Aprovado: +${chancesDe(valor)} entradas.`);
 }
 
 export async function recusarEnvio(f: FormData) {
@@ -148,7 +174,7 @@ export async function pendenteEnvio(f: FormData) {
   voltar(f, "Voltou pra pendente.");
 }
 
-/** Corrige o ID do pedido e/ou o valor (os pontos seguem o valor). */
+/** Corrige o ID do pedido e/ou o valor (as entradas seguem o valor). */
 export async function editarEnvio(f: FormData) {
   await guarda();
   const id = txt(f, "id", 40);
@@ -215,10 +241,10 @@ export async function juntarPessoas(f: FormData) {
   if (!alvo) voltar(f, "Cadastro de destino não encontrado.", true);
   await db().from("rk_envios").update({ pessoa_id: destino }).eq("pessoa_id", id);
   await db().from("rk_pessoas").delete().eq("id", id);
-  voltar(f, "Cadastros juntados: os pedidos e os pontos agora estão num só.");
+  voltar(f, "Cadastros juntados: os pedidos e as entradas agora estão num só.");
 }
 
-/** Foto do avatar da pessoa no ranking (troca a anterior). "tirar" apaga a foto. */
+/** Foto do avatar da pessoa na lista do sorteio (troca a anterior). "tirar" apaga a foto. */
 export async function salvarAvatar(f: FormData) {
   await guarda();
   const id = txt(f, "id", 40);
@@ -252,4 +278,25 @@ export async function puxarVendas(f: FormData) {
   const r = await sincronizarVendas(0);
   if (!r.ok) voltar(f, `Não deu pra puxar as vendas: ${r.erro}`, true);
   voltar(f, `Vendas atualizadas (${r.total ?? 0} no painel do ML${r.novas ? `, ${r.novas} novas` : ""}). Pedidos conferidos de novo.`);
+}
+
+// ───────── roleta (chamadas direto do componente, sem recarregar a página) ─────────
+
+/** Sorteia um prêmio (3 a 10 s: espera o número público do drand). */
+export async function sortearPremio(sorteioId: string, premio: 1 | 2 | 3): Promise<{ giro?: Giro; erro?: string }> {
+  if (!(await isLoggedIn())) return { erro: "Entre no painel de novo." };
+  if (![1, 2, 3].includes(premio) || !/^[0-9a-f-]{36}$/.test(sorteioId)) return { erro: "Pedido inválido." };
+  const r = await sortear(sorteioId, premio);
+  revalidatePath(AQUI);
+  return r;
+}
+
+/** Confirma o ganhador (aparece na página) ou descarta (fica de fora quando esse prêmio for sorteado de novo). */
+export async function decidirGanhador(giroId: string, status: "confirmado" | "descartado"): Promise<{ ok?: boolean; erro?: string }> {
+  if (!(await isLoggedIn())) return { erro: "Entre no painel de novo." };
+  if (!["confirmado", "descartado"].includes(status) || !/^[0-9a-f-]{36}$/.test(giroId)) return { erro: "Pedido inválido." };
+  const r = await decidirGiro(giroId, status);
+  revalidatePath(AQUI);
+  revalidatePath("/sorteio");
+  return r;
 }

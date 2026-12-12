@@ -5,10 +5,10 @@ import { nomeCurto, telefoneLimpo } from "@/lib/ranking/servidor";
 
 export const dynamic = "force-dynamic";
 
-// "Meus pontos": a pessoa digita o telefone e vê os pedidos dela no ranking.
+// "Minhas entradas": a pessoa digita o telefone e vê os pedidos dela no sorteio.
 // Mostra só o fim do ID do pedido, o valor e o status: nada de nome completo, e-mail ou telefone.
 export async function POST(req: Request) {
-  if (!dbPronto()) return NextResponse.json({ ok: false, erro: "O ranking ainda não está ligado." }, { status: 503 });
+  if (!dbPronto()) return NextResponse.json({ ok: false, erro: "O sorteio ainda não está ligado." }, { status: 503 });
   if (!(await dentroDoLimite(`rk-minhas:${ipDe(req)}`, 20, 600))) return NextResponse.json({ ok: false, erro: MUITAS }, { status: 429 });
   const b = (await req.json().catch(() => null)) as { telefone?: string; sorteio?: string } | null;
   const tel = telefoneLimpo(b?.telefone ?? "");

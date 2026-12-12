@@ -193,7 +193,7 @@ export async function ciclo() {
   const cfg = await lerConfig();
   const captura = await capturar(cfg);
   const disparo = await disparar(cfg);
-  // ranking de compradores: confere os pedidos com o painel de afiliado do ML (no máximo a cada 10 min)
+  // sorteio de compradores: confere os pedidos com o painel de afiliado do ML (no máximo a cada 10 min)
   const ranking = await sincronizarVendas(600).catch((e) => ({ ok: false, erro: (e as Error).message }));
   return { captura, disparo, ranking };
 }

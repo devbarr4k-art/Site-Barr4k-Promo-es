@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-// Formulário do ranking: nome, e-mail, telefone e ID do pedido.
+// Formulário do sorteio: nome, e-mail, telefone e ID do pedido.
 // Lembra nome/e-mail/telefone neste aparelho (a pessoa só troca o pedido da próxima vez).
 const CHAVE = "achou_rk_v1";
 
@@ -59,7 +59,7 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
           localStorage.setItem(CHAVE, JSON.stringify({ nome, email, tel }));
         } catch {}
         setPedido("");
-        // avisa o "Meus pontos" pra atualizar
+        // avisa o "Minhas entradas" pra atualizar
         window.dispatchEvent(new CustomEvent("achou:rk-enviado", { detail: { tel } }));
       }
     } catch {
@@ -109,7 +109,7 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
       <label className="rk-aceite">
         <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
         <span>
-          Li as regras do ranking e aceito os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.
+          Li as regras do sorteio e aceito os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.
         </span>
       </label>
 
@@ -122,10 +122,10 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
           {!res.ok
             ? res.erro
             : res.status === "aprovado"
-              ? `✅ Pedido conferido! +${(res.chances ?? 0).toLocaleString("pt-BR")} pontos pra você.`
+              ? `✅ Pedido conferido! +${(res.chances ?? 0).toLocaleString("pt-BR")} entradas no sorteio pra você.`
               : res.status === "recusado"
                 ? `❌ Esse pedido não vale: ${res.motivo ?? "não bateu com as vendas da ACHOU"}.`
-                : "⏳ Recebido! O pedido ainda não apareceu no Mercado Livre. A gente confere de novo nas próximas horas e os pontos entram sozinhos."}
+                : "⏳ Recebido! O pedido ainda não apareceu no Mercado Livre. A gente confere de novo nas próximas horas e as entradas entram sozinhas."}
         </p>
       )}
     </form>

@@ -1,20 +1,22 @@
-// Ranking de compradores (achou.io/ranking): só roda no servidor (service_role).
-// R$ 1 de compra = 1 ponto. Top 1, 2 e 3 de cada ranking levam os prêmios.
-// Tabelas em supabase/ranking.sql.
+// Sorteio de compradores (achou.io/sorteio): só roda no servidor (service_role).
+// R$ 1 de compra = 1 entrada. Cada prêmio é sorteado entre todas as entradas (quanto mais entradas, mais chance).
+// Tabelas em supabase/ranking.sql (os nomes rk_* ficaram da época do ranking).
 import { db } from "@/lib/automacao/db";
+import { drandRodada, drandRoundTime, drandUltimaRodada, escolherGanhador, sha256Hex, textoDaLista, type Entrada } from "@/lib/ranking/justo";
 
 export type Sorteio = {
   id: string;
   titulo: string;
-  premio: string; // 1º lugar
+  premio: string; // 1º prêmio
   premio2: string | null;
   premio3: string | null;
   descricao: string | null;
   imagem: string | null;
   inicio: string;
   fim: string;
-  sorteio_em: string | null;
+  sorteio_em: string | null; // dia e hora do sorteio
   status: "aberto" | "encerrado" | "sorteado";
+  textos?: unknown; // textos da página (lib/ranking/textos.ts)
   criado_em: string;
 };
 export type Pessoa = { id: string; telefone: string; nome: string; email: string | null; criado_em: string };
@@ -35,6 +37,7 @@ export type Envio = {
 };
 
 export const FALTA_SQL = "Falta rodar o supabase/ranking.sql no Supabase.";
+export const FALTA_SQL_GIROS = "Falta rodar a parte nova do supabase/ranking.sql (tabela rk_giros) no Supabase.";
 export const BUCKET = "comprovantes";
 
 // ───────── regras ─────────
@@ -52,14 +55,14 @@ export const pedidoLimpo = (s: string) => {
   return d.length >= 8 && d.length <= 24 ? d : null;
 };
 
-/** R$ 1 = 1 ponto. Centavos não contam, menos o ,99: R$ 34,99 vira 35 pontos. */
+/** R$ 1 = 1 entrada. Centavos não contam, menos o ,99: R$ 34,99 vira 35 entradas. */
 export const chancesDe = (valor: number) => {
   const centavos = Math.round((Number(valor) || 0) * 100);
   if (centavos <= 0) return 0;
   return Math.floor(centavos / 100) + (centavos % 100 >= 99 ? 1 : 0);
 };
 
-/** "Lucas Martins Souza" → "Lucas M." (o ranking público não mostra nome inteiro). */
+/** "Lucas Martins Souza" → "Lucas M." (a página pública não mostra nome inteiro). */
 export function nomeCurto(nome: string) {
   const p = (nome ?? "").trim().split(/\s+/).filter(Boolean);
   if (!p.length) return "Participante";
@@ -84,7 +87,7 @@ function decidir(venda: Venda | undefined, s: Pick<Sorteio, "inicio" | "fim">) {
   if (!venda) return null;
   if (venda.status && CAIU.has(venda.status)) return { status: "recusado" as const, motivo: "Venda cancelada ou não efetivada no Mercado Livre", valor: venda.valor, chances: 0 };
   if (venda.data && (venda.data < diaBr(s.inicio) || venda.data > diaBr(s.fim)))
-    return { status: "recusado" as const, motivo: "Compra fora do período deste ranking", valor: venda.valor, chances: 0 };
+    return { status: "recusado" as const, motivo: "Compra fora do período deste sorteio", valor: venda.valor, chances: 0 };
   if (!venda.status || VALE.has(venda.status)) return { status: "aprovado" as const, motivo: null, valor: venda.valor, chances: chancesDe(venda.valor) };
   return null;
 }
@@ -218,7 +221,7 @@ export async function conferirUm(envioId: string) {
 
 // ───────── leitura ─────────
 
-/** Ranking que aparece no /ranking: o aberto mais recente; senão, o último. */
+/** Sorteio que aparece no /sorteio: o aberto mais recente; senão, o último. */
 export async function sorteioAtual(): Promise<Sorteio | null> {
   const { data: aberto } = await db().from("rk_sorteios").select("*").eq("status", "aberto").order("criado_em", { ascending: false }).limit(1);
   if (aberto?.length) return aberto[0] as Sorteio;
@@ -228,7 +231,7 @@ export async function sorteioAtual(): Promise<Sorteio | null> {
 
 export type Linha = { pessoa: Pessoa; chances: number; valor: number; pedidos: number };
 
-/** Ranking: soma dos pontos aprovados de cada pessoa, do maior pro menor (empate: quem chegou primeiro). */
+/** Participantes: soma das entradas aprovadas de cada pessoa, de quem tem mais pra quem tem menos (empate: quem chegou primeiro). */
 export async function ranking(sorteioId: string): Promise<Linha[]> {
   const { data: envios } = await db().from("rk_envios").select("pessoa_id, chances, valor").eq("sorteio_id", sorteioId).eq("status", "aprovado").limit(20000);
   const soma = new Map<string, { chances: number; valor: number; pedidos: number }>();
@@ -287,4 +290,185 @@ export async function fotosPremios(sorteioId: string): Promise<(string | null)[]
     if (m?.[1] === sorteioId) fotos[Number(m[2]) - 1] = db().storage.from(BUCKET_AVATAR).getPublicUrl(`${PASTA_PREMIO}/${f.name}`).data.publicUrl;
   }
   return fotos;
+}
+
+// ───────── sorteio (roleta verificável) ─────────
+
+export type Giro = {
+  id: string;
+  sorteio_id: string;
+  premio: 1 | 2 | 3;
+  lista: Entrada[];
+  total: number;
+  hash_lista: string;
+  drand_rodada: number;
+  drand_aleatorio: string | null;
+  drand_assinatura: string | null;
+  bilhete: string | null;
+  ganhador_id: string | null;
+  ganhador_label: string | null;
+  status: "esperando" | "sorteado" | "confirmado" | "descartado";
+  criado_em: string;
+  sorteado_em: string | null;
+};
+const COLUNAS_GIRO =
+  "id, sorteio_id, premio, lista, total, hash_lista, drand_rodada, drand_aleatorio, drand_assinatura, bilhete, ganhador_id, ganhador_label, status, criado_em, sorteado_em";
+
+/** Nome que aparece na lista pública do sorteio: "Lucas M. #3f9a2c" (o código separa nomes iguais). */
+export const rotulo = (p: Pick<Pessoa, "id" | "nome">) => `${nomeCurto(p.nome)} #${p.id.replace(/-/g, "").slice(0, 6)}`;
+
+/** Prêmios que têm nome, na ordem (1º sempre existe). */
+export const premiosDe = (s: Pick<Sorteio, "premio" | "premio2" | "premio3">) =>
+  ([s.premio, s.premio2, s.premio3] as (string | null)[]).map((nome, i) => ({ n: (i + 1) as 1 | 2 | 3, nome: nome?.trim() || "" })).filter((p) => p.n === 1 || p.nome);
+
+/** Todos os giros do sorteio, do mais antigo pro mais novo (sem a coluna "donos", que é só do servidor). */
+export async function giros(sorteioId: string): Promise<Giro[]> {
+  const { data, error } = await db().from("rk_giros").select(COLUNAS_GIRO).eq("sorteio_id", sorteioId).order("criado_em", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((g) => ({ ...g, drand_rodada: Number(g.drand_rodada) })) as Giro[];
+}
+
+/** Ganhador confirmado de cada prêmio (1, 2, 3). */
+export const ganhadores = (lista: Giro[]) => new Map(lista.filter((g) => g.status === "confirmado").map((g) => [g.premio, g]));
+
+const espera = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
+
+/**
+ * Sorteia um prêmio: congela a lista (entradas aprovadas; quem já ganhou outro prêmio deste sorteio e
+ * quem foi descartado neste prêmio ficam de fora), grava com uma rodada futura do drand e, quando a
+ * rodada sai, calcula e grava o ganhador. Leva de 3 a 10 segundos.
+ */
+export async function sortear(sorteioId: string, premio: 1 | 2 | 3): Promise<{ giro?: Giro; erro?: string }> {
+  const { data: s } = await db().from("rk_sorteios").select("*").eq("id", sorteioId).maybeSingle();
+  if (!s) return { erro: "Sorteio não encontrado." };
+  if (!premiosDe(s as Sorteio).some((p) => p.n === premio)) return { erro: "Esse prêmio não existe neste sorteio." };
+
+  let anteriores: Giro[];
+  try {
+    anteriores = await giros(sorteioId);
+  } catch (e) {
+    return { erro: /rk_giros|schema cache|does not exist/i.test((e as Error).message) ? FALTA_SQL_GIROS : (e as Error).message };
+  }
+  const desteP = anteriores.filter((g) => g.premio === premio);
+  if (desteP.some((g) => g.status === "confirmado")) return { erro: "Esse prêmio já tem ganhador confirmado." };
+  if (desteP.some((g) => g.status === "sorteado")) return { erro: "Confirme ou descarte o último ganhador desse prêmio antes de sortear de novo." };
+  if (desteP.some((g) => g.status === "esperando" && Date.now() - new Date(g.criado_em).getTime() < 60_000))
+    return { erro: "Já tem um sorteio desse prêmio rodando. Espere uns segundos." };
+
+  // fora da lista: quem já levou outro prêmio deste sorteio e quem foi descartado neste prêmio
+  const fora = new Set<string>();
+  for (const g of anteriores) {
+    if (!g.ganhador_id) continue;
+    if (g.premio !== premio && (g.status === "confirmado" || g.status === "sorteado")) fora.add(g.ganhador_id);
+    if (g.premio === premio && g.status === "descartado") fora.add(g.ganhador_id);
+  }
+  const participantes = (await ranking(sorteioId)).filter((l) => !fora.has(l.pessoa.id) && l.chances > 0);
+  if (!participantes.length) return { erro: "Não tem ninguém com entrada aprovada pra sortear." };
+
+  const linhas = participantes
+    .map((l) => ({ label: rotulo(l.pessoa), weight: l.chances, dono: l.pessoa.id }))
+    .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+  const lista: Entrada[] = linhas.map(({ label, weight }) => ({ label, weight }));
+  const hashLista = await sha256Hex(textoDaLista(lista));
+
+  // duas rodadas à frente da última publicada: o número ainda não existe quando a lista é gravada
+  let ultima: number;
+  try {
+    ultima = await drandUltimaRodada();
+  } catch {
+    return { erro: "O número público (drand) não respondeu. Tente sortear de novo." };
+  }
+  const rodada = ultima + 2;
+  const { data: criado, error } = await db()
+    .from("rk_giros")
+    .insert({
+      sorteio_id: sorteioId,
+      premio,
+      lista,
+      donos: linhas.map((l) => l.dono),
+      total: lista.reduce((t, e) => t + e.weight, 0),
+      hash_lista: hashLista,
+      drand_rodada: rodada,
+    })
+    .select("id")
+    .single();
+  if (error || !criado) return { erro: /rk_giros|schema cache|does not exist/i.test(error?.message ?? "") ? FALTA_SQL_GIROS : (error?.message ?? "Não deu pra sortear.") };
+
+  // espera a rodada sair (~3 a 6 s) e tenta buscar por até ~12 s
+  await espera(Math.min(6500, drandRoundTime(rodada) - Date.now() + 400));
+  let numero: { aleatorio: string; assinatura: string } | null = null;
+  for (let i = 0; i < 12 && !numero; i++) {
+    try {
+      numero = await drandRodada(rodada);
+    } catch {
+      await espera(1000);
+    }
+  }
+  if (!numero) {
+    await db().from("rk_giros").update({ status: "descartado" }).eq("id", criado.id);
+    return { erro: "O número público (drand) não respondeu. Tente sortear de novo." };
+  }
+
+  const { bilhete, indice } = await escolherGanhador(lista, hashLista, numero.aleatorio);
+  const { data: giro, error: e2 } = await db()
+    .from("rk_giros")
+    .update({
+      drand_aleatorio: numero.aleatorio,
+      drand_assinatura: numero.assinatura,
+      bilhete: bilhete.toString(),
+      ganhador_id: linhas[indice].dono,
+      ganhador_label: lista[indice].label,
+      status: "sorteado",
+      sorteado_em: new Date().toISOString(),
+    })
+    .eq("id", criado.id)
+    .select(COLUNAS_GIRO)
+    .single();
+  if (e2 || !giro) return { erro: e2?.message ?? "Não deu pra sortear." };
+  return { giro: { ...(giro as Giro), drand_rodada: Number(giro.drand_rodada) } };
+}
+
+/**
+ * Confirma o ganhador sorteado (vale pra página) ou descarta (não respondeu, não pode receber...):
+ * descartado fica de fora quando esse prêmio for sorteado de novo. Quando todos os prêmios têm
+ * ganhador confirmado, o sorteio vira "sorteado".
+ */
+export async function decidirGiro(id: string, status: "confirmado" | "descartado") {
+  const { data: g, error } = await db().from("rk_giros").update({ status }).eq("id", id).eq("status", "sorteado").select("sorteio_id").maybeSingle();
+  if (error) return { erro: error.message };
+  if (!g) return { erro: "Esse giro já foi decidido." };
+  if (status === "confirmado") {
+    const [{ data: s }, lista] = await Promise.all([db().from("rk_sorteios").select("premio, premio2, premio3").eq("id", g.sorteio_id).maybeSingle(), giros(g.sorteio_id)]);
+    const ok = ganhadores(lista);
+    if (s && premiosDe(s as Sorteio).every((p) => ok.has(p.n))) await db().from("rk_sorteios").update({ status: "sorteado" }).eq("id", g.sorteio_id);
+  }
+  return { ok: true };
+}
+
+export type GanhadorAnterior = Giro & { sorteio: Pick<Sorteio, "titulo" | "premio" | "premio2" | "premio3"> | null; premioNome: string; foto: string | null };
+
+/** Mural "Ganhadores anteriores": giros confirmados de todos os sorteios, do mais novo pro mais antigo. */
+export async function ganhadoresAnteriores(semSorteio?: string, limite = 12): Promise<GanhadorAnterior[]> {
+  let q = db()
+    .from("rk_giros")
+    .select(`${COLUNAS_GIRO}, rk_sorteios(titulo, premio, premio2, premio3)`)
+    .eq("status", "confirmado")
+    .order("sorteado_em", { ascending: false })
+    .limit(limite);
+  if (semSorteio) q = q.neq("sorteio_id", semSorteio);
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  const lista = (data ?? []) as unknown as (Giro & { rk_sorteios: GanhadorAnterior["sorteio"] })[];
+  const fotos = new Map<string, (string | null)[]>();
+  for (const id of new Set(lista.map((g) => g.sorteio_id))) fotos.set(id, await fotosPremios(id).catch(() => [null, null, null]));
+  return lista.map(({ rk_sorteios, ...g }) => {
+    const nomes = rk_sorteios ? [rk_sorteios.premio, rk_sorteios.premio2, rk_sorteios.premio3] : [];
+    return {
+      ...g,
+      drand_rodada: Number(g.drand_rodada),
+      sorteio: rk_sorteios,
+      premioNome: nomes[g.premio - 1]?.trim() || "Prêmio surpresa",
+      foto: fotos.get(g.sorteio_id)?.[g.premio - 1] ?? null,
+    };
+  });
 }

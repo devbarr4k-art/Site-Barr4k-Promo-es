@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 // que ele mesmo põe na página; em desenvolvimento também de 'unsafe-eval' e do WebSocket do recarregamento.
 // Imagens podem vir de qualquer https (fotos das ofertas do Mercado Livre); o navegador só busca dados
 // do próprio site e do Storage do Supabase (o recorte do ícone no painel abre a imagem de lá).
+// O botão "Conferir o resultado" do /sorteio busca o número público no drand (dois servidores).
 const DEV = process.env.NODE_ENV !== "production";
 const SUPABASE = "https://gifapbnreepqkscgwhwu.supabase.co";
 const CSP = [
@@ -12,7 +13,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${SUPABASE}${DEV ? " ws: wss:" : ""}`,
+  `connect-src 'self' ${SUPABASE} https://api.drand.sh https://drand.cloudflare.com${DEV ? " ws: wss:" : ""}`,
   "media-src 'self' blob: https:",
   "worker-src 'self' blob:",
   "frame-src 'none'",
@@ -23,7 +24,11 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  // fotos do painel (prêmios do ranking, landings) passam de 1 MB
+  // o ranking virou sorteio: links antigos (grupos, posts) continuam funcionando
+  async redirects() {
+    return [{ source: "/ranking", destination: "/sorteio", permanent: false }];
+  },
+  // fotos do painel (prêmios do sorteio, landings) passam de 1 MB
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   images: {
     qualities: [75, 95],

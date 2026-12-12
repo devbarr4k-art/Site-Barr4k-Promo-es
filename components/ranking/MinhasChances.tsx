@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-// "Meus pontos": digita o telefone e vê os pedidos e o total de pontos neste ranking.
+// "Minhas entradas": digita o telefone e vê os pedidos e o total de entradas neste sorteio.
 const CHAVE = "achou_rk_v1";
 const POR_PAGINA = 5;
 
@@ -41,7 +41,7 @@ export function MinhasChances({ sorteio }: { sorteio: string }) {
     [sorteio],
   );
 
-  // quem já mandou neste aparelho vê os pontos sem digitar nada
+  // quem já mandou neste aparelho vê as entradas sem digitar nada
   useEffect(() => {
     let t = "";
     try {
@@ -83,11 +83,11 @@ export function MinhasChances({ sorteio }: { sorteio: string }) {
       </form>
 
       {res && !res.ok && <p className="rk-res rk-res--erro">{res.erro}</p>}
-      {res?.ok && !lista.length && <p className="rk-minhas__vazio">Nenhum pedido com esse telefone neste ranking ainda.</p>}
+      {res?.ok && !lista.length && <p className="rk-minhas__vazio">Nenhum pedido com esse telefone neste sorteio ainda.</p>}
       {res?.ok && lista.length > 0 && (
         <>
           <p className="rk-minhas__total">
-            {res.nome ? `${res.nome}, você` : "Você"} tem <b>{(res.chances ?? 0).toLocaleString("pt-BR")}</b> {res.chances === 1 ? "ponto" : "pontos"}
+            {res.nome ? `${res.nome}, você` : "Você"} tem <b>{(res.chances ?? 0).toLocaleString("pt-BR")}</b> {res.chances === 1 ? "entrada" : "entradas"} no sorteio
           </p>
           <ul className="rk-minhas__lista">
             {pedaco.map((e, i) => (
@@ -96,7 +96,7 @@ export function MinhasChances({ sorteio }: { sorteio: string }) {
                 <span className="rk-minhas__st">{ROTULO[e.status]}</span>
                 {e.status === "aprovado" && (
                   <span className="rk-minhas__val">
-                    {(e.valor ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} · +{e.chances.toLocaleString("pt-BR")} pts
+                    {(e.valor ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} · +{e.chances.toLocaleString("pt-BR")} entradas
                   </span>
                 )}
                 {e.status === "recusado" && e.motivo && <span className="rk-minhas__mot">{e.motivo}</span>}
