@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { EntrarNicho } from "@/components/EntrarNicho";
+import { MenuMobile } from "@/components/MenuMobile";
 import { LINKS, whatsDoNicho, type Nicho } from "@/lib/config";
 
 /** Botão pílula só com texto: centralizado, e no hover enche de preto com o texto em lima (igual à home). */
@@ -36,49 +37,49 @@ export function GrupoTopo({
   links?: { href: string; nome: string }[];
   cta?: { href: string; nome: string };
 }) {
+  // páginas de grupo: só coisas do grupo + voltar pro início; as outras: o menu geral
+  const lista = links ?? [
+    { href: "/grupos", nome: "Todos os grupos" },
+    { href: "/#como-funciona", nome: "Como funciona" },
+    { href: "/sorteio", nome: "Premiações" },
+    { href: "/promocoes", nome: "Promoções" },
+  ];
+  const itens = [{ href: "/", nome: "Início" }, ...lista].map((l) =>
+    l.href.startsWith("#") ? (
+      <a key={l.href} href={l.href}>
+        {l.nome}
+      </a>
+    ) : (
+      <Link key={l.href} href={l.href} className={l.href === "/promocoes" ? "is-promo" : undefined}>
+        {l.nome}
+      </Link>
+    ),
+  );
+  const botao = (v: "sm" | "bloco") =>
+    nicho ? (
+      <BotaoEntrarNicho nicho={nicho} variante={v} />
+    ) : (
+      <BtnTxt href={cta?.href ?? "/grupos#hub-todos"} size="sm">
+        {cta?.nome ?? "Escolher grupo"}
+      </BtnTxt>
+    );
+
   return (
     <header className="nav nav--sub">
       <Link className="nav__brand" href="/" aria-label="ACHOU, voltar para a home">
         <Logo size={26} />
       </Link>
-      {links ? (
-        // páginas de grupo: só coisas do grupo + voltar pro início
-        <nav className="nav__links" aria-label="Seções">
-          <Link href="/">Início</Link>
-          {links.map((l) =>
-            l.href.startsWith("#") ? (
-              <a key={l.href} href={l.href}>
-                {l.nome}
-              </a>
-            ) : (
-              <Link key={l.href} href={l.href}>
-                {l.nome}
-              </Link>
-            ),
-          )}
-        </nav>
-      ) : (
-        <>
-          <nav className="nav__links" aria-label="Seções">
-            <Link href="/">Início</Link>
-            <Link href="/grupos">Todos os grupos</Link>
-            <Link href="/#como-funciona">Como funciona</Link>
-            <Link href="/promocoes" className="is-promo">
-              Promoções
-            </Link>
-          </nav>
-          <Link className="nav__promo" href="/promocoes" aria-label="Promoções">
-            🔥 <span>Promoções</span>
-          </Link>
-        </>
+      <nav className="nav__links" aria-label="Seções">
+        {itens}
+      </nav>
+      {!links && (
+        <Link className="nav__promo" href="/promocoes" aria-label="Promoções">
+          🔥 <span>Promoções</span>
+        </Link>
       )}
-      {nicho ? (
-        <BotaoEntrarNicho nicho={nicho} variante="sm" />
-      ) : (
-        <BtnTxt href={cta?.href ?? "/grupos#hub-todos"} size="sm">
-          {cta?.nome ?? "Escolher grupo"}
-        </BtnTxt>
-      )}
+      <div className="nav__cta">{botao("sm")}</div>
+      {/* celular: os links somem da barra e vão pro menu, com o botão de entrar no final */}
+      <MenuMobile cta={botao("bloco")}>{itens}</MenuMobile>
     </header>
   );
 }

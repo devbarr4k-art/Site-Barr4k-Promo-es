@@ -6,6 +6,7 @@ import { BtnTxt } from "@/components/GruposUI";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
 import { Rastreio } from "@/components/Rastreio";
 import { EntrarMenu } from "@/components/EntrarMenu";
+import { MenuMobile } from "@/components/MenuMobile";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
 import Link from "next/link";
 import { nichosDoSite } from "@/lib/landings";
@@ -237,7 +238,17 @@ export default async function Home() {
         </nav>
         <Link className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></Link>
         {/* Entrar do topo: grupo principal (ACHOU Ofertas) no WhatsApp ou no Telegram */}
-        <EntrarMenu origem="navbar" icon={<Bolt size={14} />} />
+        <div className="nav__cta">
+          <EntrarMenu origem="navbar" icon={<Bolt size={14} />} />
+        </div>
+        {/* celular: os links somem da barra e vão pro menu, com o Entrar no final */}
+        <MenuMobile cta={<EntrarMenu origem="navbar-menu" icon={<Bolt size={14} />} />}>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#grupos">Grupos</a>
+          <a href="#duvidas">Dúvidas</a>
+          <Link href="/sorteio">Premiações</Link>
+          <Link href="/promocoes" className="is-promo">Promoções</Link>
+        </MenuMobile>
       </header>
 
       <main id="topo">

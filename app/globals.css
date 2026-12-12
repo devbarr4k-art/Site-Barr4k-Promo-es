@@ -8184,3 +8184,68 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .rka-tit__p.is-hl { background: var(--lime); border-color: var(--lime); color: #0a0a0a; }
 .rka-tit__dica { grid-column: 1 / -1; }
 @media (max-width: 700px) { .rka-tit { grid-template-columns: minmax(0, 1fr); } }
+/* sorteio: caixa dos prêmios mais larga (o título quebra linha se precisar, em vez de espremer a caixa) */
+.rk-hero__in { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); }
+.rk-hero__tit .hl { white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.rk-premios { padding: 30px 28px 26px; gap: 16px; }
+@media (max-width: 900px) { .rk-hero__in { grid-template-columns: minmax(0, 1fr); } .rk-premios { padding: 22px 18px 18px; } }
+.rk-hero__in { grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); }
+.rk-hero__tit { font-size: clamp(2rem, 4.3vw, 4.05rem); }
+.rk-premios__tit { font-size: 22px; }
+.rk-hero__tit { font-size: clamp(2rem, 4.3vw, 3.6rem); }
+@media (max-width: 900px) { .rk-hero__in { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Menu hambúrguer da navbar (celular/tablet): os links somem da barra e vão pro painel */
+.navm { display: none; }
+.navm__btn { position: relative; width: 46px; height: 46px; flex: none; display: grid; place-content: center; gap: 5px; border: 0; border-radius: 999px; background: var(--lime); cursor: pointer; box-shadow: 0 0 0 0 rgb(198 255 0 / .4); transition: box-shadow .25s, transform .15s; }
+.navm__btn:active { transform: scale(.94); }
+.navm__btn:focus-visible { outline: 2px solid var(--off); outline-offset: 3px; }
+.navm__btn span { display: block; width: 20px; height: 2.5px; border-radius: 2px; background: #0a0a0a; transition: transform .28s cubic-bezier(.6, 0, .2, 1), opacity .2s, width .28s; }
+.navm__btn span:nth-child(2) { width: 13px; justify-self: end; }
+.navm__btn.is-on { box-shadow: 0 0 0 6px rgb(198 255 0 / .14); }
+.navm__btn.is-on span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+.navm__btn.is-on span:nth-child(2) { opacity: 0; width: 0; }
+.navm__btn.is-on span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+.navm__painel { position: absolute; top: calc(100% + 10px); left: 0; right: 0; z-index: 55; padding: 10px; border-radius: 28px; background: radial-gradient(120% 70% at 100% 0, rgb(198 255 0 / .1), transparent 60%), #111; border: 1px solid rgb(198 255 0 / .22); box-shadow: 0 30px 70px -20px rgb(0 0 0 / .85); max-height: calc(100svh - 110px); overflow-y: auto; overscroll-behavior: contain; }
+.navm__painel.is-on { animation: navmIn .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes navmIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.navm__links { display: grid; counter-reset: navm; }
+.navm__links a { counter-increment: navm; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border-radius: 18px; color: var(--off); font: 800 clamp(20px, 6vw, 24px)/1 var(--display); text-transform: uppercase; letter-spacing: -.01em; text-decoration: none; transition: background .2s, color .2s; }
+.navm__links a::before { content: counter(navm, decimal-leading-zero); font: 700 12px var(--body); color: var(--lime); letter-spacing: .04em; min-width: 20px; }
+.navm__links a::after { content: "→"; margin-left: auto; font: 400 20px var(--body); color: var(--g1); transition: transform .2s, color .2s; }
+.navm__links a + a { border-top: 1px solid rgb(255 255 255 / .06); border-radius: 0; }
+.navm__links a:hover, .navm__links a:focus-visible { background: rgb(198 255 0 / .07); border-radius: 18px; }
+.navm__links a:hover::after { transform: translateX(4px); color: var(--lime); }
+.navm__links a.is-promo { color: var(--lime); }
+.navm__cta { margin-top: 10px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .08); display: grid; }
+.navm__cta .entrar, .navm__cta .entrar > .btn, .navm__cta > .btn, .navm__cta > * { width: 100%; }
+.navm__cta .btn { height: 54px; --pad: 6px; --box: 42px; font-size: 16px; }
+.navm__cta .btn__label { margin-inline: auto; padding-right: 42px; }
+.navm__cta .entrar__menu { position: static; width: auto; margin-top: 8px; box-shadow: none; }
+
+/* tablet: os links continuam na barra, mais juntinhos (o Promoções já está entre eles) */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .nav__links { display: flex; gap: 16px; font-size: 13.5px; white-space: nowrap; }
+  .nav { gap: 14px; padding-left: 18px; }
+  .nav__promo { display: none !important; }
+}
+/* celular: só a logo e o hambúrguer na barra; os links e o botão de entrar ficam no menu */
+@media (max-width: 700px) {
+  .navm { display: block; }
+  .nav__promo { display: none !important; }
+  .nav__cta { display: none; }
+  .nav .nav__brand { zoom: 1; }
+  .nav { padding: 7px 7px 7px 20px; }
+}
+/* tablet: a logo já leva pro início, então o link "Início" sai pra caber tudo na barra */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .nav--sub .nav__links a[href="/"] { display: none; }
+  .nav__links { min-width: 0; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .nav__links { gap: 12px; font-size: 13px; }
+  .nav { gap: 12px; padding-left: 16px; }
+  .nav .nav__brand { zoom: .86; }
+  .nav__cta .btn { padding-right: 14px; }
+}
