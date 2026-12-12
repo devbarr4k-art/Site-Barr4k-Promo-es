@@ -99,7 +99,7 @@ export function GrupoRodape() {
         </div>
         <nav className="foot__links" aria-label="Rodapé">
           <Link href="/grupos">Todos os grupos</Link>
-          <Link href="/sorteio">Sorteio de prêmios</Link>
+          <Link href="/sorteio">Premiações</Link>
           <Link href="/termos">Termos de uso</Link>
           <Link href="/privacidade">Privacidade</Link>
           <a href={LINKS.telegram} target="_blank" rel="noopener">

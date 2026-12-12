@@ -57,7 +57,7 @@ export default async function Grupos() {
           { href: "#grupo-tudo", nome: "Grupo principal" },
           { href: "#hub-todos", nome: "Todos os grupos" },
           { href: "/promocoes", nome: "Promoções" },
-          { href: "/sorteio", nome: "Sorteio" },
+          { href: "/sorteio", nome: "Premiações" },
         ]}
       />
 

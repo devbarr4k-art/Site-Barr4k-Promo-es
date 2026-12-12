@@ -3,7 +3,7 @@ import Link from "next/link";
 import { isLoggedIn } from "@/lib/auth";
 import { db, dbPronto } from "@/lib/automacao/db";
 import { Logo } from "@/components/Logo";
-import { avatares, BUCKET, fotosPremios, giros, iniciais, nomeCurto, premiosDe, ranking, rotulo, type Envio, type Pessoa, type Sorteio, type Venda } from "@/lib/ranking/servidor";
+import { avatares, BUCKET, fotosPremios, giros, iniciais, nomeCurto, premiosDe, ranking, rotulo, textosSite, type Envio, type Pessoa, type Sorteio, type Venda } from "@/lib/ranking/servidor";
 import { textosDe } from "@/lib/ranking/textos";
 import { Roleta } from "@/components/ranking/Roleta";
 import { PerguntasEditor } from "@/components/ranking/PerguntasEditor";
@@ -13,7 +13,7 @@ import { Paginacao } from "../Paginacao";
 import { FotoPremio } from "@/components/ranking/FotoPremio";
 import { RegrasExtras } from "@/components/ranking/RegrasExtras";
 import { BotaoEnviar } from "../automacao/BotaoEnviar";
-import { salvarAvatar, aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, juntarPessoas, pendenteEnvio, puxarVendas, recusarEnvio, salvarRanking } from "./acoes";
+import { salvarAvatar, aprovarEnvio, editarEnvio, editarPessoa, excluirEnvio, excluirRanking, juntarPessoas, pendenteEnvio, puxarVendas, recusarEnvio, salvarRanking, salvarTextosSite } from "./acoes";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sorteio · ACHOU", robots: { index: false, follow: false } };
@@ -83,7 +83,7 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
   ]);
   const rankings = (rks ?? []) as Sorteio[];
   const atual = rankings.find((x) => x.id === sp.r) ?? rankings.find((x) => x.status === "aberto") ?? rankings[0] ?? null;
-  const aba = sp.aba === "pessoas" || sp.aba === "rankings" || sp.aba === "sortear" ? sp.aba : "envios";
+  const aba = ["pessoas", "rankings", "sortear", "site"].includes(sp.aba ?? "") ? sp.aba! : "envios";
   const base = { aba, r: atual?.id ?? "", s: sp.s ?? "", q: sp.q ?? "", p: sp.p ?? "" };
   const link = (mud: Partial<typeof base>) => {
     const q = new URLSearchParams(Object.entries({ ...base, ...mud }).filter(([, v]) => v) as [string, string][]);
@@ -154,18 +154,22 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
           🎰 Sortear
         </Link>
         <Link href={link({ aba: "rankings", p: "", s: "", q: "" })} aria-current={aba === "rankings" ? "page" : undefined}>
-          Sorteios, prêmios e textos
+          Sorteios e prêmios
+        </Link>
+        <Link href={link({ aba: "site", p: "", s: "", q: "" })} aria-current={aba === "site" ? "page" : undefined}>
+          ✏️ Editar site
         </Link>
       </nav>
 
       {aba === "envios" && atual && <AbaEnvios r={atual} sp={sp} link={link} volta={volta} />}
       {aba === "pessoas" && atual && <AbaPessoas r={atual} sp={sp} link={link} volta={volta} />}
       {aba === "sortear" && atual && <AbaSortear r={atual} />}
-      {aba !== "rankings" && !atual && (
+      {aba !== "rankings" && aba !== "site" && !atual && (
         <p className="rka-vazio">
-          Nenhum sorteio criado ainda. <Link href={link({ aba: "rankings" })}>Crie o primeiro em “Sorteios, prêmios e textos”</Link> pra liberar o formulário na página.
+          Nenhum sorteio criado ainda. <Link href={link({ aba: "rankings" })}>Crie o primeiro em “Sorteios e prêmios”</Link> pra liberar o formulário na página.
         </p>
       )}
+      {aba === "site" && <AbaSite atual={atual} volta={volta} />}
       {aba === "rankings" && <AbaRankings rankings={rankings} editar={sp.editar} volta={volta} link={link} />}
     </main>
   );
@@ -590,12 +594,102 @@ async function AbaSortear({ r }: { r: Sorteio }) {
   );
 }
 
-// ───────── sorteios, prêmios e textos ─────────
+// ───────── Editar site: textos da página Premiações (valem pra qualquer sorteio) ─────────
+
+async function AbaSite({ atual, volta }: { atual: Sorteio | null; volta: string }) {
+  const site = await textosSite().catch(() => null);
+  const T = textosDe(site ?? atual?.textos);
+  const extras = site ? (Array.isArray(site.extras) ? site.extras.map(String) : []) : (atual?.descricao ?? "").split("\n").map((r) => r.trim()).filter(Boolean);
+  return (
+    <section className="rka-sec">
+      <form action={salvarTextosSite} className="rka-form rka-novo rka-site">
+        <div className="rka-novo__cab">
+          <h2>Editar site</h2>
+          <p>
+            Textos da página{" "}
+            <Link href="/sorteio" target="_blank">
+              Premiações ↗
+            </Link>
+            . Valem pra qualquer sorteio: criar um sorteio novo não muda nada aqui.
+          </p>
+        </div>
+        <input type="hidden" name="volta" value={volta} />
+        <small className="rka-dica rka-site__dica">
+          Já vem com o texto padrão: é só mudar o que quiser. Dá pra usar <code>{"{inicio}"}</code>, <code>{"{fim}"}</code> e <code>{"{sorteio}"}</code> (viram as datas do sorteio
+          aberto) e <code>**negrito**</code>. Campo apagado volta pro padrão.
+        </small>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>1</b> Topo da página
+          </legend>
+          <div className="rka-tx">
+            <label>
+              Título (1ª linha)
+              <input name="tx_chamada" defaultValue={T.chamada} className="auto__campo" maxLength={60} />
+            </label>
+            <label>
+              Título (2ª linha, em verde)
+              <input name="tx_destaque" defaultValue={T.destaque} className="auto__campo" maxLength={60} />
+            </label>
+            <label className="rka-tx__largo">
+              Texto embaixo do título
+              <textarea name="tx_subtitulo" defaultValue={T.subtitulo} className="auto__campo" rows={3} maxLength={600} />
+            </label>
+            <label>
+              Botão principal
+              <input name="tx_botao" defaultValue={T.botao} className="auto__campo" maxLength={40} />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>2</b> Como funciona <i>(4 passos)</i>
+          </legend>
+          <div className="rka-tx rka-tx--passos">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="rka-tx__passo">
+                <span className="rka-regras__n">{i + 1}</span>
+                <input name={`tx_passo${i}_t`} defaultValue={T.passos[i]?.t ?? ""} className="auto__campo" placeholder="Título do passo" aria-label={`Título do passo ${i + 1}`} maxLength={80} />
+                <textarea name={`tx_passo${i}_d`} defaultValue={T.passos[i]?.d ?? ""} className="auto__campo" placeholder="Texto do passo" aria-label={`Texto do passo ${i + 1}`} rows={2} maxLength={300} />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>3</b> Dúvidas <i>(perguntas e respostas)</i>
+          </legend>
+          <PerguntasEditor inicial={T.regras} />
+        </fieldset>
+
+        <fieldset className="rka-bloco">
+          <legend>
+            <b>4</b> Regras extras <i>(opcional)</i>
+          </legend>
+          <div className="rka-regras__rot">
+            <span>Aparecem no fim da página, depois das Dúvidas.</span>
+            <RegrasExtras inicial={extras.join("\n")} />
+          </div>
+        </fieldset>
+
+        <div className="rka-form__acoes rka-novo__acoes">
+          <BotaoEnviar className="adm__btn rka-novo__salvar" carregando="Salvando…">
+            Salvar textos do site
+          </BotaoEnviar>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+// ───────── sorteios e prêmios ─────────
 
 async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sorteio[]; editar?: string; volta: string; link: Link_ }) {
   const ed = rankings.find((x) => x.id === editar) ?? null;
   const fotos = ed ? await fotosPremios(ed.id).catch(() => [null, null, null]) : [null, null, null];
-  const T = textosDe(ed?.textos);
   const agora = new Date();
   const fim = new Date(agora.getTime() + 30 * 864e5);
   return (
@@ -603,7 +697,7 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
       <form action={salvarRanking} className="rka-form rka-novo" encType="multipart/form-data">
         <div className="rka-novo__cab">
           <h2>{ed ? `Editar sorteio` : "Novo sorteio"}</h2>
-          <p>{ed ? ed.titulo : "Monte o período, os prêmios e os textos. Ele aparece na hora em /sorteio."}</p>
+          <p>{ed ? ed.titulo : "Monte o período e os prêmios. Ele aparece na hora em /sorteio."}</p>
         </div>
         <input type="hidden" name="volta" value={volta} />
         {ed && <input type="hidden" name="id" value={ed.id} />}
@@ -683,56 +777,6 @@ async function AbaRankings({ rankings, editar, volta, link }: { rankings: Sortei
             </label>
           </div>
           <small className="rka-dica">Só contam pedidos feitos entre o início e o fim (horário de Brasília). O dia do sorteio aparece com contagem regressiva na página; em branco, a contagem vai até o fim das compras. Vira “Sorteado” sozinho quando todos os prêmios têm ganhador confirmado.</small>
-        </fieldset>
-
-        <fieldset className="rka-bloco">
-          <legend>
-            <b>4</b> Textos da página
-          </legend>
-          <small className="rka-dica">
-            Já vem com o texto padrão: é só mudar o que quiser. Dá pra usar <code>{"{inicio}"}</code>, <code>{"{fim}"}</code> e <code>{"{sorteio}"}</code> (viram as datas) e{" "}
-            <code>**negrito**</code>. Campo apagado volta pro padrão.
-          </small>
-          <div className="rka-tx">
-            <label>
-              Título (1ª linha)
-              <input name="tx_chamada" defaultValue={T.chamada} className="auto__campo" maxLength={60} />
-            </label>
-            <label>
-              Título (2ª linha, em verde)
-              <input name="tx_destaque" defaultValue={T.destaque} className="auto__campo" maxLength={60} />
-            </label>
-            <label className="rka-tx__largo">
-              Texto embaixo do título
-              <textarea name="tx_subtitulo" defaultValue={T.subtitulo} className="auto__campo" rows={3} maxLength={600} />
-            </label>
-            <label>
-              Botão principal
-              <input name="tx_botao" defaultValue={T.botao} className="auto__campo" maxLength={40} />
-            </label>
-          </div>
-          <p className="rka-mini__tit">Como funciona (4 passos)</p>
-          <div className="rka-tx rka-tx--passos">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="rka-tx__passo">
-                <span className="rka-regras__n">{i + 1}</span>
-                <input name={`tx_passo${i}_t`} defaultValue={T.passos[i]?.t ?? ""} className="auto__campo" placeholder="Título do passo" aria-label={`Título do passo ${i + 1}`} maxLength={80} />
-                <textarea name={`tx_passo${i}_d`} defaultValue={T.passos[i]?.d ?? ""} className="auto__campo" placeholder="Texto do passo" aria-label={`Texto do passo ${i + 1}`} rows={2} maxLength={300} />
-              </div>
-            ))}
-          </div>
-          <p className="rka-mini__tit">Dúvidas da página (perguntas e respostas)</p>
-          <PerguntasEditor key={ed?.id ?? "novo"} inicial={T.regras} />
-        </fieldset>
-
-        <fieldset className="rka-bloco">
-          <legend>
-            <b>5</b> Regras extras <i>(opcional)</i>
-          </legend>
-          <div className="rka-regras__rot">
-            <span>Aparecem no fim da página, depois das Dúvidas.</span>
-            <RegrasExtras key={ed?.id ?? "novo"} inicial={ed?.descricao ?? null} />
-          </div>
         </fieldset>
 
         <div className="rka-form__acoes rka-novo__acoes">

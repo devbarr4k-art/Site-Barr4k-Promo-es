@@ -15,6 +15,7 @@ import {
   premiosDe,
   sincronizarVendas,
   sorteioAtual,
+  textosSite,
   type GanhadorAnterior,
   type Giro,
   type Sorteio,
@@ -60,13 +61,15 @@ export default async function SorteioPage() {
   let fotosP: (string | null)[] = [null, null, null];
   let gs: Giro[] = [];
   let anteriores: GanhadorAnterior[] = [];
+  let site: Awaited<ReturnType<typeof textosSite>> = null;
   if (dbPronto()) {
     s = await sorteioAtual().catch(() => null);
     const atual = s;
-    [fotos, anteriores, [fotosP, gs]] = await Promise.all([
+    [fotos, anteriores, site, [fotosP, gs]] = await Promise.all([
       avatares().catch(() => new Map<string, string>()),
       // os ganhadores do sorteio atual já aparecem em "Resultado", aqui ficam só os anteriores
       ganhadoresAnteriores(atual?.id).catch(() => []),
+      textosSite().catch(() => null),
       atual
         ? Promise.all([fotosPremios(atual.id).catch(() => [null, null, null]), giros(atual.id).catch(() => [])])
         : Promise.resolve([[null, null, null], []] as [(string | null)[], Giro[]]),
@@ -78,14 +81,19 @@ export default async function SorteioPage() {
   const premios = s ? premiosDe(s) : [{ n: 1 as const, nome: "" }];
   const venc = ganhadores(gs);
   const dataSorteio = s?.sorteio_em ?? s?.fim ?? null;
-  const T = textosDe(s?.textos);
+  // textos de "Editar site" valem pra qualquer sorteio; quem nunca salvou lá usa os que ficaram no sorteio
+  const T = textosDe(site ?? s?.textos);
   const vars = {
     inicio: s ? dia(s.inicio) : "",
     fim: s ? dia(s.fim) : "",
     sorteio: dataSorteio ? diaHora(dataSorteio) : "a definir",
   };
   const tx = (t: string) => preencher(t, vars);
-  const regrasExtras = (s?.descricao ?? "").split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
+  const regrasExtras = site
+    ? Array.isArray(site.extras)
+      ? site.extras.map(String)
+      : []
+    : (s?.descricao ?? "").split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
   // sem sorteio cadastrado as dúvidas aparecem do mesmo jeito; só some a que depende das datas
   const duvidas = s ? T.regras : T.regras.filter((x) => !/\{(inicio|fim|sorteio)\}/.test(x.p + x.r));
   const nomeDe = (g: Giro) => g.ganhador_label?.replace(/\s+#\w+$/, "") ?? "Ganhador";

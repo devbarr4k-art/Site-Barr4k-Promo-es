@@ -72,12 +72,11 @@ export async function salvarRanking(f: FormData) {
     premio: txt(f, "premio", 160),
     premio2: txt(f, "premio2", 160) || null,
     premio3: txt(f, "premio3", 160) || null,
-    descricao: txt(f, "descricao", 2000) || null,
     inicio: dataBr(txt(f, "inicio", 20)),
     fim: dataBr(txt(f, "fim", 20)),
     sorteio_em: dataBr(txt(f, "sorteio_em", 20)),
     status: ["aberto", "encerrado", "sorteado"].includes(txt(f, "status")) ? txt(f, "status") : "aberto",
-    textos: lerTextos(f),
+    // textos e regras extras ficam em "Editar site" (salvarTextosSite)
   };
   if (!dados.titulo) voltar(f, "Coloque o nome do sorteio.", true);
   if (!dados.premio) voltar(f, "Coloque o nome do 1º prêmio.", true);
@@ -299,4 +298,20 @@ export async function decidirGanhador(giroId: string, status: "confirmado" | "de
   revalidatePath(AQUI);
   revalidatePath("/sorteio");
   return r;
+}
+
+// ───────── Editar site (textos da página Premiações) ─────────
+
+/** Salva os textos da página e as regras extras: valem pra qualquer sorteio (auto_config.rk_textos). */
+export async function salvarTextosSite(f: FormData) {
+  await guarda();
+  const extras = String(f.get("descricao") ?? "")
+    .split("\n")
+    .map((r) => r.trim().slice(0, 300))
+    .filter(Boolean)
+    .slice(0, 30);
+  const { error } = await db().from("auto_config").update({ rk_textos: { ...lerTextos(f), extras } }).eq("id", 1);
+  if (error)
+    voltar(f, /rk_textos|schema cache|column/i.test(error.message) ? "Falta rodar a parte nova do supabase/ranking.sql (coluna rk_textos) no Supabase." : `Não salvou: ${error.message}`, true);
+  voltar(f, "Textos do site salvos.");
 }

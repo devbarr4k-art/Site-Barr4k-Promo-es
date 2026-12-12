@@ -232,7 +232,7 @@ export default async function Home() {
           <a href="#como-funciona">Como funciona</a>
           <a href="#grupos">Grupos</a>
           <a href="#duvidas">Dúvidas</a>
-          <Link href="/sorteio">Sorteio</Link>
+          <Link href="/sorteio">Premiações</Link>
           <Link href="/promocoes" className="is-promo">Promoções</Link>
         </nav>
         <Link className="nav__promo" href="/promocoes" aria-label="Promoções">🔥 <span>Promoções</span></Link>
@@ -408,7 +408,7 @@ export default async function Home() {
             <p>A gente acha. Você economiza.</p>
           </div>
           <nav className="foot__links" aria-label="Rodapé">
-            <a href="/sorteio">Sorteio de prêmios</a>
+            <a href="/sorteio">Premiações</a>
             <a href="/termos">Termos de uso</a>
             <a href="/privacidade">Privacidade</a>
             <a href={LINKS.telegram} target="_blank" rel="noopener">Telegram</a>

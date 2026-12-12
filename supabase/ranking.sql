@@ -117,3 +117,7 @@ create table if not exists public.rk_giros (
 create index if not exists rk_giros_sorteio on public.rk_giros (sorteio_id, criado_em);
 alter table public.rk_giros enable row level security;
 grant select, insert, update, delete on public.rk_giros to service_role;
+
+-- textos da página Premiações (/sorteio) editados no painel em "Editar site": valem pra qualquer sorteio
+-- (em branco = padrão de lib/ranking/textos.ts)
+alter table public.auto_config add column if not exists rk_textos jsonb;

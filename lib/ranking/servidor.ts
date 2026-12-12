@@ -472,3 +472,13 @@ export async function ganhadoresAnteriores(semSorteio?: string, limite = 12): Pr
     };
   });
 }
+
+// ───────── textos da página (painel › Editar site) ─────────
+
+/** Textos da página salvos em "Editar site" (valem pra qualquer sorteio). null = nunca salvou ou falta o SQL. */
+export async function textosSite(): Promise<(Record<string, unknown> & { extras?: string[] }) | null> {
+  const { data, error } = await db().from("auto_config").select("rk_textos").eq("id", 1).maybeSingle();
+  if (error) return null;
+  const t = (data as { rk_textos?: unknown } | null)?.rk_textos;
+  return t && typeof t === "object" ? (t as Record<string, unknown> & { extras?: string[] }) : null;
+}

@@ -8161,3 +8161,16 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .rk-mural__nome { margin: 4px 0 2px; font: 900 clamp(20px, 2vw, 26px) / 1.05 var(--display); text-transform: uppercase; }
 .rk-mural__levou { margin: 0; color: var(--g1); font-size: 14.5px; }
 .rk-mural__levou b { color: var(--lime); }
+
+/* sorteio: o presente fica no canto de cima do card, sem cobrir o título */
+.rk-trofeu { top: -104px; right: -36px; width: clamp(118px, 10.5vw, 150px); }
+.rk-premios__topo { padding-right: clamp(96px, 9vw, 122px); }
+.rk-premios { margin-top: 72px; }
+@media (max-width: 560px) {
+  .rk-trofeu { width: 100px; top: -74px; right: -8px; }
+  .rk-premios__topo { padding-right: 84px; }
+}
+/* sorteio: a primeira seção ocupa a tela; o "Como funciona" só aparece rolando */
+.rk-hero { min-height: calc(100svh - 110px); display: grid; align-content: center; padding: 40px 0 90px; }
+@media (max-width: 900px) { .rk-hero { min-height: 0; padding: 30px 0 70px; } }
+.rka-site__dica { margin: 0 20px; }
