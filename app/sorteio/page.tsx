@@ -106,8 +106,13 @@ export default async function SorteioPage() {
         links={[
           { href: "#premios", nome: "Prêmios" },
           { href: "#ganhadores", nome: "Ganhadores" },
-          { href: "#participar", nome: "Participar" },
-          { href: "#minhas-entradas", nome: "Minhas entradas" },
+          // sem sorteio cadastrado essas seções não existem: os links levariam a lugar nenhum
+          ...(s
+            ? [
+                { href: "#participar", nome: "Participar" },
+                { href: "#minhas-entradas", nome: "Minhas entradas" },
+              ]
+            : []),
           { href: "#duvidas", nome: "Dúvidas" },
         ]}
         cta={aberto ? { href: "#participar", nome: tx(T.botao) } : undefined}
