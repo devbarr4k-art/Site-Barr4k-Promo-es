@@ -8,6 +8,8 @@ import Sair from "./Sair";
 import Excluir from "./Excluir";
 import { Paginacao } from "./Paginacao";
 import { Funil } from "./Funil";
+import { Parceiros } from "./Parceiros";
+import { listarParceiros } from "@/lib/parceiros";
 import { CATEGORIAS, lerInteresses, nomeCategoria } from "@/lib/interesses";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +55,7 @@ const origemBonita = (o?: string | null) => {
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; p?: string; canal?: string; f?: string; i?: string }>;
+  searchParams: Promise<{ q?: string; p?: string; canal?: string; f?: string; i?: string; parc?: string; pm?: string; pe?: string }>;
 }) {
   if (!(await isLoggedIn())) return <LoginForm />;
 
@@ -61,7 +63,14 @@ export default async function AdminPage({
   const q = (sp.q ?? "").trim().toLowerCase();
   const canal = sp.canal === "telegram" || sp.canal === "whatsapp" ? sp.canal : "";
   const interesse = CATEGORIAS.some(([k]) => k === sp.i) ? sp.i! : "";
-  const [brutos, mapaInteresses] = await Promise.all([listarLeads(), lerInteresses().catch(() => new Map<string, string[]>())]);
+  const [brutos, mapaInteresses, parceiros] = await Promise.all([
+    listarLeads(),
+    lerInteresses().catch(() => new Map<string, string[]>()),
+    listarParceiros().catch(() => null),
+  ]);
+  // filtro de parceiro (achou.io/r/…): vale pro funil e pra lista de cadastros
+  const parc = parceiros?.some((x) => x.slug === sp.parc) ? sp.parc! : "";
+  const nomeParceiro = (slug?: string) => parceiros?.find((x) => x.slug === slug)?.nome ?? slug;
   const todos = brutos.map((l) => ({ ...l, interesses: mapaInteresses.get(l.email) ?? [] }));
 
   const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -77,7 +86,7 @@ export default async function AdminPage({
 
   const qDigitos = q.replace(/\D/g, "");
   const filtrados = todos.filter(
-    (l) => (!canal || !!l.canais?.includes(canal)) && (!interesse || l.interesses.includes(interesse)) && (!q || l.email.includes(q) || l.nome.toLowerCase().includes(q) || (qDigitos.length >= 3 && l.telefone.includes(qDigitos))),
+    (l) => (!parc || l.parceiro === parc) && (!canal || !!l.canais?.includes(canal)) && (!interesse || l.interesses.includes(interesse)) && (!q || l.email.includes(q) || l.nome.toLowerCase().includes(q) || (qDigitos.length >= 3 && l.telefone.includes(qDigitos))),
   );
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
   const pagina = Math.min(paginas, Math.max(1, Number(sp.p) || 1));
@@ -87,6 +96,7 @@ export default async function AdminPage({
     const u = new URLSearchParams();
     if (c) u.set("canal", c);
     if (sp.f) u.set("f", sp.f);
+    if (parc) u.set("parc", parc);
     const s = u.toString();
     return s ? `/admin?${s}` : "/admin";
   };
@@ -96,6 +106,7 @@ export default async function AdminPage({
     if (canal) u.set("canal", canal);
     if (interesse) u.set("i", interesse);
     if (sp.f) u.set("f", sp.f);
+    if (parc) u.set("parc", parc);
     if (p > 1) u.set("p", String(p));
     const s = u.toString();
     return s ? `/admin?${s}` : "/admin";
@@ -149,12 +160,20 @@ export default async function AdminPage({
         </div>
       </section>
 
-      <Funil periodo={sp.f ?? "7"} />
+      <Funil periodo={sp.f ?? "7"} parceiro={parc} parceiros={parceiros ?? []} />
+      <Parceiros
+        periodo={sp.f ?? "7"}
+        parceiros={parceiros}
+        atual={parc}
+        volta={new URLSearchParams({ ...(sp.f ? { f: sp.f } : {}), ...(parc ? { parc } : {}) }).toString()}
+        msg={sp.pm?.slice(0, 200)}
+        erro={sp.pe?.slice(0, 200)}
+      />
 
       <section className="ld-lista" aria-labelledby="ld-lista-tit">
         <div className="ld-lista__topo">
           <h2 id="ld-lista-tit">
-            Cadastros <span>{num(filtrados.length)}{filtrados.length !== todos.length ? ` de ${num(todos.length)}` : ""}</span>
+            Cadastros {parc && <em className="pc-tag">só {nomeParceiro(parc)}</em>} <span>{num(filtrados.length)}{filtrados.length !== todos.length ? ` de ${num(todos.length)}` : ""}</span>
           </h2>
           <nav className="ld-seg" aria-label="Canal">
             {([["", "Todos", todos.length], ["telegram", "Telegram", tg], ["whatsapp", "WhatsApp", wa]] as const).map(([k, nome, qt]) => (
@@ -167,6 +186,8 @@ export default async function AdminPage({
 
         <form className="ld-busca" action="/admin" role="search">
           {canal && <input type="hidden" name="canal" value={canal} />}
+          {parc && <input type="hidden" name="parc" value={parc} />}
+          {sp.f && <input type="hidden" name="f" value={sp.f} />}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
@@ -221,7 +242,10 @@ export default async function AdminPage({
                       ))}
                     </div>
                   </td>
-                  <td data-rot="Veio de"><span className="ld-origem">{origemBonita(l.origem)}</span></td>
+                  <td data-rot="Veio de">
+                    <span className="ld-origem">{origemBonita(l.origem)}</span>
+                    {l.parceiro && <span className="pc-tag pc-tag--sm">🤝 {nomeParceiro(l.parceiro)}</span>}
+                  </td>
                   {temInteresses && <td data-rot="Interesses" className="adm__muted">{l.interesses.length ? l.interesses.map(nomeCategoria).join(", ") : "—"}</td>}
                   <td data-rot="Quando" className="ld-quando">
                     <time dateTime={l.em} title={fmtData(l.em)}>{haQuanto(l.em)}</time>

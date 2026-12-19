@@ -3,6 +3,7 @@ import { blobPronto, limparEmail, limparNome, limparTelefone, salvarLead, type C
 import { LINKS } from "@/lib/config";
 import { dispositivo, registrar } from "@/lib/eventos";
 import { dentroDoLimite, ipDe, MUITAS } from "@/lib/limite";
+import { parceiroDe } from "@/lib/parceiros";
 
 // Recebe o cadastro e só então devolve o link do grupo (o link não fica no HTML da página).
 export async function POST(req: Request) {
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Marque que você concorda em receber as ofertas." }, { status: 400 });
   }
 
+  const parceiro = parceiroDe(req); // veio por achou.io/r/… nos últimos 30 dias
   let k: string | null = null;
   try {
     k = await salvarLead({
@@ -32,6 +34,7 @@ export async function POST(req: Request) {
       canal,
       em: new Date().toISOString(),
       origem: typeof body.origem === "string" ? body.origem.slice(0, 40) : "",
+      ...(parceiro ? { parceiro } : {}),
     });
   } catch (e) {
     console.error("[lead] falha ao salvar", e);
@@ -45,6 +48,7 @@ export async function POST(req: Request) {
     canal,
     origem: typeof body.origem === "string" ? body.origem : null,
     dispositivo: dispositivo(req.headers.get("user-agent")),
+    parceiro,
   });
 
   const url = canal === "whatsapp" ? process.env.WHATSAPP_URL || LINKS.whatsapp : process.env.TELEGRAM_URL || LINKS.telegram;

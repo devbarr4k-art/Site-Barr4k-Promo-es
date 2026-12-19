@@ -28,25 +28,26 @@ export function fonteDe(utm: string | null | undefined, referrer: string | null 
   }
 }
 
-type Dados = { visitante?: string | null; canal?: string | null; origem?: string | null; fonte?: string | null; dispositivo?: string | null; produto?: string | null };
+type Dados = { visitante?: string | null; canal?: string | null; origem?: string | null; fonte?: string | null; dispositivo?: string | null; produto?: string | null; parceiro?: string | null };
 
 /** Grava um evento; nunca derruba quem chamou. */
 export async function registrar(tipo: TipoEvento, d: Dados = {}) {
   if (!dbPronto()) return;
   const corta = (s: string | null | undefined, n: number) => (s ? String(s).slice(0, n) : null);
-  await db()
-    .from("site_eventos")
-    .insert({
-      tipo,
-      visitante: corta(d.visitante, 40),
-      canal: corta(d.canal, 20),
-      origem: corta(d.origem, 40),
-      fonte: corta(d.fonte, 40),
-      dispositivo: corta(d.dispositivo, 20),
-      produto: corta(d.produto, 30),
-    })
-    .then(
-      () => undefined,
-      () => undefined,
-    );
+  const linha = {
+    tipo,
+    visitante: corta(d.visitante, 40),
+    canal: corta(d.canal, 20),
+    origem: corta(d.origem, 40),
+    fonte: corta(d.fonte, 40),
+    dispositivo: corta(d.dispositivo, 20),
+    produto: corta(d.produto, 30),
+  };
+  try {
+    const { error } = await db()
+      .from("site_eventos")
+      .insert(d.parceiro ? ({ ...linha, parceiro: corta(d.parceiro, 30) } as typeof linha) : linha);
+    // coluna "parceiro" ainda não existe (falta o supabase/parceiros.sql): salva o evento sem ela
+    if (error && d.parceiro) await db().from("site_eventos").insert(linha);
+  } catch {}
 }

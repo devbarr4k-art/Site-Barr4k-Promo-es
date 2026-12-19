@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { dispositivo, ehRobo, fonteDe, registrar } from "@/lib/eventos";
 import { dentroDoLimite, ipDe } from "@/lib/limite";
+import { parceiroDe } from "@/lib/parceiros";
 
 // Recebe visita / clique / grupo do navegador (o cadastro e a oferta são registrados no servidor).
 const ACEITOS = new Set(["visita", "clique", "grupo"]);
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
     origem: typeof b.o === "string" ? b.o : null,
     fonte: b.t === "visita" ? fonteDe(b.u, b.r) : null,
     dispositivo: dispositivo(ua),
+    parceiro: parceiroDe(req),
   });
   return new NextResponse(null, { status: 204 });
 }

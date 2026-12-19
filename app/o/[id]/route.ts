@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db, lerConfig } from "@/lib/automacao/db";
 import { dispositivo, ehRobo, registrar } from "@/lib/eventos";
 import { codigoProduto } from "@/lib/automacao/curto";
+import { parceiroDe } from "@/lib/parceiros";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!/^MLBU?\d{5,15}$/.test(id)) return NextResponse.redirect("https://www.mercadolivre.com.br", 302);
   const ua = req.headers.get("user-agent");
   // conta o clique (robôs de pré-visualização do Telegram/WhatsApp não contam)
-  if (!ehRobo(ua)) await registrar("oferta", { produto: id, dispositivo: dispositivo(ua) });
+  if (!ehRobo(ua)) await registrar("oferta", { produto: id, dispositivo: dispositivo(ua), parceiro: parceiroDe(req) });
   // a oferta mais recente cujo link tem exatamente esse código (variação, anúncio ou produto)
   const { data: ofertas } = await db()
     .from("auto_ofertas")

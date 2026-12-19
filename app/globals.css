@@ -8249,3 +8249,81 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .nav .nav__brand { zoom: .86; }
   .nav__cta .btn { padding-right: 14px; }
 }
+
+/* ── Painel › Leads: links de parceiro (achou.io/r/…) e filtro do funil por parceiro */
+.pc-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed rgb(198 255 0 / .25); background: rgb(198 255 0 / .03); }
+.pc-filtro__rot { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--g2); }
+.pc-filtro .ld-seg a[aria-current="page"] { background: var(--lime); }
+.pc-filtro__criar { margin-left: auto; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 10px; background: var(--lime); color: #050505; font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.pc-filtro__criar:hover { filter: brightness(1.08); }
+.pc-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding: 3px 9px; border-radius: 999px; background: rgb(198 255 0 / .14); color: var(--lime); font: 700 12px var(--body); font-style: normal; vertical-align: middle; letter-spacing: 0; text-transform: none; }
+.pc-tag--sm { margin: 4px 0 0; font-size: 11px; padding: 2px 8px; display: flex; width: fit-content; }
+
+.pc { display: grid; gap: 14px; padding: 20px; border-radius: 20px; border: 1px solid var(--line); background: #0c0c0c; scroll-margin-top: 20px; }
+.pc__topo h2 { margin: 0; }
+.pc__topo p { margin: 4px 0 0; font-size: 13px; color: var(--g2); max-width: 62ch; }
+.pc-aviso { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; }
+.pc-aviso--ok { background: rgb(198 255 0 / .1); color: var(--lime); }
+.pc-aviso--erro { background: rgb(255 90 90 / .1); color: #ff8a8a; }
+.pc-criar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 10px; align-items: end; }
+.pc-criar label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--g1); }
+.pc-criar label i { font-style: normal; font-weight: 500; color: var(--g2); }
+.pc-criar__url { display: flex; align-items: center; border-radius: 12px; border: 1px solid var(--line-2); background: #0a0a0a; overflow: hidden; }
+.pc-criar__url em { padding-left: 12px; font-style: normal; color: var(--g2); font-size: 14px; white-space: nowrap; }
+.pc-criar__url input { border: 0 !important; background: transparent !important; padding-left: 2px !important; min-width: 0; }
+.pc-criar__btn { height: 44px; white-space: nowrap; }
+.pc-link { display: inline-flex; align-items: center; gap: 8px; }
+.pc-link code { font-size: 13px; color: var(--off); white-space: nowrap; }
+.pc-copiar, .pc-excluir, .pc-filtrar { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2); background: transparent; color: var(--g1); font: 700 12px var(--body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.pc-copiar:hover, .pc-filtrar:hover { border-color: var(--lime); color: var(--lime); }
+.pc-excluir:hover { border-color: #ff6b6b; color: #ff8a8a; }
+.pc-acoes > div { display: flex; gap: 6px; justify-content: flex-end; }
+.pc-acoes form { display: contents; }
+.pc-tabela tr.is-atual td { background: rgb(198 255 0 / .05); }
+.pc-vazio { margin: 0; padding: 16px; border-radius: 14px; border: 1px dashed var(--line-2); color: var(--g2); font-size: 13.5px; text-align: center; }
+@media (max-width: 760px) {
+  .pc-criar { grid-template-columns: minmax(0, 1fr); }
+  .pc-filtro__criar { margin-left: 0; }
+}
+.pc-criar label > span:not(.pc-criar__url) { display: block; }
+.pc-nome { display: inline-flex; align-items: center; gap: 10px; }
+.pc-nome i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--lime); color: #050505; font: 800 14px var(--display); font-style: normal; }
+.pc-nome b { font-size: 14px; }
+.pc-link code { padding: 5px 10px; border-radius: 8px; background: rgb(255 255 255 / .04); border: 1px solid var(--line); color: var(--g1); }
+.pc-link code b { color: var(--lime); font-weight: 700; }
+.pc-num { font: 800 17px var(--display); color: var(--off); }
+.pc-conv { display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgb(198 255 0 / .12); color: var(--lime); font: 800 12.5px var(--body); }
+.pc-filtro__criar { border-radius: 999px; }
+.pc-criar__btn { border-radius: 999px; background: var(--lime) !important; color: #050505 !important; font-weight: 800; border: 0; }
+@media (max-width: 760px) {
+  .pc-tabela td { padding: 10px 12px; }
+  .pc-acoes > div { justify-content: flex-start; }
+}
+/* parceiros no celular: chips quebram de linha e nada estoura o card */
+.pc > *, .ld-fun > *, .pc-filtro > * { min-width: 0; }
+.pc-filtro .ld-seg { max-width: 100%; }
+.pc-criar__btn { justify-content: center; }
+@media (max-width: 760px) {
+  .pc-link { flex-wrap: wrap; }
+  .pc-link code { white-space: normal; word-break: break-all; }
+  .pc-tabela table, .pc-tabela tbody, .pc-tabela tr, .pc-tabela td { max-width: 100%; }
+}
+.pc-filtro .ld-seg { flex-wrap: wrap !important; overflow: visible !important; }
+@media (max-width: 760px) {
+  .pc-link code { white-space: nowrap; word-break: normal; overflow-wrap: anywhere; font-size: 12px; }
+}
+/* celular: cada parceiro vira um cartão (nome, link, os 4 números lado a lado, conversão e botões) */
+@media (max-width: 720px) {
+  .pc-tabela tr { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
+  .pc-tabela td { display: block; padding: 0 !important; border: 0 !important; background: none !important; }
+  .pc-tabela td[data-rot]::before { display: block; margin-bottom: 4px; font-size: 10.5px !important; }
+  .pc-tabela td[data-rot="Parceiro"], .pc-tabela td[data-rot="Link"] { grid-column: 1 / -1; }
+  .pc-tabela td[data-rot="Parceiro"]::before, .pc-tabela td[data-rot="Link"]::before { display: none; }
+  .pc-tabela td[data-rot="Conversão"] { grid-column: 1 / 3; }
+  .pc-tabela td.pc-acoes { grid-column: 3 / -1; align-self: end; }
+  .pc-tabela td.pc-acoes > div { justify-content: flex-end; }
+  .pc-tabela tr.is-atual { border-color: rgb(198 255 0 / .45); background: rgb(198 255 0 / .04); }
+}
+@media (max-width: 720px) {
+  .pc-tabela td[data-rot]::before { text-transform: none !important; letter-spacing: 0 !important; font-size: 11px !important; }
+}

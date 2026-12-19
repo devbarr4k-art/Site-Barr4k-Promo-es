@@ -11,7 +11,7 @@ const PERIODOS = [
   ["total", "Total"],
 ] as const;
 
-function inicio(p: string) {
+export function inicio(p: string) {
   if (p === "total") return new Date("2020-01-01T00:00:00Z");
   const hojeSP = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }); // AAAA-MM-DD
   const meiaNoite = new Date(`${hojeSP}T00:00:00-03:00`);
@@ -23,16 +23,23 @@ const NOME_FONTE: Record<string, string> = { ig: "Instagram", fb: "Facebook", yt
 const n = (x: number) => x.toLocaleString("pt-BR");
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 
-export async function Funil({ periodo }: { periodo: string }) {
-  const p = PERIODOS.some(([k]) => k === periodo) ? periodo : "7";
+export const periodoValido = (periodo: string) => (PERIODOS.some(([k]) => k === periodo) ? periodo : "7");
+
+type ParcLista = { slug: string; nome: string }[];
+
+export async function Funil({ periodo, parceiro = "", parceiros = [] }: { periodo: string; parceiro?: string; parceiros?: ParcLista }) {
+  const p = periodoValido(periodo);
   const desde = inicio(p).toISOString();
+  const comParc = (extra: Record<string, string>) => `/admin?${new URLSearchParams({ ...(parceiro ? { parc: parceiro } : {}), f: p, ...extra }).toString()}`;
+  const nomeParc = parceiros.find((x) => x.slug === parceiro)?.nome;
+  const filtro = <FiltroParceiro p={p} parceiro={parceiro} parceiros={parceiros} />;
 
   const topo = (
     <div className="ld-fun__topo">
       <h2>Funil do site</h2>
       <nav className="ld-seg" aria-label="Período">
         {PERIODOS.map(([k, nome]) => (
-          <a key={k} href={`/admin?f=${k}`} aria-current={k === p ? "page" : undefined}>
+          <a key={k} href={comParc({ f: k })} aria-current={k === p ? "page" : undefined}>
             {nome}
           </a>
         ))}
@@ -41,17 +48,16 @@ export async function Funil({ periodo }: { periodo: string }) {
   );
 
   if (!dbPronto()) return null;
-  const [tot, fon, dia] = await Promise.all([
-    db().rpc("funil_totais", { desde }),
-    db().rpc("funil_fontes", { desde }),
-    db().rpc("funil_dias", { desde }),
-  ]);
+  // sem filtro chama só com "desde": funciona antes e depois do supabase/parceiros.sql
+  const args = parceiro ? { desde, parc: parceiro } : { desde };
+  const [tot, fon, dia] = await Promise.all([db().rpc("funil_totais", args), db().rpc("funil_fontes", args), db().rpc("funil_dias", args)]);
   if (tot.error) {
     return (
       <section className="ld-fun">
         {topo}
+        {filtro}
         <p className="adm__aviso">
-          Falta ligar o contador: rode o arquivo <b>supabase/funil.sql</b> no SQL Editor do Supabase.
+          Falta ligar {parceiro ? "o filtro de parceiro" : "o contador"}: rode o arquivo <b>supabase/{parceiro ? "parceiros" : "funil"}.sql</b> no SQL Editor do Supabase.
         </p>
       </section>
     );
@@ -85,17 +91,20 @@ export async function Funil({ periodo }: { periodo: string }) {
     <section className="ld-fun">
       <div className="ld-fun__topo">
         <div>
-          <h2>Funil do site</h2>
-          <p>Pessoas únicas · {nomePeriodo}</p>
+          <h2>
+            Funil do site{nomeParc && <span className="pc-tag">só {nomeParc}</span>}
+          </h2>
+          <p>Pessoas únicas · {nomePeriodo}{nomeParc ? ` · quem veio por achou.io/r/${parceiro}` : ""}</p>
         </div>
         <nav className="ld-seg" aria-label="Período">
           {PERIODOS.map(([k, nome]) => (
-            <a key={k} href={`/admin?f=${k}`} aria-current={k === p ? "page" : undefined}>
+            <a key={k} href={comParc({ f: k })} aria-current={k === p ? "page" : undefined}>
               {nome}
             </a>
           ))}
         </nav>
       </div>
+      {filtro}
 
       <div className="ld-fun__corpo">
         <ol className="ld-passos">
@@ -125,7 +134,13 @@ export async function Funil({ periodo }: { periodo: string }) {
           </small>
         </div>
       </div>
-      {vazio && <p className="ld-fun__vazio">O contador começou agora. Visitas, cliques e cadastros aparecem aqui conforme as pessoas entram no site.</p>}
+      {vazio && (
+        <p className="ld-fun__vazio">
+          {nomeParc
+            ? `Ninguém chegou pelo link de ${nomeParc} neste período ainda. Quando alguém abrir achou.io/r/${parceiro}, aparece aqui.`
+            : "O contador começou agora. Visitas, cliques e cadastros aparecem aqui conforme as pessoas entram no site."}
+        </p>
+      )}
 
       <div className="ld-fun__cards">
         <div className="ld-card">
@@ -174,5 +189,27 @@ export async function Funil({ periodo }: { periodo: string }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Tudo (site inteiro) ou só quem veio pelo link de um parceiro (achou.io/r/…). */
+export function FiltroParceiro({ p, parceiro, parceiros }: { p: string; parceiro: string; parceiros: ParcLista }) {
+  return (
+    <div className="pc-filtro">
+      <span className="pc-filtro__rot">Parceiro</span>
+      <nav className="ld-seg" aria-label="Filtrar por parceiro">
+        <a href={`/admin?f=${p}`} aria-current={!parceiro ? "page" : undefined}>
+          Tudo
+        </a>
+        {parceiros.map((x) => (
+          <a key={x.slug} href={`/admin?f=${p}&parc=${x.slug}`} aria-current={x.slug === parceiro ? "page" : undefined}>
+            {x.nome}
+          </a>
+        ))}
+      </nav>
+      <a className="pc-filtro__criar" href="#parceiros">
+        + Criar link
+      </a>
+    </div>
   );
 }

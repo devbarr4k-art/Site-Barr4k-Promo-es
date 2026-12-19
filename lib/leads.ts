@@ -11,7 +11,7 @@ import path from "path";
 // No PC, sem token, salva num arquivo temporário só pra testar.
 
 export type Canal = "telegram" | "whatsapp";
-export type Lead = { id?: string; nome: string; email: string; telefone: string; canal: Canal; em: string; origem: string; canais?: Canal[] };
+export type Lead = { id?: string; nome: string; email: string; telefone: string; canal: Canal; em: string; origem: string; parceiro?: string; canais?: Canal[] };
 
 const LOCAL = path.join(os.tmpdir(), "achou-site", "leads.jsonl");
 export const blobPronto = () => !!process.env.BLOB_READ_WRITE_TOKEN;
@@ -74,7 +74,7 @@ function lerNome(pathname: string): Lead | null {
   if (!m) return null;
   try {
     const o = JSON.parse(unb64(m[1]));
-    return { nome: String(o.nome ?? ""), email: String(o.email), telefone: String(o.telefone), canal: o.canal === "whatsapp" ? "whatsapp" : "telegram", em: String(o.em), origem: String(o.origem ?? "") };
+    return { nome: String(o.nome ?? ""), email: String(o.email), telefone: String(o.telefone), canal: o.canal === "whatsapp" ? "whatsapp" : "telegram", em: String(o.em), origem: String(o.origem ?? ""), ...(o.parceiro ? { parceiro: String(o.parceiro) } : {}) };
   } catch {
     return null;
   }
@@ -95,6 +95,7 @@ export function juntar(brutos: Lead[]): Lead[] {
       if (!g.canais!.includes(l.canal)) g.canais!.push(l.canal);
       g.id = `${g.id}|${l.id}`;
       g.nome = l.nome || g.nome;
+      g.parceiro = g.parceiro || l.parceiro; // vale o parceiro do primeiro cadastro
       porChave.set("e:" + l.email, g);
       porChave.set("t:" + l.telefone, g);
     } else {
