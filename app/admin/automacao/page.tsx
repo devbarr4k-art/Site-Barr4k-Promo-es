@@ -28,6 +28,7 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
       <Logo size={24} />
       <nav className="auto__nav" aria-label="Painel">
         <Link href="/admin">Leads</Link>
+        <Link href="/admin/parceiros">Parceiros</Link>
         <Link href="/admin/automacao" aria-current="page">
           Automação
         </Link>

@@ -65,7 +65,7 @@ export async function Parceiros({
         </p>
       ) : (
         <>
-          <form action={criarParceiro} className="pc-criar">
+          <form action={criarParceiro} className="pc-criar" id="criar-link">
             <input type="hidden" name="volta" value={volta} />
             <label>
               <span>Nome do parceiro</span>
@@ -159,7 +159,7 @@ export async function Parceiros({
                           <div>
                             <a
                               className="pc-filtrar"
-                              href={`/admin?f=${p}&parc=${x.slug}`}
+                              href={`/admin/parceiros?f=${p}&parc=${x.slug}`}
                             >
                               Filtrar
                             </a>

@@ -8,7 +8,6 @@ import Sair from "./Sair";
 import Excluir from "./Excluir";
 import { Paginacao } from "./Paginacao";
 import { Funil } from "./Funil";
-import { Parceiros } from "./Parceiros";
 import { listarParceiros } from "@/lib/parceiros";
 import { CATEGORIAS, lerInteresses, nomeCategoria } from "@/lib/interesses";
 
@@ -55,7 +54,7 @@ const origemBonita = (o?: string | null) => {
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; p?: string; canal?: string; f?: string; i?: string; parc?: string; pm?: string; pe?: string }>;
+  searchParams: Promise<{ q?: string; p?: string; canal?: string; f?: string; i?: string }>;
 }) {
   if (!(await isLoggedIn())) return <LoginForm />;
 
@@ -68,8 +67,6 @@ export default async function AdminPage({
     lerInteresses().catch(() => new Map<string, string[]>()),
     listarParceiros().catch(() => null),
   ]);
-  // filtro de parceiro (achou.io/r/…): vale pro funil e pra lista de cadastros
-  const parc = parceiros?.some((x) => x.slug === sp.parc) ? sp.parc! : "";
   const nomeParceiro = (slug?: string) => parceiros?.find((x) => x.slug === slug)?.nome ?? slug;
   const todos = brutos.map((l) => ({ ...l, interesses: mapaInteresses.get(l.email) ?? [] }));
 
@@ -86,7 +83,7 @@ export default async function AdminPage({
 
   const qDigitos = q.replace(/\D/g, "");
   const filtrados = todos.filter(
-    (l) => (!parc || l.parceiro === parc) && (!canal || !!l.canais?.includes(canal)) && (!interesse || l.interesses.includes(interesse)) && (!q || l.email.includes(q) || l.nome.toLowerCase().includes(q) || (qDigitos.length >= 3 && l.telefone.includes(qDigitos))),
+    (l) => (!canal || !!l.canais?.includes(canal)) && (!interesse || l.interesses.includes(interesse)) && (!q || l.email.includes(q) || l.nome.toLowerCase().includes(q) || (qDigitos.length >= 3 && l.telefone.includes(qDigitos))),
   );
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
   const pagina = Math.min(paginas, Math.max(1, Number(sp.p) || 1));
@@ -96,7 +93,6 @@ export default async function AdminPage({
     const u = new URLSearchParams();
     if (c) u.set("canal", c);
     if (sp.f) u.set("f", sp.f);
-    if (parc) u.set("parc", parc);
     const s = u.toString();
     return s ? `/admin?${s}` : "/admin";
   };
@@ -106,7 +102,6 @@ export default async function AdminPage({
     if (canal) u.set("canal", canal);
     if (interesse) u.set("i", interesse);
     if (sp.f) u.set("f", sp.f);
-    if (parc) u.set("parc", parc);
     if (p > 1) u.set("p", String(p));
     const s = u.toString();
     return s ? `/admin?${s}` : "/admin";
@@ -118,6 +113,7 @@ export default async function AdminPage({
         <Logo size={24} />
         <nav className="auto__nav" aria-label="Painel">
           <a href="/admin" aria-current="page">Leads</a>
+          <a href="/admin/parceiros">Parceiros</a>
           <a href="/admin/automacao">Automação</a>
           <a href="/admin/landings">Landing Pages</a>
           <a href="/admin/ranking">Sorteio</a>
@@ -160,20 +156,12 @@ export default async function AdminPage({
         </div>
       </section>
 
-      <Funil periodo={sp.f ?? "7"} parceiro={parc} parceiros={parceiros ?? []} />
-      <Parceiros
-        periodo={sp.f ?? "7"}
-        parceiros={parceiros}
-        atual={parc}
-        volta={new URLSearchParams({ ...(sp.f ? { f: sp.f } : {}), ...(parc ? { parc } : {}) }).toString()}
-        msg={sp.pm?.slice(0, 200)}
-        erro={sp.pe?.slice(0, 200)}
-      />
+      <Funil periodo={sp.f ?? "7"} />
 
       <section className="ld-lista" aria-labelledby="ld-lista-tit">
         <div className="ld-lista__topo">
           <h2 id="ld-lista-tit">
-            Cadastros {parc && <em className="pc-tag">só {nomeParceiro(parc)}</em>} <span>{num(filtrados.length)}{filtrados.length !== todos.length ? ` de ${num(todos.length)}` : ""}</span>
+            Cadastros <span>{num(filtrados.length)}{filtrados.length !== todos.length ? ` de ${num(todos.length)}` : ""}</span>
           </h2>
           <nav className="ld-seg" aria-label="Canal">
             {([["", "Todos", todos.length], ["telegram", "Telegram", tg], ["whatsapp", "WhatsApp", wa]] as const).map(([k, nome, qt]) => (
@@ -186,8 +174,6 @@ export default async function AdminPage({
 
         <form className="ld-busca" action="/admin" role="search">
           {canal && <input type="hidden" name="canal" value={canal} />}
-          {parc && <input type="hidden" name="parc" value={parc} />}
-          {sp.f && <input type="hidden" name="f" value={sp.f} />}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />

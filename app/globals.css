@@ -8327,3 +8327,9 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 @media (max-width: 720px) {
   .pc-tabela td[data-rot]::before { text-transform: none !important; letter-spacing: 0 !important; font-size: 11px !important; }
 }
+/* painel no celular: o menu de abas rola de lado em vez de alargar a página inteira */
+.adm > * { min-width: 0; }
+.adm__top { min-width: 0; }
+.adm__top .auto__nav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.adm__top .auto__nav::-webkit-scrollbar { display: none; }
+.adm__top .auto__nav a { flex: none; }

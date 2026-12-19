@@ -27,12 +27,13 @@ export const periodoValido = (periodo: string) => (PERIODOS.some(([k]) => k === 
 
 type ParcLista = { slug: string; nome: string }[];
 
-export async function Funil({ periodo, parceiro = "", parceiros = [] }: { periodo: string; parceiro?: string; parceiros?: ParcLista }) {
+// base: página onde o funil está (Leads ou Parceiros); parceiros: mostra a barra "Tudo / por parceiro"
+export async function Funil({ periodo, parceiro = "", parceiros, base = "/admin" }: { periodo: string; parceiro?: string; parceiros?: ParcLista; base?: string }) {
   const p = periodoValido(periodo);
   const desde = inicio(p).toISOString();
-  const comParc = (extra: Record<string, string>) => `/admin?${new URLSearchParams({ ...(parceiro ? { parc: parceiro } : {}), f: p, ...extra }).toString()}`;
-  const nomeParc = parceiros.find((x) => x.slug === parceiro)?.nome;
-  const filtro = <FiltroParceiro p={p} parceiro={parceiro} parceiros={parceiros} />;
+  const comParc = (extra: Record<string, string>) => `${base}?${new URLSearchParams({ ...(parceiro ? { parc: parceiro } : {}), f: p, ...extra }).toString()}`;
+  const nomeParc = parceiros?.find((x) => x.slug === parceiro)?.nome;
+  const filtro = parceiros ? <FiltroParceiro p={p} parceiro={parceiro} parceiros={parceiros} base={base} /> : null;
 
   const topo = (
     <div className="ld-fun__topo">
@@ -193,21 +194,21 @@ export async function Funil({ periodo, parceiro = "", parceiros = [] }: { period
 }
 
 /** Tudo (site inteiro) ou só quem veio pelo link de um parceiro (achou.io/r/…). */
-export function FiltroParceiro({ p, parceiro, parceiros }: { p: string; parceiro: string; parceiros: ParcLista }) {
+export function FiltroParceiro({ p, parceiro, parceiros, base }: { p: string; parceiro: string; parceiros: ParcLista; base: string }) {
   return (
     <div className="pc-filtro">
       <span className="pc-filtro__rot">Parceiro</span>
       <nav className="ld-seg" aria-label="Filtrar por parceiro">
-        <a href={`/admin?f=${p}`} aria-current={!parceiro ? "page" : undefined}>
+        <a href={`${base}?f=${p}`} aria-current={!parceiro ? "page" : undefined}>
           Tudo
         </a>
         {parceiros.map((x) => (
-          <a key={x.slug} href={`/admin?f=${p}&parc=${x.slug}`} aria-current={x.slug === parceiro ? "page" : undefined}>
+          <a key={x.slug} href={`${base}?f=${p}&parc=${x.slug}`} aria-current={x.slug === parceiro ? "page" : undefined}>
             {x.nome}
           </a>
         ))}
       </nav>
-      <a className="pc-filtro__criar" href="#parceiros">
+      <a className="pc-filtro__criar" href="#criar-link">
         + Criar link
       </a>
     </div>

@@ -17,11 +17,11 @@ function voltar(f: FormData, msg: string, erro = false, parc?: string) {
     else u.delete("parc");
   }
   u.set(erro ? "pe" : "pm", msg);
-  redirect(`/admin?${u.toString()}#parceiros`);
+  redirect(`/admin/parceiros?${u.toString()}`);
 }
 
 export async function criarParceiro(f: FormData) {
-  if (!(await isLoggedIn())) redirect("/admin");
+  if (!(await isLoggedIn())) redirect("/admin/parceiros");
   if (!dbPronto()) voltar(f, "Banco não conectado.", true);
   const nome = String(f.get("nome") ?? "")
     .trim()
@@ -54,7 +54,7 @@ export async function criarParceiro(f: FormData) {
 }
 
 export async function excluirParceiro(f: FormData) {
-  if (!(await isLoggedIn())) redirect("/admin");
+  if (!(await isLoggedIn())) redirect("/admin/parceiros");
   const slug = String(f.get("slug") ?? "");
   if (!SLUG.test(slug)) voltar(f, "Link inválido.", true);
   // os eventos antigos continuam com o parceiro gravado; só o link para de funcionar

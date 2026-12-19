@@ -58,6 +58,7 @@ export default async function AdminRanking({ searchParams }: { searchParams: Pro
       <Logo size={24} />
       <nav className="auto__nav" aria-label="Painel">
         <Link href="/admin">Leads</Link>
+        <Link href="/admin/parceiros">Parceiros</Link>
         <Link href="/admin/automacao">Automação</Link>
         <Link href="/admin/landings">Landing Pages</Link>
         <Link href="/admin/ranking" aria-current="page">

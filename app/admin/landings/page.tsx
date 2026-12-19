@@ -24,6 +24,7 @@ export default async function LandingsAdmin({ searchParams }: { searchParams: Pr
         <Logo size={24} />
         <nav className="auto__nav" aria-label="Painel">
           <Link href="/admin">Leads</Link>
+        <Link href="/admin/parceiros">Parceiros</Link>
           <Link href="/admin/automacao">Automação</Link>
           <Link href="/admin/landings" aria-current="page">
             Landing Pages
