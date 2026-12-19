@@ -4,7 +4,6 @@ import { Motion } from "@/components/Motion";
 import { PhoneFeed } from "@/components/PhoneFeed";
 import { BtnTxt } from "@/components/GruposUI";
 import { PostTelegram, type PostOferta } from "@/components/PostTelegram";
-import { Rastreio } from "@/components/Rastreio";
 import { EntrarMenu } from "@/components/EntrarMenu";
 import { MenuMobile } from "@/components/MenuMobile";
 import { Check, Cross, TelegramIcon, WhatsIcon } from "@/components/Icons";
@@ -224,7 +223,6 @@ export default async function Home() {
   return (
     <>
       <Motion />
-      <Rastreio />
       <div className="grain" aria-hidden="true" />
 
       <header className="nav">

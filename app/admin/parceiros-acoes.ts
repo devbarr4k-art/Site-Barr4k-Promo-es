@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { isLoggedIn } from "@/lib/auth";
 import { db, dbPronto } from "@/lib/automacao/db";
-import { SLUG, slugDe } from "@/lib/parceiros";
+import { SLUG, destinoValido, nomeDestino, slugDe } from "@/lib/parceiros";
 
 // Painel › Leads: criar e excluir links de parceiro (achou.io/r/slug).
 
@@ -34,7 +34,13 @@ export async function criarParceiro(f: FormData) {
       "O final do link precisa ter de 2 a 30 letras ou números (sem acento nem espaço).",
       true,
     );
-  const { error } = await db().from("parceiros").insert({ slug, nome });
+  const destino = destinoValido(f.get("destino")) ? String(f.get("destino")) : "/";
+  let { error } = await db().from("parceiros").insert({ slug, nome, destino });
+  // coluna "destino" ainda não existe (parte nova do SQL): cria levando pra home
+  if (error && /destino/i.test(error.message)) {
+    if (destino !== "/") voltar(f, "Pra escolher o destino, rode de novo o supabase/parceiros.sql no Supabase (tem uma parte nova).", true);
+    ({ error } = await db().from("parceiros").insert({ slug, nome }));
+  }
   if (error) {
     if (error.code === "23505")
       voltar(
@@ -50,7 +56,7 @@ export async function criarParceiro(f: FormData) {
       true,
     );
   }
-  voltar(f, `Link criado: achou.io/r/${slug}`);
+  voltar(f, `Link criado: achou.io/r/${slug} → ${nomeDestino(destino)}`);
 }
 
 export async function excluirParceiro(f: FormData) {
@@ -61,4 +67,14 @@ export async function excluirParceiro(f: FormData) {
   const { error } = await db().from("parceiros").delete().eq("slug", slug);
   if (error) voltar(f, `Não excluiu: ${error.message}`, true);
   voltar(f, `Link achou.io/r/${slug} excluído.`, false, "");
+}
+
+export async function mudarDestino(f: FormData) {
+  if (!(await isLoggedIn())) redirect("/admin/parceiros");
+  const slug = String(f.get("slug") ?? "");
+  const destino = f.get("destino");
+  if (!SLUG.test(slug) || !destinoValido(destino)) voltar(f, "Destino inválido.", true);
+  const { error } = await db().from("parceiros").update({ destino }).eq("slug", slug);
+  if (error) voltar(f, /destino/i.test(error.message) ? "Pra escolher o destino, rode de novo o supabase/parceiros.sql no Supabase (tem uma parte nova)." : `Não salvou: ${error.message}`, true);
+  voltar(f, `achou.io/r/${slug} agora leva pra ${nomeDestino(String(destino))}.`);
 }

@@ -1,8 +1,8 @@
 import { db, dbPronto } from "@/lib/automacao/db";
-import type { Parceiro } from "@/lib/parceiros";
+import { destinos, type Parceiro } from "@/lib/parceiros";
 import { inicio, periodoValido } from "./Funil";
-import { criarParceiro, excluirParceiro } from "./parceiros-acoes";
-import { CopiarLink, ExcluirParceiroBtn } from "./CopiarLink";
+import { criarParceiro, excluirParceiro, mudarDestino } from "./parceiros-acoes";
+import { CopiarLink, DestinoSelect, ExcluirParceiroBtn } from "./CopiarLink";
 
 // Painel › Leads: links de parceiro (achou.io/r/slug) com os números de cada um no período escolhido.
 
@@ -93,6 +93,16 @@ export async function Parceiros({
                 />
               </span>
             </label>
+            <label>
+              <span>Leva para</span>
+              <select name="destino" defaultValue="/" className="auto__campo pc-destino">
+                {destinos().map((d) => (
+                  <option key={d.valor} value={d.valor}>
+                    {d.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button type="submit" className="adm__btn pc-criar__btn">
               + Criar link
             </button>
@@ -137,6 +147,13 @@ export async function Parceiros({
                             </code>
                             <CopiarLink url={url} />
                           </span>
+                          {/* trocar pra onde o link leva (salva ao escolher) */}
+                          <form action={mudarDestino} className="pc-leva">
+                            <input type="hidden" name="volta" value={volta} />
+                            <input type="hidden" name="slug" value={x.slug} />
+                            <span aria-hidden="true">↳ leva pra</span>
+                            <DestinoSelect atual={x.destino || "/"} opcoes={destinos()} nome={x.nome} />
+                          </form>
                         </td>
                         <td data-rot="Visitas" className="pc-num">
                           {n(v)}

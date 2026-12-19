@@ -51,3 +51,22 @@ export function ExcluirParceiroBtn({ nome }: { nome: string }) {
     </button>
   );
 }
+
+// Destino do link na tabela: salva assim que escolhe (sem botão).
+export function DestinoSelect({ atual, opcoes, nome }: { atual: string; opcoes: { valor: string; nome: string }[]; nome: string }) {
+  return (
+    <select
+      name="destino"
+      defaultValue={atual}
+      className="pc-leva__sel"
+      aria-label={`Pra onde o link de ${nome} leva`}
+      onChange={(e) => e.currentTarget.form?.requestSubmit()}
+    >
+      {opcoes.map((d) => (
+        <option key={d.valor} value={d.valor}>
+          {d.nome}
+        </option>
+      ))}
+    </select>
+  );
+}

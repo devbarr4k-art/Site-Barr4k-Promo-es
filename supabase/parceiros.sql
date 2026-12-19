@@ -51,3 +51,6 @@ $$;
 -- só o servidor (service role) lê
 revoke execute on function funil_totais(timestamptz, text), funil_fontes(timestamptz, text), funil_dias(timestamptz, text), funil_parceiros(timestamptz) from public, anon, authenticated;
 grant execute on function funil_totais(timestamptz, text), funil_fontes(timestamptz, text), funil_dias(timestamptz, text), funil_parceiros(timestamptz) to service_role;
+
+-- para onde o link do parceiro leva (home, página de um grupo, Premiações…). Padrão: home.
+alter table parceiros add column if not exists destino text not null default '/';

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, Inter_Tight, Poppins } from "next/font/google";
 import "./globals.css";
 import { LeadModal } from "@/components/LeadGate";
+import { Rastreio } from "@/components/Rastreio";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const interTight = Inter_Tight({ variable: "--font-tight", subsets: ["latin"] });
@@ -27,6 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" translate="no" className={`${inter.variable} ${interTight.variable} ${poppins.variable} ${archivo.variable}`}>
       <body>
+        {/* conta a visita em qualquer página do site (o painel /admin fica de fora) */}
+        <Rastreio />
         {children}
         {/* cadastro antes de entrar em qualquer grupo (home, landings, /grupos) */}
         <LeadModal />
