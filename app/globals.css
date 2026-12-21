@@ -8346,3 +8346,37 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .ld-via > span { white-space: nowrap; }
 .ld-via > span + span::before { content: "·"; margin: 0 7px; opacity: .6; }
 .ld-via b { color: var(--off); font-weight: 700; }
+
+/* ── Aviso de cookies (LGPD) ─────────────────────────────── */
+.cookie {
+  position: fixed; z-index: 2147483000; left: 50%; bottom: 18px; transform: translateX(-50%);
+  width: min(720px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 14px 14px 18px; border-radius: 18px;
+  background: rgb(14 14 13 / .98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgb(198 255 0 / .22);
+  box-shadow: 0 18px 50px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .03) inset;
+  color: var(--off); font: 400 13.5px/1.45 var(--body);
+  animation: cookie-in .45s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes cookie-in { from { opacity: 0; transform: translate(-50%, 16px); } }
+.cookie__ico { font-size: 26px; line-height: 1; flex: none; }
+.cookie__txt { margin: 0; flex: 1; min-width: 0; color: #b9b9b2; }
+.cookie__txt b { color: var(--off); }
+.cookie__txt a { color: var(--lime); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cookie__btns { display: flex; gap: 8px; flex: none; }
+.cookie__btn { height: 42px; padding: 0 18px; border-radius: 999px; font: 800 13.5px var(--display); cursor: pointer; border: 1px solid transparent; transition: transform .15s, background .15s, border-color .15s; }
+.cookie__btn:hover { transform: translateY(-1px); }
+.cookie__btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.cookie__btn--sim { background: var(--lime); color: #0b0b0a; }
+.cookie__btn--nao { background: transparent; color: var(--off); border-color: rgb(255 255 255 / .16); }
+.cookie__btn--nao:hover { border-color: rgb(255 255 255 / .35); }
+.cookie-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.cookie-link:hover { color: var(--lime); }
+@media (max-width: 640px) {
+  .cookie { flex-wrap: wrap; bottom: 10px; gap: 10px 12px; padding: 14px; font-size: 13px; }
+  .cookie__ico { font-size: 22px; }
+  .cookie__btns { width: 100%; }
+  .cookie__btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .cookie { animation: none; } }

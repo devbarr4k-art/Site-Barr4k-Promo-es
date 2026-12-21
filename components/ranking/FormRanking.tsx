@@ -70,7 +70,7 @@ export function FormRanking({ sorteio }: { sorteio: string }) {
   };
 
   return (
-    <form className="rk-form" onSubmit={enviar} noValidate>
+    <form className="rk-form" onSubmit={enviar} noValidate data-clarity-mask="true">
       <div className="rk-form__2">
         <label className="rk-campo">
           <span>Nome</span>

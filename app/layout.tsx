@@ -3,6 +3,7 @@ import { Archivo, Inter, Inter_Tight, Poppins } from "next/font/google";
 import "./globals.css";
 import { LeadModal } from "@/components/LeadGate";
 import { Rastreio } from "@/components/Rastreio";
+import { Cookies } from "@/components/Cookies";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const interTight = Inter_Tight({ variable: "--font-tight", subsets: ["latin"] });
@@ -33,6 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         {/* cadastro antes de entrar em qualquer grupo (home, landings, /grupos) */}
         <LeadModal />
+        {/* aviso de cookies; o Microsoft Clarity só carrega com o aceite */}
+        <Cookies />
       </body>
     </html>
   );

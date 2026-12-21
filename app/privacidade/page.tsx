@@ -13,7 +13,7 @@ export default function Privacidade() {
         <Logo size={24} />
       </Link>
       <h1>Política de Privacidade</h1>
-      <p className="legal__data">Atualizada em 26 de novembro de 2026 · Plataforma achou.io e Comunidades Oficiais</p>
+      <p className="legal__data">Atualizada em 21 de dezembro de 2026 · Plataforma achou.io e Comunidades Oficiais</p>
 
       <p className="legal__intro">
         Na <b>ACHOU</b>, levamos a sério tanto as melhores ofertas quanto a segurança dos seus dados. Explicamos abaixo,
@@ -31,7 +31,8 @@ export default function Privacidade() {
           <b>Dados de navegação:</b> ao acessar o site <b>achou.io</b>, podemos coletar dados técnicos anônimos (como tipo
           de dispositivo, navegador e páginas acessadas) por meio de ferramentas de monitoramento para melhorar o
           desempenho e a experiência da plataforma. Para contar visitas e cliques, guardamos no seu navegador um código
-          aleatório que não identifica você; não registramos seu IP.
+          aleatório que não identifica você e de onde você chegou no site (por exemplo, Instagram ou um parceiro); não
+          registramos seu IP.
         </li>
       </ul>
 
@@ -95,6 +96,29 @@ export default function Privacidade() {
         Para exercer qualquer um desses direitos ou esclarecer dúvidas sobre esta política, envie um e-mail para{" "}
         <a href={`mailto:${CONTATO}`}>{CONTATO}</a>.
       </p>
+
+      <h2 id="cookies">7. Cookies</h2>
+      <p>Quando você entra no site, aparece um aviso para você escolher se aceita os cookies de análise.</p>
+      <ul>
+        <li>
+          <b>Essenciais (sempre ativos):</b> guardam no seu navegador se você já se cadastrou, a sua escolha sobre os
+          cookies e o código aleatório que conta visitas e cliques. Sem eles o site não funciona direito.
+        </li>
+        <li>
+          <b>Análise (só se você aceitar):</b> usamos o <b>Microsoft Clarity</b> para ver, de forma agregada, como as
+          pessoas navegam (onde clicam, até onde rolam a página, onde têm dificuldade) e assim melhorar o site. Ele pode
+          gravar a navegação na página, mas os campos de formulário (nome, e-mail e telefone) ficam escondidos. Os dados
+          são tratados pela Microsoft conforme a{" "}
+          <a href="https://privacy.microsoft.com/pt-br/privacystatement" target="_blank" rel="noopener">
+            declaração de privacidade dela
+          </a>
+          .
+        </li>
+        <li>
+          Você pode mudar de ideia quando quiser pelo link <b>Cookies</b> no rodapé do site. Se recusar, nada de análise
+          é carregado.
+        </li>
+      </ul>
     </main>
   );
 }

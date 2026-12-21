@@ -5,15 +5,16 @@ import type { NextConfig } from "next";
 // Imagens podem vir de qualquer https (fotos das ofertas do Mercado Livre); o navegador só busca dados
 // do próprio site e do Storage do Supabase (o recorte do ícone no painel abre a imagem de lá).
 // O botão "Conferir o resultado" do /sorteio busca o número público no drand (dois servidores).
+// Microsoft Clarity (gravação das visitas): só carrega depois do aceite no aviso de cookies.
 const DEV = process.env.NODE_ENV !== "production";
 const SUPABASE = "https://gifapbnreepqkscgwhwu.supabase.co";
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.clarity.ms https://*.clarity.ms${DEV ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${SUPABASE} https://api.drand.sh https://drand.cloudflare.com${DEV ? " ws: wss:" : ""}`,
+  `connect-src 'self' ${SUPABASE} https://api.drand.sh https://drand.cloudflare.com https://*.clarity.ms https://c.bing.com${DEV ? " ws: wss:" : ""}`,
   "media-src 'self' blob: https:",
   "worker-src 'self' blob:",
   "frame-src 'none'",

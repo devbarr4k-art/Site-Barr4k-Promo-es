@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { PreferenciasCookies } from "@/components/Cookies";
 import { EntrarNicho } from "@/components/EntrarNicho";
 import { MenuMobile } from "@/components/MenuMobile";
 import { LINKS, whatsDoNicho, type Nicho } from "@/lib/config";
@@ -103,6 +104,7 @@ export function GrupoRodape() {
           <Link href="/sorteio">Premiações</Link>
           <Link href="/termos">Termos de uso</Link>
           <Link href="/privacidade">Privacidade</Link>
+          <PreferenciasCookies />
           <a href={LINKS.telegram} target="_blank" rel="noopener">
             Telegram
           </a>

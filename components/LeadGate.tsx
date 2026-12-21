@@ -250,7 +250,7 @@ export function LeadModal() {
             <OutrosGrupos atual={grupo} />
           </div>
         ) : (
-          <form onSubmit={enviar} noValidate>
+          <form onSubmit={enviar} noValidate data-clarity-mask="true">
             <span className="gate__selo">Acesso gratuito</span>
             <h2>Entre para a ACHOU!</h2>
             <p className="gate__lema">As melhores ofertas, direto no seu celular.</p>

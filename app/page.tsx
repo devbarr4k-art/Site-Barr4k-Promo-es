@@ -12,6 +12,7 @@ import { nichosDoSite } from "@/lib/landings";
 import { emojiPorNome } from "@/lib/automacao/emoji";
 import { DESTAQUE, LINKS, NICHOS, OFERTAS, brl, desconto, destinoDoNicho, perfilDoNicho, temLanding } from "@/lib/config";
 import { Depoimentos } from "@/components/Depoimentos";
+import { PreferenciasCookies } from "@/components/Cookies";
 
 const console8 = DESTAQUE;
 
@@ -420,6 +421,7 @@ export default async function Home() {
             <a href="/sorteio">Premiações</a>
             <a href="/termos">Termos de uso</a>
             <a href="/privacidade">Privacidade</a>
+            <PreferenciasCookies />
             <a href={LINKS.telegram} target="_blank" rel="noopener">Telegram</a>
           </nav>
         </div>

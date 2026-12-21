@@ -69,7 +69,7 @@ export function MinhasChances({ sorteio }: { sorteio: string }) {
 
   return (
     <div className="rk-minhas">
-      <form
+      <form data-clarity-mask="true"
         className="rk-minhas__busca"
         onSubmit={(e) => {
           e.preventDefault();
