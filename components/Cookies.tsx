@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 
 // Banner de cookies (LGPD) + Microsoft Clarity (gravação das visitas e mapa de calor).
 // O Clarity só carrega depois que a pessoa aceita; recusou, nada de fora roda.
-// O id do projeto vem da Vercel (NEXT_PUBLIC_CLARITY_ID); sem ele, não tem banner nem Clarity.
+// O id do projeto vem da Vercel (NEXT_PUBLIC_CLARITY_ID) ou, se ela não chegar no build, o do projeto "Achou"
+// no Clarity (não é segredo: aparece no site de qualquer jeito quando o Clarity carrega).
 // O funil do painel (visitas, cliques, cadastros) não depende disso: é do próprio site, sem cookie de terceiros.
-const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID ?? "";
+const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || "zwp0aumwpi";
 const CHAVE = "achou_cookies"; // "sim" | "nao"
 const REABRIR = "achou:cookies";
 
