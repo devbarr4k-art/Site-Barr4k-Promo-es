@@ -52,6 +52,7 @@ export default async function ParceirosPage({ searchParams }: { searchParams: Pr
           <a href="/admin/parceiros" aria-current="page">
             Parceiros
           </a>
+          <a href="/admin/cookies">Cookies</a>
           <a href="/admin/automacao">Automação</a>
           <a href="/admin/landings">Landing Pages</a>
           <a href="/admin/ranking">Sorteio</a>

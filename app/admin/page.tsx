@@ -154,6 +154,7 @@ export default async function AdminPage({
         <nav className="auto__nav" aria-label="Painel">
           <a href="/admin" aria-current="page">Leads</a>
           <a href="/admin/parceiros">Parceiros</a>
+          <a href="/admin/cookies">Cookies</a>
           <a href="/admin/automacao">Automação</a>
           <a href="/admin/landings">Landing Pages</a>
           <a href="/admin/ranking">Sorteio</a>

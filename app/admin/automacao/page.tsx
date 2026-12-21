@@ -29,6 +29,7 @@ export default async function Automacao({ searchParams }: { searchParams: Promis
       <nav className="auto__nav" aria-label="Painel">
         <Link href="/admin">Leads</Link>
         <Link href="/admin/parceiros">Parceiros</Link>
+        <Link href="/admin/cookies">Cookies</Link>
         <Link href="/admin/automacao" aria-current="page">
           Automação
         </Link>
