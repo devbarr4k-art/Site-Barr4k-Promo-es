@@ -27,9 +27,17 @@ export async function capturar(cfg: Config) {
       const novos = posts.filter((p) => p.id > g.ultimo_post);
       // primeira vez: não puxa o histórico inteiro, só os 2 últimos
       const fila = (g.ultimo_post ? novos : novos.slice(-2)).slice(0, POR_CANAL);
+      // canal que faz spam: pega só 1 a cada N ofertas (a_cada; sem o SQL do ritmo, pega tudo)
+      const aCada = typeof g.a_cada === "number" && g.a_cada > 1 ? g.a_cada : 1;
+      let contador = typeof g.contador === "number" ? g.contador : 0;
       for (const p of fila) {
         const temML = [...p.links, p.texto].some((x) => /meli\.la|mercadoli[vb]re\.com/i.test(x));
         if (!temML) continue;
+        const vez = contador++;
+        if (vez % aCada !== 0) {
+          log.push(`${p.chave}: pulado (1 a cada ${aCada})`);
+          continue;
+        }
         const r = await processar(p.texto, p.links.filter(ehLinkML), cfg);
         await inserirOferta({
             origem: g.chat,
@@ -51,7 +59,8 @@ export async function capturar(cfg: Config) {
         log.push(`${p.chave}: ${r.ok ? "ok" : r.motivo}`);
       }
       const maior = fila.length ? fila[fila.length - 1].id : posts.length && !g.ultimo_post ? posts[posts.length - 1].id : g.ultimo_post;
-      if (maior > g.ultimo_post) await db().from("auto_grupos").update({ ultimo_post: maior }).eq("id", g.id);
+      const mudou = { ...(maior > g.ultimo_post ? { ultimo_post: maior } : {}), ...(typeof g.contador === "number" && contador !== g.contador ? { contador } : {}) };
+      if (Object.keys(mudou).length) await db().from("auto_grupos").update(mudou).eq("id", g.id);
     } catch (e) {
       log.push(`${g.chat}: ${(e as Error).message}`);
     }

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { rastrear } from "@/lib/rastrear";
+import { guardarFonte, rastrear } from "@/lib/rastrear";
 
 // Conta a visita (uma por aba aberta) com a origem: utm_source ou o site de onde veio.
 // Fica no layout: vale pra qualquer página do site (home, landings dos grupos, Premiações…),
@@ -11,6 +11,10 @@ export function Rastreio() {
   const caminho = usePathname();
   useEffect(() => {
     if (!caminho || caminho.startsWith("/admin")) return;
+    {
+      const q = new URLSearchParams(location.search);
+      guardarFonte(q.get("utm_source") ?? q.get("ref"), document.referrer);
+    }
     try {
       if (sessionStorage.getItem("achou_visita")) return;
       sessionStorage.setItem("achou_visita", "1");

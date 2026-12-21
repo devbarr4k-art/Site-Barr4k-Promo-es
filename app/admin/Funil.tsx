@@ -19,7 +19,7 @@ export function inicio(p: string) {
   return new Date(meiaNoite.getTime() - dias * 86_400_000);
 }
 
-const NOME_FONTE: Record<string, string> = { ig: "Instagram", fb: "Facebook", yt: "YouTube", tt: "TikTok", wa: "WhatsApp", tg: "Telegram" };
+export const NOME_FONTE: Record<string, string> = { ig: "Instagram", fb: "Facebook", yt: "YouTube", tt: "TikTok", wa: "WhatsApp", tg: "Telegram" };
 const n = (x: number) => x.toLocaleString("pt-BR");
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 

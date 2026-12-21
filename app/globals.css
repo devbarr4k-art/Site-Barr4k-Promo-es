@@ -8341,3 +8341,8 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .pc-leva__sel option { background: #111; color: var(--off); }
 @media (max-width: 1000px) { .pc-criar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pc-criar__btn { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .pc-criar { grid-template-columns: minmax(0, 1fr); } }
+/* Leads: de onde chegou, página e grupo do cadastro */
+.ld-via { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 6px; font-size: 12.5px; color: var(--g2); line-height: 1.4; }
+.ld-via > span { white-space: nowrap; }
+.ld-via > span + span::before { content: "·"; margin: 0 7px; opacity: .6; }
+.ld-via b { color: var(--off); font-weight: 700; }

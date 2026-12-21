@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TelegramIcon, WhatsIcon } from "./Icons";
-import { rastrear, visitante } from "@/lib/rastrear";
+import { rastrear, visitante, lerFonte } from "@/lib/rastrear";
 
 // Antes de liberar o grupo, a pessoa deixa nome, e-mail e telefone.
 // Quem já se cadastrou neste navegador vai direto (o link fica guardado no localStorage),
@@ -211,7 +211,7 @@ export function LeadModal() {
       const r = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, email, telefone: tel, canal, consentimento: ok, origem, site, v: visitante() }),
+        body: JSON.stringify({ nome, email, telefone: tel, canal, consentimento: ok, origem, site, v: visitante(), fonte: lerFonte(), pagina: location.pathname, grupo }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Não deu pra enviar. Tente de novo.");

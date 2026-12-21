@@ -7,7 +7,8 @@ import LoginForm from "./LoginForm";
 import Sair from "./Sair";
 import Excluir from "./Excluir";
 import { Paginacao } from "./Paginacao";
-import { Funil } from "./Funil";
+import { Funil, NOME_FONTE } from "./Funil";
+import { NICHOS } from "@/lib/config";
 import { listarParceiros } from "@/lib/parceiros";
 import { CATEGORIAS, lerInteresses, nomeCategoria } from "@/lib/interesses";
 
@@ -50,6 +51,45 @@ const origemBonita = (o?: string | null) => {
   if (lp) return `Landing ${lp[1].charAt(0).toUpperCase()}${lp[1].slice(1)}`;
   return ORIGENS[o] ?? o;
 };
+
+// de onde a pessoa chegou no site e em que página se cadastrou (leads novos; os antigos não têm)
+const PAGINAS: Record<string, string> = { "/": "Home", "/grupos": "Todos os grupos", "/sorteio": "Premiações", "/promocoes": "Promoções" };
+const paginaBonita = (p?: string) => {
+  if (!p) return null;
+  if (PAGINAS[p]) return PAGINAS[p];
+  const g = p.match(/^\/grupos\/([\w-]+)/)?.[1];
+  if (g) return `Grupo ${NICHOS.find((n) => n.id === g)?.nome.replace(/^ACHOU\s*/i, "") ?? g}`;
+  return p;
+};
+const fonteBonita = (f?: string) => (f === undefined ? null : f ? (NOME_FONTE[f] ?? f.charAt(0).toUpperCase() + f.slice(1)) : "Acesso direto");
+
+/** Embaixo da etiqueta: de onde chegou no site, página e grupo (sem repetir o que a etiqueta já diz). */
+function Via({ l }: { l: { origem: string; fonte?: string; pagina?: string; grupo?: string } }) {
+  const etiqueta = origemBonita(l.origem);
+  const pagina = paginaBonita(l.pagina);
+  const grupo = l.grupo ? l.grupo.replace(/ACHOU\s*/gi, "") : "geral";
+  const mostraPagina = pagina && !etiqueta.toLowerCase().includes(pagina.replace(/^Grupo /, "").toLowerCase());
+  const mostraGrupo = !etiqueta.toLowerCase().includes(grupo.toLowerCase());
+  return (
+    <span className="ld-via">
+      {l.fonte !== undefined && (
+        <span title="De onde a pessoa chegou no site">
+          {l.fonte ? "veio do" : "entrou"} <b>{l.fonte ? fonteBonita(l.fonte) : "direto no site"}</b>
+        </span>
+      )}
+      {mostraPagina && (
+        <span title="Página onde se cadastrou">
+          na <b>{pagina}</b>
+        </span>
+      )}
+      {mostraGrupo && (
+        <span title="Grupo que escolheu">
+          grupo <b>{grupo}</b>
+        </span>
+      )}
+    </span>
+  );
+}
 
 export default async function AdminPage({
   searchParams,
@@ -230,6 +270,7 @@ export default async function AdminPage({
                   </td>
                   <td data-rot="Veio de">
                     <span className="ld-origem">{origemBonita(l.origem)}</span>
+                    {(l.fonte !== undefined || l.pagina || l.grupo) && <Via l={l} />}
                     {l.parceiro && <span className="pc-tag pc-tag--sm">🤝 {nomeParceiro(l.parceiro)}</span>}
                   </td>
                   {temInteresses && <td data-rot="Interesses" className="adm__muted">{l.interesses.length ? l.interesses.map(nomeCategoria).join(", ") : "—"}</td>}

@@ -104,7 +104,7 @@ export async function alternarLinkAuto(f: FormData) {
   if (error) voltar("Rode o arquivo supabase/link-auto.sql no Supabase pra ligar essa opção.", "", true);
   voltar(
     liga
-      ? "Link automático ligado: as ofertas novas já vêm com o link meli.la da sua conta."
+      ? "Link automático ligado: as ofertas novas já vêm com o meli.la da sua conta (por trás do achou.io/o/, que conta os cliques)."
       : "Link automático desligado: as ofertas saem com o link achou.io. Use 'Gerar link meli.la' nas que quiser.",
   );
 }
@@ -156,7 +156,12 @@ export async function gerarLinkOferta(f: FormData) {
     voltar("Não deu pra gerar o meli.la (verifique a extensão); a oferta continuou sem aprovar.", "fila", true, txt(f, "volta"));
   }
   if (aprovar) voltar("meli.la gerado e oferta aprovada pra fila de envio.", "fila", false, txt(f, "volta"));
-  voltar(virou ? "meli.la gerado e colocado na legenda." : "Link atualizado (meli.la indisponível, ficou o achou.io).", "fila", !virou, txt(f, "volta"));
+  voltar(
+    virou ? "meli.la gerado: o achou.io/o/ da legenda agora leva pra ele (e o clique conta no painel)." : "Link atualizado (meli.la indisponível, ficou o achou.io).",
+    "fila",
+    !virou,
+    txt(f, "volta"),
+  );
 }
 
 /** Liga vários grupos/canais do WhatsApp de uma vez (pares chat + nicho). */
@@ -230,6 +235,16 @@ export async function definirNichoCanal(f: FormData) {
   const { error } = await db().from("auto_grupos").update({ nicho: nichoDo(f) }).eq("id", txt(f, "id"));
   if (error) voltar("Rode o arquivo supabase/nichos.sql no Supabase.", abaCanal(f), true);
   voltar("Nicho do grupo salvo.", abaCanal(f));
+}
+
+/** Canal de origem que faz spam: pega só 1 a cada N ofertas dele. */
+export async function definirRitmoCanal(f: FormData) {
+  await guarda();
+  const n = Math.round(Number(txt(f, "a_cada")));
+  const aCada = Number.isFinite(n) && n >= 1 && n <= 20 ? n : 1;
+  const { error } = await db().from("auto_grupos").update({ a_cada: aCada, contador: 0 }).eq("id", txt(f, "id")).eq("tipo", "origem");
+  if (error) voltar("Rode o arquivo supabase/canais-ritmo.sql no Supabase.", "telegram", true);
+  voltar(aCada === 1 ? "O canal volta a mandar todas as ofertas." : `Desse canal entra 1 a cada ${aCada} ofertas.`, "telegram");
 }
 
 /** Cria os grupos de destino de todos os nichos (@achou_auto, @achou_tech…) a partir do site. */
@@ -313,8 +328,10 @@ async function aplicarMeli(f: FormData, texto: string) {
   if (!p || p.matt_tool !== cfg.ml_matt_tool) {
     voltar("Esse meli.la não é da conta de afiliado configurada. Gere o link logado na conta do Barr4k.", "fila", true, txt(f, "volta"));
   }
+  // a legenda continua com o achou.io/o/… (conta o clique) e ele passa a levar pro meli.la;
+  // sem achou.io na legenda, o meli.la entra no fim
   const curto = /https:\/\/achou\.io\/o\/\S+/;
-  return { texto: curto.test(texto) ? texto.replace(curto, meli) : `${texto}\n${meli}`, link: meli };
+  return { texto: curto.test(texto) ? texto : `${texto}\n${meli}`, link: meli };
 }
 
 export async function mudarStatus(f: FormData) {

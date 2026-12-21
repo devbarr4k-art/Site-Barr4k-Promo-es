@@ -58,6 +58,7 @@ const PALAVRAS: Record<string, string[]> = {
     "torneira", "torneira de parede", "torneira gourmet", "misturador", "cuba", "pia", "chuveiro", "ducha", "assento sanitario",
     "churrasqueira", "churrasco", "assadeira", "assadeiras", "forma de bolo", "travessa", "marinex", "maquina de gelo",
     "ar split", "split", "btu", "btus", "cadeira de escritorio", "cadeira escritorio", "cadeira presidente", "apoio lombar", "nr 17",
+    "suporte de tv", "suporte para tv", "suporte tv", "suporte articulado",
     "enfeite", "enfeites", "natal", "arvore de natal", "pisca pisca", "decoracao natalina", "caixa organizadora", "cesto",
   ],
   mercado: [
@@ -81,6 +82,12 @@ const PALAVRAS: Record<string, string[]> = {
     "rastreador", "cera automotiva", "polidor", "politriz", "lava jato", "lavadora de alta pressao", "wap",
     "shampoo automotivo", "aspirador automotivo", "palheta", "limpador de parabrisa", "moto", "motocicleta",
     "capacete", "bau moto", "carplay", "android auto",
+    // revisão dos prints (20/12): limpeza, bateria, chave e modelos de carro
+    "lavadora alta pressao", "alta pressao", "lava rapido", "para brisa", "parabrisa", "limpa para brisa", "limpador de para brisa",
+    "wurth", "limpa ar condicionado", "higienizador de ar condicionado", "higienizacao automotiva", "carro novo", "cheirinho de carro",
+    "aromatizante automotivo", "garra jacare", "cabo de bateria", "cabo chupeta", "chupeta automotiva", "capa de chave", "capa chave",
+    "chave canivete", "chave de carro", "chave vw", "vw", "volkswagen", "chevrolet", "fiat", "renault", "hyundai", "toyota", "nissan",
+    "jeep", "honda civic", "jetta", "voyage", "saveiro", "hb20", "onix", "corolla", "hilux", "civic", "pneu de moto",
   ],
   esportes: [
     "tenis", "tenis de corrida", "chuteira", "academia", "whey", "whey protein", "suplemento", "creatina",
@@ -114,7 +121,7 @@ const PALAVRAS: Record<string, string[]> = {
     "chupeta", "boneca", "boneco", "pelucia", "berco", "carrinho de bebe", "bebe conforto", "cadeirinha",
     "enxoval", "crianca", "criancas", "kids", "mordedor", "andador", "banheira", "babá eletronica", "baba eletronica",
     "hot wheels", "barbie", "fisher price", "massinha", "quebra cabeca", "jogo de tabuleiro", "patinete infantil",
-    "figurinha", "figurinhas", "album de figurinhas", "album da copa",
+    "figurinha", "figurinhas", "album de figurinhas", "album da copa", "carro de controle remoto", "carrinho de controle remoto",
   ],
   aventura: [
     "camping", "barraca", "saco de dormir", "trilha", "lanterna", "lanterna tatica", "canivete", "faca tatica",
@@ -168,13 +175,20 @@ const PADROES: Record<string, RegExp[]> = {
     /\bryzen\s?[3579]\b/,
     /\bddr[345]\b/,
     /\b\d+\s?(gb|tb)\b/,
-    /\b\d{2,3}\s?(hz|polegadas|pol)\b/,
+    /\b(7[5-9]|[89]\d|[1-5]\d{2})\s?hz\b/, // monitor 75–599 Hz (60 Hz é da tomada: lavadora, ventilador)
+    /\b\d{2,3}\s?(polegadas|pol)\b/,
     /\b(am4|am5|lga\s?\d{4})\b/,
     /\b(usb|hdmi|bluetooth)\b/,
   ],
-  auto: [/\baro\s?1[2-9]\b/, /\b\d{3}\s?\/\s?\d{2}\s?r\s?\d{2}\b/], // aro 15, 205/55 r16
+  auto: [
+    /\baro\s?1[2-9]\b/, /\b\d{3}\s?\/\s?\d{2}\s?r\s?\d{2}\b/, // aro 15, 205/55 r16
+    // "carro" no nome do produto entrega o grupo (menos brinquedo: carrinho, controle remoto)
+    /\b(carro|carros|automotiv[oa]s?|veicular|veiculos?)\b(?!.*\b(controle remoto|brinquedo|infantil)\b)/,
+  ],
   mercado: [/\b\d+\s?(ml|l|litros)\b.*\b(pack|caixa|fardo|unidades|un)\b|\b(pack|caixa|fardo)\b.*\b\d+\s?(ml|l|un|unidades)\b/, /\b\d+\s?x\s?\d+\s?(ml|g)\b/],
   esportes: [/\b\d{3,4}\s?g\b.*\b(whey|creatina|proteina)\b|\b(whey|creatina)\b/],
+  // suporte de TV (parede, articulado) é Casa, mesmo com "32 a 75 polegadas" no nome
+  casa: [/\bsuporte (de |para |pra )?(tv|televis\w*|monitor e tv)\b/, /\bsuporte (articulado|de parede|fixo)\b/],
   perfumes: [/\b\d{2,3}\s?ml\b.*\b(parfum|toilette|edp|edt|perfume)\b/],
 };
 
@@ -268,9 +282,23 @@ export function pontosDoProduto(titulo: string, extra = "", ensino?: Ensino | nu
   return total;
 }
 
+/**
+ * Quanto vale o nicho do canal de origem (o escolhido no painel ou o que o @ indica).
+ * Um canal de carro manda quase só coisa de carro: o canal ganha de palavra solta ("Polo", "chupeta", "limpador"),
+ * mas perde quando o produto é claramente de outro grupo (webcam num canal de carro vai pro Games).
+ */
+export const PESO_CANAL = 6;
+
+/** Pontos do produto + o peso do canal de origem. */
+export function pontosComCanal(titulo: string, extra = "", dica: string | null = null, ensino?: Ensino | null) {
+  const total = pontosDoProduto(titulo, extra, ensino);
+  if (dica && nichoValido(dica)) total[dica] = (total[dica] ?? 0) + PESO_CANAL;
+  return total;
+}
+
 export function classificar(titulo: string, extra = "", dica: string | null = null, ensino?: Ensino | null): string | null {
   const total = pontosDoProduto(titulo, extra, ensino);
-  if (dica && nichoValido(dica)) total[dica] = (total[dica] ?? 0) + 1.5;
+  if (dica && nichoValido(dica)) total[dica] = (total[dica] ?? 0) + PESO_CANAL;
   let melhor: string | null = null;
   let max = 0;
   for (const [id, p] of Object.entries(total)) {
@@ -317,10 +345,14 @@ export const filtroTemNicho = (id: string) => `nicho.eq.${id},nicho.like."${id},
 // short tactel de academia = Esportes + Moda; cadeira ergonômica/gamer = Games + Casa.
 // Regras fixas em vez de pontos: o filtro de palavras tem "não" que separam esses grupos de propósito.
 const ROUPA = /\b(short|shorts|bermuda|bermudas|camiseta|camisetas|camisa|regata|calca|calcas|legging|top|cropped|conjunto|jaqueta|corta vento|moletom|blusa|macaquinho|macacao|bone|meia|meias|tenis)\b/;
-const ESPORTIVO = /\b(academia|fitness|treino|dry ?fit|corrida|running|esportiv[oa]s?|tactel|crossfit|futebol|volei|ciclismo|caminhada|musculacao)\b/;
+const ESPORTIVO = /\b(academia|fitness|treino|dry ?fit|corrida|running|esportiv[oa]s?|tactel|crossfit|futebol|volei|ciclismo|caminhada|musculacao|adidas|nike|puma|olympikus|asics|under armour|fila|umbro|penalty|mizuno|new balance|reebok)\b/;
 const MASC = /\bmasculin[oa]s?\b/;
 const FEM = /\b(feminin[oa]s?|legging|cropped|top|para mulher)\b/;
-const MOVEL_PC = /\b(cadeira (de )?(escritorio|gamer|presidente|diretor|ergonomica)|cadeira .*\b(ergonomica|gamer|home office|escritorio)|mesa gamer|mesa (para|pra) (pc|computador)|escrivaninha|home office)\b/;
+// "home office" sozinho não: webcam e headset "ideal para home office" são só Games
+const MOVEL_PC = /\b(cadeira (de )?(escritorio|gamer|presidente|diretor|ergonomica)|cadeira .*\b(ergonomica|gamer|home office|escritorio)|mesa gamer|mesa (para|pra) (pc|computador)|escrivaninha)\b/;
+// televisão vai pro Games e pro Casa (pedido do cliente, 20/12); suporte e tv box não
+const TV = /\b(smart ?tv|televisao|televisor|tv (led|qled|oled|4k|uhd|full hd|hd))\b/;
+const NAO_TV = /\b(suporte|tv box|controle remoto|antena|capa)\b/;
 const RELOGIO_ESPORTE = /\b(smartwatch|relogio inteligente|smartband)\b.*\b(esport|sport|corrida|fitness|gps)|\b(esport|sport|corrida|fitness|gps)\b.*\b(smartwatch|relogio inteligente|smartband)\b/;
 
 /** Par de grupos que o produto pede (ex.: ["esportes","modamasculina"]), ou null se nenhuma regra serve. */
@@ -328,6 +360,7 @@ function parDoProduto(titulo: string): string[] | null {
   const t = limpar(titulo);
   if (ROUPA.test(t) && ESPORTIVO.test(t)) return ["esportes", ...(MASC.test(t) ? ["modamasculina"] : FEM.test(t) ? ["modafeminina"] : [])];
   if (MOVEL_PC.test(t)) return ["games", "casa"];
+  if (TV.test(t) && !NAO_TV.test(t)) return ["games", "casa"];
   if (RELOGIO_ESPORTE.test(t)) return ["games", "esportes"];
   return null;
 }

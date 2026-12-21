@@ -101,6 +101,10 @@ export async function processar(
     ? (await gerarMeliDaSessao(produto.url).catch(() => null)) ?? (botAfiliadoLigado() ? await converterLink(produto.url) : null)
     : null;
   const link = convertido ?? linkMl;
+  // a legenda leva sempre o achou.io/o/… (conta o clique no painel) e ele redireciona pro meli.la quando tiver.
+  // Só se o link não tiver código de produto é que vai o meli.la (ou o link do ML) direto.
+  const curto = linkCurto(linkMl);
+  const linkDaLegenda = curto !== linkMl ? curto : (convertido ?? linkMl);
   const preco = ex.preco ?? produto.preco;
   // "De": o do post; se não tiver, o preço riscado que o Mercado Livre mostra
   const antigo = [ex.precoAntigo, produto.precoAntigo].find((v) => v && preco && v > preco) ?? null;
@@ -126,7 +130,7 @@ export async function processar(
     pix: /\bpix\b/i.test(mensagem) ? "1" : "",
     loja_oficial: /loja oficial/i.test(mensagem) ? "1" : "",
     cupom: ex.cupom ?? "",
-    link: convertido ?? linkCurto(linkMl),
+    link: linkDaLegenda,
     loja: "Mercado Livre",
     fechamento: FECHAMENTOS[Math.floor(Math.random() * FECHAMENTOS.length)],
   });

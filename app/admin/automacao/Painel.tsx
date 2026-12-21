@@ -26,6 +26,7 @@ import {
   alternarLinkAuto,
   criarDestinosNichos,
   definirNichoCanal,
+  definirRitmoCanal,
   dispararOferta,
   enviarAgora,
   limparEnviadas,
@@ -42,7 +43,7 @@ import {
 } from "./acoes";
 
 export type Config = Awaited<ReturnType<typeof lerConfig>>;
-export type Canal = { id: string; chat: string; tipo: string; ultimo_post: number; nicho?: string | null };
+export type Canal = { id: string; chat: string; tipo: string; ultimo_post: number; nicho?: string | null; a_cada?: number | null };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Oferta = Record<string, any>;
 
@@ -151,7 +152,7 @@ export function Painel({
             <Interruptor
               ligado={!!cfg.link_automatico}
               rotulo="meli.la automático"
-              dica="Ligado: gera o meli.la pela extensão em todas as ofertas. Desligado: saem com o link achou.io."
+              dica="Ligado: gera o meli.la pela extensão em todas as ofertas. O post mostra sempre achou.io/o/… (que conta o clique) e ele leva pro meli.la."
             />
           </form>
         </div>
@@ -700,8 +701,8 @@ function AbaTelegram({ cfg, origens, destinos }: { cfg: Config; origens: Canal[]
       <div className="auto__bloco">
         <h2>Canais monitorados</h2>
         <p className="auto__ajuda">
-          Canais públicos de promoção de onde o robô pega as ofertas (a cada minuto). Se o canal é de um assunto só, escolha o nicho padrão dele:
-          ele desempata quando o nome do produto não diz nada.
+          Canais públicos de promoção de onde o robô pega as ofertas (a cada minuto). Se o canal é de um assunto só, escolha o nicho dele;
+          tudo que vem de lá vai pra esse grupo, a não ser que o produto seja claramente de outro (webcam num canal de carro vai pro Games). Se o canal manda oferta demais, escolha “1 a cada 3” (ou outro número) pra não lotar os grupos.
         </p>
         {origens.length === 0 ? (
           <p className="auto__vazio">Nenhum canal ainda.</p>
@@ -717,6 +718,18 @@ function AbaTelegram({ cfg, origens, destinos }: { cfg: Config; origens: Canal[]
                   <input type="hidden" name="aba" value="telegram" />
                   <SelectAuto name="nicho" defaultValue={c.nicho ?? ""} className="auto__campo" aria-label={`Nicho padrão de ${c.chat}`}>
                     <OpcoesNicho vazio="Vários assuntos (pelo nome)" />
+                  </SelectAuto>
+                </form>
+                {/* canal que faz spam: pega só 1 a cada N ofertas */}
+                <form action={definirRitmoCanal}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <SelectAuto name="a_cada" defaultValue={String(c.a_cada ?? 1)} className="auto__campo" aria-label={`Quantas ofertas pegar de ${c.chat}`}>
+                    <option value="1">Pega todas</option>
+                    {[2, 3, 4, 5, 10].map((n) => (
+                      <option key={n} value={n}>
+                        1 a cada {n}
+                      </option>
+                    ))}
                   </SelectAuto>
                 </form>
                 <Remover c={c} aba="telegram" />
@@ -801,8 +814,8 @@ function AbaConfig({ cfg }: { cfg: Config }) {
           <span className={`apill ${cfg.ml_cookies ? "is-ok" : ""}`}>{cfg.ml_cookies ? "✓ conectada" : "não conectada"}</span>
         </div>
         <p className="auto__ajuda">
-          Com a extensão da ACHOU conectada, os posts saem com o <b>meli.la</b> da sua conta. Sem ela, saem com o link achou.io (mesmo código de
-          afiliado).{cfg.ml_sessao_em ? ` Conectou em ${hora(cfg.ml_sessao_em)}.` : ""}
+          Com a extensão da ACHOU conectada, o link <b>achou.io/o/…</b> dos posts leva pro <b>meli.la</b> da sua conta (e cada clique conta no
+          painel). Sem ela, leva direto pro Mercado Livre com o mesmo código de afiliado.{cfg.ml_sessao_em ? ` Conectou em ${hora(cfg.ml_sessao_em)}.` : ""}
         </p>
         {cfg.ml_sessao_erro && <p className="auto__motivo">{cfg.ml_sessao_erro}</p>}
         {cfg.extensao_token ? (

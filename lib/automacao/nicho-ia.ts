@@ -1,8 +1,9 @@
 // Nicho pela FOTO do produto + nome, com o Gemini do Google (plano grátis).
-// Só entra quando as palavras-chave não têm certeza (nada bateu, ou dois grupos quase empatados).
+// Entra quando as palavras-chave não têm certeza (nada bateu, ou dois grupos quase empatados)
+// e quando elas discordam do canal de origem (webcam num canal de carro: confere qual dos dois tem razão).
 // Sem GEMINI_API_KEY na Vercel, cota do dia estourada ou erro: vale o filtro de palavras de sempre.
 import { NICHOS } from "@/lib/config";
-import { classificar, comExtras, nichoValido, pontosDoProduto, type Ensino } from "./nicho";
+import { classificar, comExtras, nichoValido, pontosComCanal, type Ensino } from "./nicho";
 
 // o modelo leve tem a maior cota grátis; se o nome sair do ar, tenta o Flash normal
 const MODELOS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"].filter(Boolean) as string[];
@@ -39,7 +40,7 @@ async function fotoBase64(url: string | null) {
 }
 
 /** Pergunta ao Gemini o grupo do produto olhando a foto e o nome. null = não deu (sem chave, cota, erro ou "nenhum"). */
-export async function nichoPelaFoto(titulo: string, texto: string, imagem: string | null): Promise<string | null> {
+export async function nichoPelaFoto(titulo: string, texto: string, imagem: string | null, dica: string | null = null): Promise<string | null> {
   const chave = process.env.GEMINI_API_KEY;
   if (!chave || !titulo || restantes <= 0) return null;
   restantes--;
@@ -48,9 +49,13 @@ export async function nichoPelaFoto(titulo: string, texto: string, imagem: strin
     `Em qual grupo de ofertas este produto do Mercado Livre se encaixa melhor?\n\n` +
     `Produto: ${titulo}\n\nPost da oferta:\n${texto.slice(0, 1200)}\n\n` +
     `Grupos:\n${grupos}\n\n` +
+    (dica && nichoValido(dica)
+      ? `Pista: o canal de onde veio costuma postar coisas do grupo "${dica}". Use só se o produto combinar com esse grupo.\n\n`
+      : "") +
     `Decida pelo que o produto É e pra que serve (olhe a foto), não por uma palavra solta: ` +
     `quebra-sol de para-brisa com "protetor solar" no nome é de carro (auto); kit manicure tem alicate mas é beleza; ` +
-    `meia da Puma é esportes. Se nenhum grupo servir, responda "nenhum".`;
+    `meia da Puma é esportes; garra jacaré / cabo "chupeta" de bateria é de carro (auto); capa de chave de carro é auto; ` +
+    `lavadora de alta pressão e limpa para-brisa são auto; webcam é games. Se nenhum grupo servir, responda "nenhum".`;
   const foto = await fotoBase64(imagem);
   const corpo = JSON.stringify({
     contents: [{ role: "user", parts: [...(foto ? [{ inline_data: foto }] : []), { text: pergunta }] }],
@@ -94,12 +99,15 @@ export async function nichoPelaFoto(titulo: string, texto: string, imagem: strin
 }
 
 /**
- * Nicho da oferta: palavras-chave quando têm certeza; senão o Gemini olha a foto e o nome;
- * se nada disso resolver, o filtro de palavras com a dica do canal de origem (como antes).
+ * Nicho da oferta: palavras-chave + o canal de origem (pesa bastante) quando têm certeza e concordam com o canal;
+ * senão o Gemini olha a foto e o nome (com o canal como pista); se ele não responder, vale o que as palavras deram.
  */
 export async function classificarOferta(titulo: string, texto: string, imagem: string | null, dica: string | null, ensino?: Ensino | null) {
-  const certo = certeza(pontosDoProduto(titulo, texto, ensino));
-  const principal = certo ?? (await nichoPelaFoto(titulo, texto, imagem)) ?? classificar(titulo, texto, dica, ensino);
-  // alguns produtos entram em dois grupos (short de academia: Esportes + Moda; cadeira gamer: Games + Casa)
+  const canal = dica && nichoValido(dica) ? dica : null;
+  const certo = certeza(pontosComCanal(titulo, texto, canal, ensino));
+  const revisar = !certo || (canal !== null && certo !== canal);
+  const ia = revisar ? await nichoPelaFoto(titulo, texto, imagem, canal) : null;
+  const principal = ia ?? certo ?? classificar(titulo, texto, canal, ensino);
+  // alguns produtos entram em dois grupos (short de academia: Esportes + Moda; cadeira gamer e TV: Games + Casa)
   return comExtras(titulo, principal);
 }

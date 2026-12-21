@@ -11,7 +11,23 @@ import path from "path";
 // No PC, sem token, salva num arquivo temporário só pra testar.
 
 export type Canal = "telegram" | "whatsapp";
-export type Lead = { id?: string; nome: string; email: string; telefone: string; canal: Canal; em: string; origem: string; parceiro?: string; canais?: Canal[] };
+export type Lead = {
+  id?: string;
+  nome: string;
+  email: string;
+  telefone: string;
+  canal: Canal;
+  em: string;
+  origem: string;
+  parceiro?: string;
+  canais?: Canal[];
+  /** de onde chegou no site: utm_source ou o site de origem ("instagram"); vazio = acesso direto */
+  fonte?: string;
+  /** página onde se cadastrou ("/grupos/auto") */
+  pagina?: string;
+  /** grupo que escolheu ("ACHOU Auto"); vazio = grupo geral do canal */
+  grupo?: string;
+};
 
 const LOCAL = path.join(os.tmpdir(), "achou-site", "leads.jsonl");
 export const blobPronto = () => !!process.env.BLOB_READ_WRITE_TOKEN;
@@ -74,7 +90,18 @@ function lerNome(pathname: string): Lead | null {
   if (!m) return null;
   try {
     const o = JSON.parse(unb64(m[1]));
-    return { nome: String(o.nome ?? ""), email: String(o.email), telefone: String(o.telefone), canal: o.canal === "whatsapp" ? "whatsapp" : "telegram", em: String(o.em), origem: String(o.origem ?? ""), ...(o.parceiro ? { parceiro: String(o.parceiro) } : {}) };
+    return {
+      nome: String(o.nome ?? ""),
+      email: String(o.email),
+      telefone: String(o.telefone),
+      canal: o.canal === "whatsapp" ? "whatsapp" : "telegram",
+      em: String(o.em),
+      origem: String(o.origem ?? ""),
+      ...(o.parceiro ? { parceiro: String(o.parceiro) } : {}),
+      ...(typeof o.fonte === "string" ? { fonte: o.fonte } : {}),
+      ...(o.pagina ? { pagina: String(o.pagina) } : {}),
+      ...(o.grupo ? { grupo: String(o.grupo) } : {}),
+    };
   } catch {
     return null;
   }
@@ -96,6 +123,9 @@ export function juntar(brutos: Lead[]): Lead[] {
       g.id = `${g.id}|${l.id}`;
       g.nome = l.nome || g.nome;
       g.parceiro = g.parceiro || l.parceiro; // vale o parceiro do primeiro cadastro
+      g.fonte = g.fonte || l.fonte;
+      g.pagina = g.pagina || l.pagina;
+      if (l.grupo && !(g.grupo ?? "").split(", ").includes(l.grupo)) g.grupo = g.grupo ? `${g.grupo}, ${l.grupo}` : l.grupo;
       porChave.set("e:" + l.email, g);
       porChave.set("t:" + l.telefone, g);
     } else {

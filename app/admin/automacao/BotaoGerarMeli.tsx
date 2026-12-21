@@ -38,8 +38,8 @@ function ConteudoPopup({
       <h2>Gerar link meli.la</h2>
       <p>
         {podeAprovar
-          ? "Você quer apenas gerar e colocar o link meli.la na legenda, ou gerar e já aprovar a oferta direto para envio?"
-          : "Gerar o link meli.la pela sua conta e atualizar a legenda desta oferta?"}
+          ? "Você quer apenas gerar o meli.la (o achou.io/o/ da legenda passa a levar pra ele), ou gerar e já aprovar a oferta direto para envio?"
+          : "Gerar o meli.la pela sua conta? O achou.io/o/ da legenda passa a levar pra ele, e o clique continua contando no painel."}
       </p>
       <div className="auto__meli-acoes">
         {podeAprovar && (

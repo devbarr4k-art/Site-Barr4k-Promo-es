@@ -13,14 +13,27 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const ua = req.headers.get("user-agent");
   // conta o clique (robôs de pré-visualização do Telegram/WhatsApp não contam)
   if (!ehRobo(ua)) await registrar("oferta", { produto: id, dispositivo: dispositivo(ua), parceiro: parceiroDe(req) });
-  // a oferta mais recente cujo link tem exatamente esse código (variação, anúncio ou produto)
-  const { data: ofertas } = await db()
+  // 1º a oferta cuja legenda leva esse achou.io/o/: o link dela pode ser o meli.la da conta (o clique conta aqui e segue pra ele)
+  const { data: daLegenda } = await db()
     .from("auto_ofertas")
     .select("link_afiliado")
-    .ilike("link_afiliado", `%${id.slice(3)}%`)
+    .ilike("texto_final", `%achou.io/o/${id}%`)
+    .not("link_afiliado", "is", null)
     .order("criado_em", { ascending: false })
-    .limit(20);
-  let destino = (ofertas ?? []).map((o) => o.link_afiliado as string).find((l) => codigoProduto(l) === id);
+    .limit(5);
+  let destino = (daLegenda ?? [])
+    .map((o) => o.link_afiliado as string)
+    .find((l) => /^https:\/\/(www\.)?meli\.la\/\w+$/i.test(l) || codigoProduto(l) === id);
+  if (!destino) {
+    // senão, a oferta mais recente cujo link tem exatamente esse código (variação, anúncio ou produto)
+    const { data: ofertas } = await db()
+      .from("auto_ofertas")
+      .select("link_afiliado")
+      .ilike("link_afiliado", `%${id.slice(3)}%`)
+      .order("criado_em", { ascending: false })
+      .limit(20);
+    destino = (ofertas ?? []).map((o) => o.link_afiliado as string).find((l) => codigoProduto(l) === id);
+  }
   if (!destino) {
     // oferta já apagada (limpeza de 30 dias): monta o link do produto com o código de afiliado
     const cfg = await lerConfig().catch(() => null);
