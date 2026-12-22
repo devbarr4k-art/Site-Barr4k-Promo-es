@@ -6,7 +6,7 @@ import { encaminhar, lerCanal, postar, postarFoto } from "./telegram";
 import { sincronizarVendas } from "@/lib/ranking/servidor";
 import { fotoComMarca, infoDoTexto } from "./imagem";
 import { comEmojiDoProduto } from "./emoji";
-import { ehGrupoWhats, nomeDoCanal, postarWhats, whatsLigado, type Encaminhar } from "./whatsapp";
+import { ehGrupoWhats, nomeDoCanal, postarWhats, whatsForaDoAr, whatsLigado, type Encaminhar } from "./whatsapp";
 import { comRodape, processar } from "./oferta";
 import { ehLinkML, lerProduto } from "./ml";
 import { classificar, nichoDoCanal, nichosDe } from "./nicho";
@@ -118,6 +118,9 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
   // rodapé "Buscando outra coisa? … achou.io/grupos" no fim de toda legenda
   // 🔥 do título vira o emoji do produto (📚 livro, 🎧 fone…) ou do grupo
   const legenda = comRodape(comEmojiDoProduto(oferta.texto_final, oferta.nicho));
+  // com o número fora do ar não insiste em mandar: cada tentativa só atrapalha a reconexão
+  const foraDoAr = whatsLigado() && destinos.some((d) => ehGrupoWhats(d.chat)) ? await whatsForaDoAr() : null;
+  let avisouWhats = false;
   let fonte: { chat: string; nicho: string; png: ArrayBuffer | null } | null = null;
   let fonteTg: { chat: string; msg: number | null; png: ArrayBuffer | null } | null = null;
   for (const d of destinos) {
@@ -125,6 +128,11 @@ export async function disparar(cfg: Config, forcar = false, id?: string) {
     try {
       if (ehGrupoWhats(d.chat)) {
         if (!whatsLigado()) throw new Error("WhatsApp não configurado (falta a Evolution na Vercel)");
+        if (foraDoAr) {
+          if (!avisouWhats) erros.push(foraDoAr);
+          avisouWhats = true;
+          continue;
+        }
         await postarWhats(d.chat, legenda, png);
         if (!fonte && /@newsletter$/i.test(d.chat)) fonte = { chat: d.chat, nicho: UNIDO_DESTINO(d.nicho), png };
       } else {

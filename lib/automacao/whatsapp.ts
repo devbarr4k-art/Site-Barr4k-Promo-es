@@ -22,6 +22,66 @@ export async function statusWhats(): Promise<"conectado" | "conectando" | "desli
   }
 }
 
+/** Por que o número caiu, em português. O código vem da própria Evolution. */
+const QUEDAS: Record<number, string> = {
+  401: "o WhatsApp removeu este aparelho (saiu pelo celular ou o WhatsApp derrubou a sessão). Precisa ler o QR de novo",
+  402: "a conta do WhatsApp está com uma restrição temporária",
+  403: "o WhatsApp bloqueou a conexão deste número. Abra o app no celular e veja se tem aviso",
+  405: "o WhatsApp recusou a versão da Evolution. Precisa atualizar a Evolution no Railway",
+  406: "o WhatsApp recusou a conexão deste número",
+  408: "a conexão com o WhatsApp expirou",
+  411: "a sessão não é compatível com vários aparelhos. Precisa ler o QR de novo",
+  428: "o WhatsApp fechou a conexão",
+  440: "outro lugar abriu a mesma sessão (duas Evolutions ligadas com o mesmo número)",
+  500: "a sessão salva na Evolution está corrompida. Precisa ler o QR de novo",
+  503: "o WhatsApp estava fora do ar",
+  515: "o WhatsApp pediu pra reiniciar a conexão",
+};
+// quedas passageiras: dá pra religar sozinho, sem QR
+const RELIGAVEIS = new Set([408, 428, 503, 515]);
+
+export type Queda = { codigo: number | null; motivo: string; quando: string | null };
+
+/** Última queda registrada pela Evolution (null = ela não informou). */
+export async function quedaWhats(): Promise<Queda | null> {
+  if (!whatsLigado()) return null;
+  try {
+    const r = await fetch(`${base}/instance/fetchInstances?instanceName=${encodeURIComponent(instancia)}`, { headers: { apikey: key }, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) return null;
+    const j = (await r.json()) as unknown;
+    const i = (Array.isArray(j) ? j[0] : j) as { disconnectionReasonCode?: number | string | null; disconnectionAt?: string | null } | undefined;
+    const codigo = Number(i?.disconnectionReasonCode) || null;
+    if (!codigo) return null;
+    return { codigo, motivo: QUEDAS[codigo] ?? `código ${codigo} do WhatsApp`, quando: i?.disconnectionAt ?? null };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Antes de postar: null = pode mandar; texto = o número está fora do ar e por quê.
+ * Queda passageira é religada aqui mesmo. Sem resposta da Evolution, deixa tentar o envio.
+ */
+export async function whatsForaDoAr(): Promise<string | null> {
+  let estado: string | undefined;
+  try {
+    const r = await fetch(`${base}/instance/connectionState/${instancia}`, { headers: { apikey: key }, signal: AbortSignal.timeout(12000) });
+    estado = ((await r.json().catch(() => ({}))) as { instance?: { state?: string } })?.instance?.state;
+  } catch {
+    return null;
+  }
+  if (estado === "connecting") return "WhatsApp ainda conectando (se pediu QR, leia no painel, aba WhatsApp)";
+  if (estado !== "close") return null;
+  const q = await quedaWhats();
+  // espera 3 min: logo depois de ler o QR o WhatsApp fecha e reabre sozinho, e mexer nessa hora derruba a sessão
+  const parada = q?.quando ? Date.now() - new Date(q.quando).getTime() > 180_000 : false;
+  if (q?.codigo && RELIGAVEIS.has(q.codigo) && parada) {
+    await fetch(`${base}/instance/connect/${instancia}`, { headers: { apikey: key }, signal: AbortSignal.timeout(15000) }).catch(() => null);
+    return `WhatsApp caiu (${q.motivo}); religando sozinho`;
+  }
+  return `WhatsApp desconectado${q ? `: ${q.motivo}` : ". Leia o QR no painel, aba WhatsApp"}`;
+}
+
 /** QR code pra conectar o número (base64 de imagem), ou {conectado:true} se já está ligado. */
 export async function qrWhats(): Promise<{ qr?: string; conectado?: boolean; erro?: string }> {
   if (!whatsLigado()) return { erro: "WhatsApp não configurado na Vercel (Evolution)." };
@@ -43,8 +103,10 @@ async function chamar(caminho: string, corpo: unknown) {
     body: JSON.stringify(corpo),
     signal: AbortSignal.timeout(25000),
   });
-  const j = (await r.json().catch(() => ({}))) as { message?: string; error?: string; status?: string };
-  if (!r.ok) throw new Error(traduzir(j.message || j.error || `Evolution respondeu ${r.status}`));
+  const j = (await r.json().catch(() => ({}))) as { message?: string; error?: string; status?: string; response?: { message?: unknown } };
+  // o motivo de verdade vem em response.message; "error" é só "Internal Server Error"
+  const detalhe = [j.response?.message].flat(2).filter((x) => typeof x === "string").join(" · ").slice(0, 200);
+  if (!r.ok) throw new Error(traduzir(detalhe || j.message || j.error || `Evolution respondeu ${r.status}`));
   return j;
 }
 
@@ -156,6 +218,7 @@ export async function listarGruposWhats(): Promise<DestinoWhats[]> {
 }
 
 function traduzir(m: string) {
+  if (/connection closed|not connected|precondition/i.test(m)) return "WhatsApp desconectado na hora do envio (Connection Closed)";
   if (/not found|instance/i.test(m)) return "Número do WhatsApp não conectado na Evolution (leia o QR de novo)";
   if (/not.*group|participant|forbidden/i.test(m)) return "O número precisa ser administrador do grupo pra postar";
   return m;

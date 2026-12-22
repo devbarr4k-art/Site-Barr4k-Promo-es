@@ -253,6 +253,20 @@ export function nichoDoCanal(chat: string | null | undefined): string | null {
  * Id do nicho da oferta. `titulo` é o nome do produto (o que mais vale), `extra` o texto do post,
  * `dica` o nicho do canal de origem (desempata e cobre quando nada bate). null = "Sem nicho".
  */
+// Produto que o nome já diz o que é: vale mais que o canal de origem.
+// (22/12: relógio de pulso vindo de canal de carro caía em Auto, e jogo de café em Mercado)
+const RELOGIO_PULSO = /^ (relogio|kit relogio)\b/;
+const NAO_PULSO = /\b(parede|mesa|despertador|digital led|inteligente|smartwatch|smart|gps|garmin|corrida|medidor|pressao|automotivo|veicular|painel|manometro|comparador|ponto|infantil|pulseira para|suporte)\b/;
+const LOUCA = /\b((jogo|conjunto|aparelho|kit) (de |para )?(cafe|cha|jantar|sobremesa)\b.*\b(pecas|pcs|porcelana|ceramica|louca|vidro)|xicaras?|(caneca|canecas) (de )?(ceramica|porcelana|vidro)|relogio de (parede|mesa))\b/;
+const PESO_CLARO = 14;
+
+function produtoClaro(titulo: string): string | null {
+  const t = limpar(titulo);
+  if (LOUCA.test(t)) return "casa";
+  if (RELOGIO_PULSO.test(t) && !NAO_PULSO.test(t)) return FEM.test(t) ? "modafeminina" : "modamasculina";
+  return null;
+}
+
 /** Pontos de cada nicho só pelo produto (título vale o dobro) e pelo que foi ensinado no painel; sem a dica do canal. */
 export function pontosDoProduto(titulo: string, extra = "", ensino?: Ensino | null): Record<string, number> {
   const pTitulo = pontuar(titulo);
@@ -261,6 +275,8 @@ export function pontosDoProduto(titulo: string, extra = "", ensino?: Ensino | nu
   for (const id of new Set([...Object.keys(pTitulo), ...Object.keys(pExtra)])) {
     total[id] = (pTitulo[id] ?? 0) * 2 + (pExtra[id] ?? 0);
   }
+  const claro = produtoClaro(titulo);
+  if (claro) total[claro] = (total[claro] ?? 0) + PESO_CLARO;
   // o que o operador ensinou no painel pesa mais que a lista fixa
   if (ensino) {
     const tt = limpar(titulo);

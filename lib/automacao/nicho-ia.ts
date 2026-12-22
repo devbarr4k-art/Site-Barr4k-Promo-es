@@ -3,7 +3,7 @@
 // e quando elas discordam do canal de origem (webcam num canal de carro: confere qual dos dois tem razão).
 // Sem GEMINI_API_KEY na Vercel, cota do dia estourada ou erro: vale o filtro de palavras de sempre.
 import { NICHOS } from "@/lib/config";
-import { classificar, comExtras, nichoValido, pontosComCanal, type Ensino } from "./nicho";
+import { classificar, comExtras, nichoValido, pontosComCanal, pontosDoProduto, type Ensino } from "./nicho";
 
 // o modelo leve tem a maior cota grátis; se o nome sair do ar, tenta o Flash normal
 const MODELOS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"].filter(Boolean) as string[];
@@ -105,7 +105,9 @@ export async function nichoPelaFoto(titulo: string, texto: string, imagem: strin
 export async function classificarOferta(titulo: string, texto: string, imagem: string | null, dica: string | null, ensino?: Ensino | null) {
   const canal = dica && nichoValido(dica) ? dica : null;
   const certo = certeza(pontosComCanal(titulo, texto, canal, ensino));
-  const revisar = !certo || (canal !== null && certo !== canal);
+  // o canal sozinho não dá certeza: se nada no nome do produto aponta pro grupo, o Gemini confere a foto
+  const soPeloCanal = certo !== null && !((pontosDoProduto(titulo, "", ensino)[certo] ?? 0) > 0);
+  const revisar = !certo || soPeloCanal || (canal !== null && certo !== canal);
   const ia = revisar ? await nichoPelaFoto(titulo, texto, imagem, canal) : null;
   const principal = ia ?? certo ?? classificar(titulo, texto, canal, ensino);
   // alguns produtos entram em dois grupos (short de academia: Esportes + Moda; cadeira gamer e TV: Games + Casa)

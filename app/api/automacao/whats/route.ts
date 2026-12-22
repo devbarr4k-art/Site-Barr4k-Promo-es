@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isLoggedIn } from "@/lib/auth";
-import { qrWhats, statusWhats, whatsLigado } from "@/lib/automacao/whatsapp";
+import { qrWhats, quedaWhats, statusWhats, whatsLigado } from "@/lib/automacao/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,10 @@ export async function GET(req: Request) {
   if (!(await isLoggedIn())) return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   if (!whatsLigado()) return NextResponse.json({ ligado: false }, { headers: { "cache-control": "no-store" } });
   const status = await statusWhats();
-  const querQr = new URL(req.url).searchParams.get("qr") === "1";
-  const qr = status !== "conectado" && querQr ? await qrWhats() : null;
-  return NextResponse.json({ ligado: true, status, qr: qr?.qr ?? null, erro: qr?.erro ?? null }, { headers: { "cache-control": "no-store" } });
+  // qr=1: botão do painel. qr=renovar: troca o QR vencido, só enquanto espera a leitura
+  // (pedir conexão nova com ela fechada, logo depois de ler o QR, derruba a sessão)
+  const pedido = new URL(req.url).searchParams.get("qr");
+  const qr = (pedido === "1" && status !== "conectado") || (pedido === "renovar" && status === "conectando") ? await qrWhats() : null;
+  const queda = status === "desligado" ? await quedaWhats() : null;
+  return NextResponse.json({ ligado: true, status, qr: qr?.qr ?? null, erro: qr?.erro ?? null, queda }, { headers: { "cache-control": "no-store" } });
 }
