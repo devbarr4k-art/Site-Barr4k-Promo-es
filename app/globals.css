@@ -8504,7 +8504,17 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .quadro { transition: none; } }
 
-/* popup WhatsApp/Telegram: terceiro botão, pra quem quer ver a página do grupo antes de entrar */
-.duo__pagina { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 12px; padding: 10px 16px; border-radius: 99px; border: 1px solid rgb(198 255 0 / .5); color: var(--lime); font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; text-decoration: none; transition: background .2s, color .2s; }
-.duo__pagina:hover { background: var(--lime); color: #0a0a0a; }
-.duo__pagina:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+/* popup WhatsApp/Telegram: terceiro botão, com o desenho do grupo, pra quem quer ver a página antes de entrar */
+.duo__op--pagina { text-decoration: none; }
+.duo__op--pagina .duo__ico { background: rgb(198 255 0 / .12); font-size: 26px; }
+.duo__op--pagina .duo__ico img { width: auto; height: auto; max-width: 40px; max-height: 38px; object-fit: contain; }
+.duo__op--pagina:hover { border-color: var(--lime); background: rgb(198 255 0 / .06); }
+.duo__op:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.duo__op small { display: block; margin-top: 3px; line-height: 1.35; }
+@media (max-width: 374px) {
+  .duo__box { padding: 20px 16px; }
+  .duo__box h2 { font-size: 20px; }
+  .duo__opcoes { gap: 8px; margin-top: 14px; }
+  .duo__op { gap: 12px; padding: 10px 12px; }
+  .duo__op b { font-size: 16px; }
+}

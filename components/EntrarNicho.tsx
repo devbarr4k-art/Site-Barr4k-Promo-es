@@ -146,12 +146,16 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
                 <small>Chega uns segundos antes e dá pra buscar ofertas antigas</small>
               </span>
             </button>
+            {pagina && (
+              <Link href={pagina} className="duo__op duo__op--pagina" onClick={() => setAberto(false)}>
+                <span className="duo__ico" aria-hidden="true">{icone}</span>
+                <span>
+                  <b>Ver a página do grupo</b>
+                  <small>Conheça antes de entrar</small>
+                </span>
+              </Link>
+            )}
           </div>
-          {pagina && (
-            <Link href={pagina} className="duo__pagina" onClick={() => setAberto(false)}>
-              Ver a página do {nome} <span aria-hidden="true">→</span>
-            </Link>
-          )}
         </div>
       </dialog>
     </>
