@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TelegramIcon, WhatsIcon } from "./Icons";
 import { abrirCadastro } from "./LeadGate";
@@ -21,6 +22,8 @@ type Props = {
   selo?: string;
   // subtítulo embaixo do nome
   frase?: string;
+  // landing do grupo: mostra "Ver a página do grupo" na escolha do app
+  pagina?: string;
   id?: string;
 };
 
@@ -28,7 +31,7 @@ type Props = {
  * Botão "Entrar no ACHOU X". Se o nicho tem grupo no WhatsApp, abre um popup pra pessoa escolher
  * WhatsApp ou Telegram; se ainda não tem, leva direto pro Telegram.
  */
-export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo, origem, icone, selo, frase, id }: Props) {
+export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo, origem, icone, selo, frase, pagina, id }: Props) {
   const [aberto, setAberto] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const texto = rotulo ?? (variante === "lg" ? `Entrar no ${nome}` : "Entrar no grupo");
@@ -144,6 +147,11 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
               </span>
             </button>
           </div>
+          {pagina && (
+            <Link href={pagina} className="duo__pagina" onClick={() => setAberto(false)}>
+              Ver a página do {nome} <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </div>
       </dialog>
     </>

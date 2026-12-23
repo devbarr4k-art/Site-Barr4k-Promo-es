@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { LINKS, whatsDoNicho } from "@/lib/config";
+import { LINKS, destinoDoNicho, temLanding, whatsDoNicho } from "@/lib/config";
 import { nichosDoSite } from "@/lib/landings";
 import { fraseLimpa } from "@/components/TituloCor";
 import { EntrarNicho } from "@/components/EntrarNicho";
@@ -79,6 +79,7 @@ export default async function Grupos() {
                   cor={n.cor}
                   telegram={n.href}
                   whats={whatsDoNicho(n)}
+                  pagina={temLanding(n) ? destinoDoNicho(n) : undefined}
                   frase={n.hero ? fraseLimpa(n.hero.frase) : n.desc}
                   icone={n.img ? <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="110px" loading={i < 6 ? "eager" : "lazy"} /> : n.emoji}
                 />

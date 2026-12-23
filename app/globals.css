@@ -8503,3 +8503,8 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .quadro--destaque .quadro__cta { min-height: 52px; font-size: 17.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .quadro { transition: none; } }
+
+/* popup WhatsApp/Telegram: terceiro botão, pra quem quer ver a página do grupo antes de entrar */
+.duo__pagina { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 12px; padding: 10px 16px; border-radius: 99px; border: 1px solid rgb(198 255 0 / .5); color: var(--lime); font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; text-decoration: none; transition: background .2s, color .2s; }
+.duo__pagina:hover { background: var(--lime); color: #0a0a0a; }
+.duo__pagina:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
