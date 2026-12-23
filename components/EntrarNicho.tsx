@@ -15,6 +15,8 @@ type Props = {
   variante?: "lg" | "sm" | "bloco" | "quadro";
   rotulo?: string;
   origem?: string;
+  // desenho do grupo no quadradinho
+  icone?: React.ReactNode;
   id?: string;
 };
 
@@ -22,7 +24,7 @@ type Props = {
  * Botão "Entrar no ACHOU X". Se o nicho tem grupo no WhatsApp, abre um popup pra pessoa escolher
  * WhatsApp ou Telegram; se ainda não tem, leva direto pro Telegram.
  */
-export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo, origem, id }: Props) {
+export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo, origem, icone, id }: Props) {
   const [aberto, setAberto] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const texto = rotulo ?? (variante === "lg" ? `Entrar no ${nome}` : "Entrar no grupo");
@@ -46,6 +48,7 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
 
   const miolo = variante === "quadro" ? (
       <>
+        {icone && <span className="quadro__ico" aria-hidden="true">{icone}</span>}
         <b className="quadro__nome">{rotulo ?? nome.replace(/^ACHOU\s+/i, "")}</b>
         <span className="quadro__cta">Entre no grupo</span>
       </>

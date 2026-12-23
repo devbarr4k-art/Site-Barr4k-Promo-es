@@ -5,6 +5,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { LINKS, temLanding, destinoDoNicho, whatsDoNicho } from "@/lib/config";
 import { nichosDoSite } from "@/lib/landings";
+import { Bolt } from "@/components/Logo";
 import { EntrarNicho } from "@/components/EntrarNicho";
 
 export const metadata: Metadata = {
@@ -97,9 +98,18 @@ export default async function Grupos() {
                 telegram={LINKS.telegram}
                 whats={LINKS.whatsapp}
                 origem="grupos-tudo"
+                icone={<Bolt size={52} />}
               />
               {grupos.map((n) => (
-                <EntrarNicho key={n.id} variante="quadro" nome={n.nome} cor={n.cor} telegram={n.href} whats={whatsDoNicho(n)} />
+                <EntrarNicho
+                  key={n.id}
+                  variante="quadro"
+                  nome={n.nome}
+                  cor={n.cor}
+                  telegram={n.href}
+                  whats={whatsDoNicho(n)}
+                  icone={n.img ? <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="110px" /> : n.emoji}
+                />
               ))}
             </div>
           </div>

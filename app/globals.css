@@ -8437,11 +8437,13 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .hub__titulo { font-size: clamp(2.4rem, 5.9vw, 5.2rem); line-height: .95; text-wrap: balance; }
 .hubsec--curto + .hubsec--todos { padding-top: clamp(30px, 4vw, 52px); }
 .quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.quadro { --cor: var(--lime); display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 16px; min-height: 124px; padding: 16px 14px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--cor) 45%, var(--line)); background: #0e0e0e; color: var(--off); text-align: center; cursor: pointer; font-family: inherit; transition: transform .2s, border-color .2s; }
+.quadro { --cor: var(--lime); display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 12px; min-height: 124px; padding: 16px 14px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--cor) 45%, var(--line)); background: #0e0e0e; color: var(--off); text-align: center; cursor: pointer; font-family: inherit; transition: transform .2s, border-color .2s; }
 .quadro:hover { transform: translateY(-3px); border-color: var(--cor); }
 .quadro:active { transform: scale(.98); }
 .quadro:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
 .quadro__nome { flex: 1; display: grid; place-items: center; font: 800 19px/1.08 var(--display); letter-spacing: -.02em; text-transform: uppercase; overflow-wrap: anywhere; }
+.quadro__ico { display: grid; place-items: center; height: 68px; font-size: 46px; line-height: 1; }
+.quadro__ico img { width: auto; height: auto; max-width: 104px; max-height: 68px; object-fit: contain; }
 .quadro__cta { padding: 10px 8px; border-radius: 99px; background: var(--lime); color: #0a0a0a; font-weight: 800; font-size: 14px; }
 #grupo-tudo { border-color: var(--lime); background: radial-gradient(120% 120% at 100% 0, rgb(198 255 0 / .2), transparent 65%), #0e0e0e; scroll-margin-top: 110px; }
 #hub-todos { scroll-margin-top: 70px; }
@@ -8453,6 +8455,8 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
   .quadros { grid-template-columns: 1fr 1fr; gap: 10px; }
   .quadro { min-height: 112px; padding: 14px 10px 10px; gap: 12px; }
   .quadro__nome { font-size: 16.5px; }
+  .quadro__ico { height: 58px; }
+  .quadro__ico img { max-width: 92px; max-height: 58px; }
   #grupo-tudo { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .quadro { transition: none; } }
