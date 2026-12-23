@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
-import { LINKS, temLanding, destinoDoNicho, whatsDoNicho } from "@/lib/config";
+import { LINKS, whatsDoNicho } from "@/lib/config";
 import { nichosDoSite } from "@/lib/landings";
-import { Bolt } from "@/components/Logo";
 import { EntrarNicho } from "@/components/EntrarNicho";
 
 export const metadata: Metadata = {
@@ -13,6 +11,16 @@ export const metadata: Metadata = {
   description:
     "Outros grupos jogam tudo junto e vira bagunça. Na ACHOU é um grupo por segmento — você entra só no que te interessa e recebe só o que importa.",
 };
+
+/** mãozinha tocando */
+function Toque() {
+  return (
+    <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13 19V9.5a2.2 2.2 0 0 1 4.4 0V16l5.7 1.2a2.8 2.8 0 0 1 2.2 3.2l-.7 4.2A5.2 5.2 0 0 1 19.500 29h-2.600a5.600 5.600 0 0 1-4.500-2.300L8.300 21a2 2 0 0 1 3-2.600L13 20" />
+      <path d="M15.200 1.500v2.300M8.300 4.300l1.600 1.600M22.100 4.300l-1.600 1.600M5.800 10.500h2.200" />
+    </svg>
+  );
+}
 
 export default async function Grupos() {
   // ordem e grupos ocultos vêm do painel (/admin/landings)
@@ -31,62 +39,22 @@ export default async function Grupos() {
       />
 
       <main className="hub">
-        {/* faixa com todos os grupos rodando: a primeira coisa da página */}
-        <nav className="ticker ticker--grupos ticker--topo" aria-label="Todos os grupos">
-          <div className="ticker__track">
-            {[0, 1].map((c) => (
-              <div key={c} className="ticker__set">
-                {grupos.map((n) => (
-                  <Link
-                    key={`${n.id}-${c}`}
-                    href={destinoDoNicho(n)}
-                    {...(temLanding(n) ? {} : { target: "_blank", rel: "noopener" })}
-                    className="ticker__item ticker__item--link"
-                    tabIndex={c === 1 ? -1 : undefined}
-                    aria-hidden={c === 1 ? true : undefined}
-                  >
-                    <i>
-                      {n.img ? (
-                        <Image
-                          src={n.img}
-                          alt=""
-                          width={n.w ?? 512}
-                          height={n.h ?? 512}
-                          sizes="28px"
-                          className="ticker__img"
-                        />
-                      ) : (
-                        n.emoji
-                      )}
-                    </i>
-                    <span>{n.nome}</span>
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-        </nav>
-
         <section className="hubsec hubsec--hero hubsec--curto">
           <div className="hubsec__in">
-            <h1 className="mega hub__titulo">
-              Cada coisa <span className="lime">no&nbsp;seu&nbsp;lugar.</span>
+            <h1 className="hub__titulo">
+              Quais ofertas <span className="lime">você quer receber?</span>
             </h1>
-            <p className="hub__sub">
-              Grupo que manda tudo junto vira bagunça, né?
-              <br />
-              Aqui cada produto tem o grupo separado pra você!
+            <p className="hub__sub">Entre no grupo com todas as ofertas ou escolha só as categorias que te interessam.</p>
+            <p className="hub__toque">
+              <Toque />
+              Toque em Entrar: WhatsApp ou Telegram.
             </p>
           </div>
         </section>
 
-        {/* TODOS OS GRUPOS em quadradinhos: o toque já abre a escolha WhatsApp ou Telegram, sem passar pela landing */}
-        <section className="hubsec hubsec--todos" aria-labelledby="hub-todos" id="hub-todos">
+        {/* TODOS OS GRUPOS em lista (modelo do Barr4k, 23/12): o toque abre a escolha WhatsApp ou Telegram, sem passar pela landing */}
+        <section className="hubsec hubsec--todos" aria-label="Todos os grupos" id="hub-todos">
           <div className="hubsec__in">
-            <div className="hub__blockhead">
-              <h2>ESCOLHA O SEU GRUPO</h2>
-              <p>Entre em quantos quiser, cada grupo só posta do próprio assunto.</p>
-            </div>
             <div className="quadros">
               {/* grupo principal: recebe as ofertas de todos os grupos */}
               <EntrarNicho
@@ -98,9 +66,9 @@ export default async function Grupos() {
                 telegram={LINKS.telegram}
                 whats={LINKS.whatsapp}
                 origem="grupos-tudo"
-                icone={<Bolt size={52} />}
+                icone={<Image src="/grupos/ofertas.webp" alt="" width={325} height={420} sizes="110px" loading="eager" />}
               />
-              {grupos.map((n) => (
+              {grupos.map((n, i) => (
                 <EntrarNicho
                   key={n.id}
                   variante="quadro"
@@ -108,17 +76,20 @@ export default async function Grupos() {
                   cor={n.cor}
                   telegram={n.href}
                   whats={whatsDoNicho(n)}
-                  icone={n.img ? <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="110px" /> : n.emoji}
+                  icone={n.img ? <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="110px" loading={i < 6 ? "eager" : "lazy"} /> : n.emoji}
                 />
               ))}
             </div>
+            <p className="hub__pe">
+              Você pode entrar em mais de um grupo.
+            </p>
           </div>
         </section>
 
         {/* CTA FINAL */}
         <section className="hubsec hubsec--final">
           <div className="hubsec__in hubsec__in--center">
-            <h2 className="mega">
+            <h2 className="mega mega--normal">
               Achou o seu <span className="lime">ACHOU?</span> Entra!
             </h2>
             <p>É de graça e você sai quando quiser.</p>

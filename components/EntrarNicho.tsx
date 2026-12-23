@@ -11,7 +11,7 @@ type Props = {
   telegram: string;
   // link de convite do grupo do WhatsApp desse nicho; sem ele o botão vai direto pro Telegram
   whats?: string;
-  // "quadro": quadradinho da página /grupos, só com o nome e "Entre no grupo"
+  // "quadro": linha da página /grupos: desenho, nome e "Entrar" (WhatsApp e Telegram no mesmo botão)
   variante?: "lg" | "sm" | "bloco" | "quadro";
   rotulo?: string;
   origem?: string;
@@ -50,7 +50,11 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
       <>
         {icone && <span className="quadro__ico" aria-hidden="true">{icone}</span>}
         <b className="quadro__nome">{rotulo ?? nome.replace(/^ACHOU\s+/i, "")}</b>
-        <span className="quadro__cta">Entre no grupo</span>
+        <span className="quadro__cta">
+          {whats && <WhatsIcon size={17} />}
+          <TelegramIcon size={17} />
+          Entrar
+        </span>
       </>
     ) : (
       <>
