@@ -8429,3 +8429,30 @@ button.btn--block { width: 100%; justify-content: center; border: 0; }
 .ck-travas li > b { grid-row: auto; min-width: 0; font-size: 28px; }
 .ck-travas li em { grid-column: auto; }
 .ck-passos ol { list-style: decimal; } .ck-passos li::marker { color: var(--lime); font-weight: 800; }
+
+/* /grupos (23/12): faixa no topo, título na horizontal e quadradinhos que já entram no grupo */
+.ticker--topo { margin-top: 92px; rotate: none; margin-inline: 0; padding: 13px 0; box-shadow: none; }
+.hubsec--hero.hubsec--curto { padding: clamp(30px, 4vw, 56px) 0 0; }
+.hubsec--curto .hubsec__in { max-width: 1240px; }
+.hub__titulo { font-size: clamp(2.4rem, 5.9vw, 5.2rem); line-height: .95; text-wrap: balance; }
+.hubsec--curto + .hubsec--todos { padding-top: clamp(30px, 4vw, 52px); }
+.quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.quadro { --cor: var(--lime); display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 16px; min-height: 124px; padding: 16px 14px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--cor) 45%, var(--line)); background: #0e0e0e; color: var(--off); text-align: center; cursor: pointer; font-family: inherit; transition: transform .2s, border-color .2s; }
+.quadro:hover { transform: translateY(-3px); border-color: var(--cor); }
+.quadro:active { transform: scale(.98); }
+.quadro:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.quadro__nome { flex: 1; display: grid; place-items: center; font: 800 19px/1.08 var(--display); letter-spacing: -.02em; text-transform: uppercase; overflow-wrap: anywhere; }
+.quadro__cta { padding: 10px 8px; border-radius: 99px; background: var(--lime); color: #0a0a0a; font-weight: 800; font-size: 14px; }
+#grupo-tudo { border-color: var(--lime); background: radial-gradient(120% 120% at 100% 0, rgb(198 255 0 / .2), transparent 65%), #0e0e0e; scroll-margin-top: 110px; }
+#hub-todos { scroll-margin-top: 70px; }
+@media (max-width: 620px) {
+  .ticker--topo { margin-top: 86px; padding: 10px 0; }
+  .ticker--topo .ticker__item { font-size: 17px; padding: 0 20px; gap: 10px; }
+  .hub__titulo { font-size: 11.6vw; }
+  .hubsec--curto .hub__sub { font-size: min(3.75vw, 16px); text-wrap: balance; }
+  .quadros { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quadro { min-height: 112px; padding: 14px 10px 10px; gap: 12px; }
+  .quadro__nome { font-size: 16.5px; }
+  #grupo-tudo { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .quadro { transition: none; } }

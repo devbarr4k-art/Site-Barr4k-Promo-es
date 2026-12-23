@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TelegramIcon, WhatsIcon } from "./Icons";
 import { abrirCadastro } from "./LeadGate";
+import { rastrear } from "@/lib/rastrear";
 
 type Props = {
   nome: string;
@@ -10,15 +11,18 @@ type Props = {
   telegram: string;
   // link de convite do grupo do WhatsApp desse nicho; sem ele o botão vai direto pro Telegram
   whats?: string;
-  variante?: "lg" | "sm" | "bloco";
+  // "quadro": quadradinho da página /grupos, só com o nome e "Entre no grupo"
+  variante?: "lg" | "sm" | "bloco" | "quadro";
   rotulo?: string;
+  origem?: string;
+  id?: string;
 };
 
 /**
  * Botão "Entrar no ACHOU X". Se o nicho tem grupo no WhatsApp, abre um popup pra pessoa escolher
  * WhatsApp ou Telegram; se ainda não tem, leva direto pro Telegram.
  */
-export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo }: Props) {
+export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo, origem, id }: Props) {
   const [aberto, setAberto] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const texto = rotulo ?? (variante === "lg" ? `Entrar no ${nome}` : "Entrar no grupo");
@@ -32,13 +36,20 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
   }, [aberto]);
 
   const classe =
-    variante === "lg"
+    variante === "quadro"
+      ? "quadro"
+      : variante === "lg"
       ? `btn btn--lime btn--lg btn--nicho${whats ? " btn--duo" : ""}`
       : variante === "sm"
         ? `btn btn--lime btn--sm btn--txt${whats ? " btn--duo" : ""}`
         : `btn btn--block btn--nicho${whats ? " btn--duo" : ""}`;
 
-  const miolo = (
+  const miolo = variante === "quadro" ? (
+      <>
+        <b className="quadro__nome">{rotulo ?? nome.replace(/^ACHOU\s+/i, "")}</b>
+        <span className="quadro__cta">Entre no grupo</span>
+      </>
+    ) : (
       <>
         <span className="btn__fill" aria-hidden="true" />
         {variante === "lg" &&
@@ -67,12 +78,14 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
   // sempre passa pelo formulário; depois do cadastro o botão leva pro grupo deste nicho
   const cadastro = (canal: "telegram" | "whatsapp") => {
     setAberto(false);
-    abrirCadastro(canal, `nicho:${nome}`, canal === "whatsapp" ? whats : telegram, nome);
+    const de = origem ?? `nicho:${nome}`;
+    rastrear("clique", { c: canal, o: de });
+    abrirCadastro(canal, de, canal === "whatsapp" ? whats : telegram, nome);
   };
 
   if (!whats) {
     return (
-      <button type="button" className={classe} style={estilo} onClick={() => cadastro("telegram")}>
+      <button type="button" id={id} className={classe} style={estilo} onClick={() => cadastro("telegram")}>
         {miolo}
       </button>
     );
@@ -80,7 +93,7 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
 
   return (
     <>
-      <button type="button" className={classe} style={estilo} onClick={() => setAberto(true)}>
+      <button type="button" id={id} className={classe} style={estilo} onClick={() => setAberto(true)}>
         {miolo}
       </button>
       <dialog
