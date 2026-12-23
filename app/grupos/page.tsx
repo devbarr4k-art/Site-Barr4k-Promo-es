@@ -4,6 +4,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { GrupoTopo, GrupoRodape, BtnTxt } from "@/components/GruposUI";
 import { LINKS, whatsDoNicho } from "@/lib/config";
 import { nichosDoSite } from "@/lib/landings";
+import { fraseLimpa } from "@/components/TituloCor";
 import { EntrarNicho } from "@/components/EntrarNicho";
 
 export const metadata: Metadata = {
@@ -66,6 +67,8 @@ export default async function Grupos() {
                 telegram={LINKS.telegram}
                 whats={LINKS.whatsapp}
                 origem="grupos-tudo"
+                selo="Grupo principal"
+                frase="As melhores ofertas de todos os grupos num lugar só."
                 icone={<Image src="/grupos/ofertas.webp" alt="" width={325} height={420} sizes="110px" loading="eager" />}
               />
               {grupos.map((n, i) => (
@@ -76,6 +79,7 @@ export default async function Grupos() {
                   cor={n.cor}
                   telegram={n.href}
                   whats={whatsDoNicho(n)}
+                  frase={n.hero ? fraseLimpa(n.hero.frase) : n.desc}
                   icone={n.img ? <Image src={n.img} alt="" width={n.w ?? 512} height={n.h ?? 512} sizes="110px" loading={i < 6 ? "eager" : "lazy"} /> : n.emoji}
                 />
               ))}

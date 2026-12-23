@@ -17,6 +17,10 @@ type Props = {
   origem?: string;
   // desenho do grupo no quadradinho
   icone?: React.ReactNode;
+  // selo em cima do nome: deixa o quadro em destaque (grupo principal)
+  selo?: string;
+  // subtítulo embaixo do nome
+  frase?: string;
   id?: string;
 };
 
@@ -24,7 +28,7 @@ type Props = {
  * Botão "Entrar no ACHOU X". Se o nicho tem grupo no WhatsApp, abre um popup pra pessoa escolher
  * WhatsApp ou Telegram; se ainda não tem, leva direto pro Telegram.
  */
-export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo, origem, icone, id }: Props) {
+export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotulo, origem, icone, selo, frase, id }: Props) {
   const [aberto, setAberto] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const texto = rotulo ?? (variante === "lg" ? `Entrar no ${nome}` : "Entrar no grupo");
@@ -39,7 +43,7 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
 
   const classe =
     variante === "quadro"
-      ? "quadro"
+      ? `quadro${selo ? " quadro--destaque" : ""}`
       : variante === "lg"
       ? `btn btn--lime btn--lg btn--nicho${whats ? " btn--duo" : ""}`
       : variante === "sm"
@@ -49,7 +53,11 @@ export function EntrarNicho({ nome, cor, telegram, whats, variante = "lg", rotul
   const miolo = variante === "quadro" ? (
       <>
         {icone && <span className="quadro__ico" aria-hidden="true">{icone}</span>}
-        <b className="quadro__nome">{rotulo ?? nome.replace(/^ACHOU\s+/i, "")}</b>
+        <span className="quadro__txt">
+          {selo && <span className="quadro__selo">{selo}</span>}
+          <b className="quadro__nome">{rotulo ?? nome.replace(/^ACHOU\s+/i, "")}</b>
+          {frase && <span className="quadro__frase">{frase}</span>}
+        </span>
         <span className="quadro__cta">
           {whats && <WhatsIcon size={17} />}
           <TelegramIcon size={17} />
